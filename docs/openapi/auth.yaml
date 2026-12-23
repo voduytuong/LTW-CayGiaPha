@@ -639,7 +639,9 @@ paths:
       summary: Mở khóa tài khoản
       description: |
         FR-84, UC27. Xóa lý do khóa, tài khoản về `ACTIVE`. Người dùng phải đăng nhập lại.
-        Tài khoản bị khóa vì "Đã mất" hoặc đã được thay bằng tài khoản khác: xem SRS-08.
+
+        - Mở được với mọi lý do khóa, kể cả "Đã mất" và đã được thay bằng tài khoản khác (SRS-08).
+        - Máy chủ không kiểm tra hồ sơ đã sửa chưa; giao diện hiện `lockReason` và nhắc sửa hồ sơ trước khi mở khóa.
       responses:
         '200': { $ref: '#/components/responses/AdminUserResult' }
         '401': { $ref: '#/components/responses/TokenInvalid' }
@@ -884,9 +886,14 @@ paths:
         | `app.name` | STRING | Cây gia phả |
         | `upload.max_image_mb` | INTEGER | 5 |
         | `upload.allowed_image_types` | STRING | jpg,png,webp |
-        | `membership.approval_mode` | STRING | MANUAL (các giá trị khác chờ chốt SRS-09) |
+        | `membership.approval_mode` | STRING | MANUAL |
         | `auth.access_token_minutes` | INTEGER | 15 |
         | `auth.refresh_token_days` | INTEGER | 7 |
+
+        `membership.approval_mode` chỉ nhận hai giá trị (SRS-09):
+
+        - `MANUAL`: Trưởng họ duyệt, hoặc Trưởng chi duyệt trong phạm vi chi của mình.
+        - `FAMILY_HEAD_ONLY`: chỉ Trưởng họ được duyệt.
       responses:
         '200': { $ref: '#/components/responses/ConfigListResult' }
         '401': { $ref: '#/components/responses/TokenInvalid' }
@@ -899,7 +906,7 @@ paths:
       description: |
         FR-87, UC29. Chỉ đổi giá trị của khóa có sẵn, không thêm hoặc xóa khóa.
 
-        - Giá trị luôn gửi dạng chuỗi; máy chủ kiểm tra theo `valueType` của khóa.
+        - Giá trị luôn gửi dạng chuỗi; máy chủ kiểm tra theo `valueType` và các giá trị cho phép của khóa.
         - Một khóa sai thì không khóa nào được lưu.
         - Có hiệu lực trong vòng 1 phút. Thời hạn token mới chỉ áp dụng cho token cấp sau khi đổi.
       requestBody:
