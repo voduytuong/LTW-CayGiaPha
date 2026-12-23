@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="state-marriage" name="state-marriage">
+    <mxGraphModel page="1" pageWidth="1169" pageHeight="827" pageScale="1" grid="1" gridSize="10" guides="1" connect="1" arrows="1" fold="1" background="#FFFFFF" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="State: Hôn nhân (marriage.status)" style="text;html=1;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="7" width="1129" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Mã: UC20 – FR-28, FR-29, FR-31. SRS mục 2.6, 7.4 và Bảng 7.8. Nhóm 2 – Người 3 – Sprint 1." style="text;html=1;fontFamily=Arial;fontSize=11;fontStyle=2;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="792" width="1129" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#000000;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="41" y="312" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="active" value="" style="rounded=1;absoluteArcSize=1;arcSize=18;strokeWidth=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="272" y="143" width="248" height="354" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="Đang kết hôn&lt;br&gt;&lt;br&gt;entry / ghi hai người và ngày&lt;br&gt;kết hôn nếu biết&lt;br&gt;&lt;br&gt;Tối đa một hôn nhân đang có&lt;br&gt;hiệu lực cho mỗi người.&lt;br&gt;&lt;br&gt;Mỗi bản ghi có hai người ở&lt;br&gt;person1_id và person2_id." style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="active">
+          <mxGeometry x="12" y="40" width="224" height="309" as="geometry" />
+        </mxCell>
+        <mxCell id="one" value="" style="rounded=1;absoluteArcSize=1;arcSize=18;strokeWidth=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="895" y="88" width="250" height="287" as="geometry" />
+        </mxCell>
+        <mxCell id="v8" value="Đã ly hôn&lt;br&gt;&lt;br&gt;Giữ bản ghi hôn nhân cũ.&lt;br&gt;Không tính là hôn nhân đang&lt;br&gt;có hiệu lực.&lt;br&gt;&lt;br&gt;Có thể tái hôn khi thỏa điều kiện." style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="one">
+          <mxGeometry x="12" y="40" width="226" height="242" as="geometry" />
+        </mxCell>
+        <mxCell id="two" value="" style="rounded=1;absoluteArcSize=1;arcSize=18;strokeWidth=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="895" y="405" width="250" height="237" as="geometry" />
+        </mxCell>
+        <mxCell id="v10" value="Góa&lt;br&gt;&lt;br&gt;Giữ bản ghi hôn nhân cũ.&lt;br&gt;Người còn sống có thể tái hôn&lt;br&gt;khi đủ điều kiện." style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="two">
+          <mxGeometry x="12" y="40" width="226" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" edge="1" source="start" target="active" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
+          <mxGeometry relative="1" x="0" as="geometry" />
+        </mxCell>
+        <mxCell id="v12" value="/ ghi nhận hôn nhân" style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="278" width="235" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" edge="1" source="active" target="one" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
+          <mxGeometry relative="1" x="0" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="" edge="1" source="active" target="two" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=1;exitY=0.82;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.11932489451476794;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
+          <mxGeometry relative="1" x="0" as="geometry" />
+        </mxCell>
+        <mxCell id="v15" value="Ly hôn [một bên vợ/chồng hoặc người quản lý,&lt;br&gt;hôn nhân đang hiệu lực]&lt;br&gt;/ ghi DIVORCED, end_date và nhật ký" style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="526" y="115" width="363" height="111" as="geometry" />
+        </mxCell>
+        <mxCell id="v16" value="Ghi nhận một bên đã mất [đang MARRIED]&lt;br&gt;/ chuyển WIDOWED, ghi ngày kết thúc nếu biết&lt;br&gt;và ghi nhật ký cùng giao dịch" style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="526" y="325" width="363" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="v17" value="Hai hồ sơ khác nhau cùng họ, còn sống, không trực hệ và không phải anh chị em ruột.&lt;br&gt;Tái hôn tạo bản ghi mới khi hôn nhân trước đã ly hôn hoặc góa. Không mở lại bản ghi lịch sử.&lt;br&gt;Khi quan hệ thay đổi, tính lại đời và cập nhật chi liên quan trong giao dịch có nhật ký." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26" y="545" width="768" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="v18" value="Bảng 7.8 cho phép start_date và end_date để trống. Ngày kết thúc là ngày ly hôn hoặc ngày góa.&lt;br&gt;Hồ sơ đã mất không được tham gia hôn nhân mới. Ghi báo mất đang chờ chưa làm thay đổi trạng thái hôn nhân." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26" y="678" width="1119" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="precondition" value="Điều kiện ghi hôn nhân&lt;br&gt;&lt;br&gt;Hai người hợp lệ, mỗi người&lt;br&gt;đều chưa có hôn nhân đang&lt;br&gt;hiệu lực. Kiểm tra cả hai phía&lt;br&gt;trong cùng giao dịch." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="106" width="224" height="135" as="geometry" />
+        </mxCell>
+        <mxCell parent="active" id="active-header" vertex="1" value="MARRIED" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F2F2F2;strokeColor=none;fontSize=14;fontStyle=1;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="1" y="1" height="35" width="246.0" as="geometry" />
+        </mxCell>
+        <mxCell parent="active" id="active-fill" vertex="1" value="" style="fillColor=#F2F2F2;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="1" y="28" height="9" width="246.0" as="geometry" />
+        </mxCell>
+        <mxCell parent="active" id="active-rule" vertex="1" value="" style="fillColor=#000000;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="37" height="1" width="248" as="geometry" />
+        </mxCell>
+        <mxCell parent="one" id="one-header" vertex="1" value="DIVORCED" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F2F2F2;strokeColor=none;fontSize=14;fontStyle=1;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="1" y="1" height="35" width="248.0" as="geometry" />
+        </mxCell>
+        <mxCell parent="one" id="one-fill" vertex="1" value="" style="fillColor=#F2F2F2;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="1" y="28" height="9" width="248.0" as="geometry" />
+        </mxCell>
+        <mxCell parent="one" id="one-rule" vertex="1" value="" style="fillColor=#000000;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="37" height="1" width="250" as="geometry" />
+        </mxCell>
+        <mxCell parent="two" id="two-header" vertex="1" value="WIDOWED" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#F2F2F2;strokeColor=none;fontSize=14;fontStyle=1;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="1" y="1" height="35" width="248.0" as="geometry" />
+        </mxCell>
+        <mxCell parent="two" id="two-fill" vertex="1" value="" style="fillColor=#F2F2F2;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="1" y="28" height="9" width="248.0" as="geometry" />
+        </mxCell>
+        <mxCell parent="two" id="two-rule" vertex="1" value="" style="fillColor=#000000;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="37" height="1" width="250" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
