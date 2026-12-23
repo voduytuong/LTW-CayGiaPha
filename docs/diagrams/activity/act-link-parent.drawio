@@ -59,13 +59,17 @@
           <mxGeometry x="97" y="386" width="16" height="16" as="geometry" />
         </mxCell>
         <mxCell id="e20" value="[hủy]" edge="1" source="ok" target="cancel" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="27" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="join" value="" style="rhombus;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="289" y="306" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e22" value="[khác]" edge="1" source="age" target="join" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="32" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e23" value="[đồng ý]" edge="1" source="ok" target="join" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
@@ -110,7 +114,9 @@
           <mxGeometry x="664" y="570" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e37" value="[đúng phạm vi]" edge="1" source="scope" target="pair" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="51" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e38" value="" edge="1" source="pair" target="valid" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
@@ -134,9 +140,11 @@
           <mxGeometry x="664" y="642" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e45" value="[hợp lệ]" edge="1" source="valid" target="unique" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="33" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="errunique" value="409 CONFLICT_001&lt;br&gt;Cặp hoặc vai trò ruột đã tồn tại." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="errunique" value="409 GEN_001 nếu đủ vai ruột&lt;br&gt;409 CONFLICT_001 nếu trùng cặp" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="206.0" y="632.0" width="198" height="48" as="geometry" />
         </mxCell>
         <mxCell id="e47" value="[trùng cặp hoặc đã có cha/mẹ ruột cùng vai]" edge="1" source="unique" target="errunique" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
@@ -158,12 +166,14 @@
           <mxGeometry x="664" y="781" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e53" value="[không trùng]" edge="1" source="unique" target="cte" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="47" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e54" value="" edge="1" source="cte" target="loop" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
-        <mxCell id="errloop" value="409 CONFLICT_001&lt;br&gt;Hủy giao dịch do tạo vòng" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="errloop" value="409 GEN_002&lt;br&gt;Hủy giao dịch do tạo vòng" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="207.5" y="772.0" width="195" height="46" as="geometry" />
         </mxCell>
         <mxCell id="e56" value="[tìm thấy con trong tập tổ tiên]" edge="1" source="loop" target="errloop" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
@@ -184,11 +194,13 @@
         <mxCell id="commit" value="Tính lại đời (GenerationService).&lt;br&gt;Ghi nhật ký qua AuditLogger.&lt;br&gt;Xác nhận giao dịch." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="567.5" y="925.0" width="225" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="res" value="Trả 201 kèm quan hệ đã lưu&lt;br&gt;(đề xuất SRS-10)" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="res" value="Trả 201 kèm quan hệ đã lưu&lt;br&gt;(SRS-10)" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="567.5" y="1027.0" width="225" height="48" as="geometry" />
         </mxCell>
         <mxCell id="e63" value="[không có vòng]" edge="1" source="loop" target="insert" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="54" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e64" value="" edge="1" source="insert" target="commit" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
@@ -211,7 +223,7 @@
         <mxCell id="e70" value="" edge="1" source="done" target="final" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
-        <mxCell id="v71" value="Nuôi, kế không chiếm suất cha/mẹ ruột. Cảnh báo tuổi chỉ cần&lt;br&gt;người nhập xác nhận, không phải lỗi chặn lưu.&lt;br&gt;&lt;br&gt;Các lỗi trước khi ghi cũng kết thúc luồng. JWT sai trả 401,&lt;br&gt;tài khoản khóa hoặc chưa xác minh trả 403, thiếu hồ sơ trả 404.&lt;br&gt;Mã xung đột dùng chung khi chưa có mã riêng." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v71" value="Nuôi, kế không chiếm suất cha/mẹ ruột. Cảnh báo tuổi chỉ cần&lt;br&gt;người nhập xác nhận, không phải lỗi chặn lưu.&lt;br&gt;&lt;br&gt;Các lỗi trước khi ghi cũng kết thúc luồng. JWT sai trả 401,&lt;br&gt;tài khoản khóa hoặc chưa xác minh trả 403, thiếu hồ sơ trả 404.&lt;br&gt;Nếu trùng cả cặp và vai, xét trùng cặp trước (QT-15)." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="34" y="859" width="367" height="117" as="geometry" />
         </mxCell>
       </root>

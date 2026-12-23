@@ -91,7 +91,9 @@
           <mxGeometry x="666" y="598" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e29" value="[được phép]" edge="1" source="authok" target="check" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="46" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e30" value="" edge="1" source="check" target="fields" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
@@ -115,7 +117,9 @@
           <mxGeometry x="666" y="674" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e37" value="[hợp lệ]" edge="1" source="fields" target="mode" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="32" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="convert" value="LunarCalendar kiểm tra&lt;br&gt;tháng nhuận, đổi sang&lt;br&gt;dương lịch (UTC+7)." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="428.0" y="723.0" width="146" height="68" as="geometry" />
@@ -131,7 +135,9 @@
           <mxGeometry x="591.5" y="723.0" width="181" height="68" as="geometry" />
         </mxCell>
         <mxCell id="e41" value="[ngày dương / chỉ năm]" edge="1" source="mode" target="solar" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="-72" y="-1" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="merge" value="" style="rhombus;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="666" y="822" width="32" height="28" as="geometry" />
@@ -170,11 +176,13 @@
         <mxCell id="save" value="Tạo person, chuẩn hóa search_name,&lt;br&gt;tính đời, ghi AuditLogger trong cùng&lt;br&gt;giao dịch. Lỗi ghi thì hoàn tác." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="568.5" y="931.0" width="227" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="ret" value="Trả 201 với DTO theo quyền&lt;br&gt;(đề xuất SRS-10)" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="ret" value="Trả 201 với DTO theo quyền&lt;br&gt;(SRS-10)" style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="572.0" y="1035.0" width="220" height="48" as="geometry" />
         </mxCell>
         <mxCell id="e54" value="[đúng]" edge="1" source="good" target="save" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="33" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e55" value="" edge="1" source="save" target="ret" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
