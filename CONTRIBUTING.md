@@ -7,20 +7,20 @@ Tên bảng, API, mã FR và mã lỗi lấy theo Tài liệu đặc tả yêu c
 ## 1. Làm một việc từ đầu đến cuối
 
 ```bash
-git switch develop
+git switch main
 git pull
-git switch -c feature/lan-w2-persons        # nhánh riêng, tạo từ develop mới nhất
+git switch -c feature/lan-w2-persons        # nhánh riêng, tạo từ main mới nhất
 
 # ... viết mã, chạy kiểm thử ...
 
 git add <các tệp của việc này>
 git commit -m "feat(genealogy): thêm thành viên có kiểm tra ngày sinh (FR-22)"
-git push -u origin feature/lan-w2-persons   # rồi mở PR vào develop trên GitHub
+git push -u origin feature/lan-w2-persons   # rồi mở PR vào main trên GitHub
 ```
 
 Ba điều không được làm:
 
-- Không đẩy thẳng lên `main` hoặc `develop`.
+- Không đẩy thẳng lên `main`.
 - Không tự gộp PR khi chưa có người khác duyệt.
 - Không đưa lên GitHub: tệp `.env`, khóa bí mật, thư mục `target/`, tệp nén, dữ liệu cá nhân thật của người trong họ.
 
@@ -89,9 +89,10 @@ Mọi API trả một trong hai dạng:
 ```
 
 ```json
-{ "success": false, "error": { "code": "VALID_001", "message": "Dữ liệu không hợp lệ", "details": [] } }
+{ "success": false, "error": { "code": "VALID_001", "message": "Dữ liệu không hợp lệ", "details": { "email": "Email không đúng định dạng" } } }
 ```
 
+- `details` là đối tượng "tên trường: câu báo lỗi", bằng `null` khi lỗi không gắn với trường nào.
 - Danh sách có phân trang trả thêm `page`, `size`, `totalElements`, `totalPages`. Tham số `page` bắt đầu từ 0, `size` mặc định 20, tối đa 100.
 - Mã lỗi lấy theo Bảng 5.4 của SRS. Cần mã mới thì báo Người 6.
 - Sửa API thì sửa tệp trong [docs/openapi/](docs/openapi/) trong cùng PR. Hợp đồng viết trước, mã viết sau.
@@ -108,7 +109,7 @@ Phía giao diện:
 - Bảng nghiệp vụ có đủ cột chuẩn: `id` (UUID, `CHAR(36)`), `created_at`, `updated_at`, `created_by`, `updated_by`, `deleted_at`. Riêng `audit_log` chỉ thêm, không sửa, không xóa.
 - Xóa là xóa mềm. Thời gian lưu theo giờ UTC.
 - Mọi thay đổi cấu trúc viết thành tệp migration, không sửa tay trên CSDL.
-- **Migration đã gộp vào `develop` thì không sửa.** Từ tuần 3, cần đổi bảng thì viết tệp mới `V6__...`, `V7__...` và báo số thứ tự lên nhóm trước.
+- **Migration đã gộp vào `main` thì không sửa.** Từ tuần 3, cần đổi bảng thì viết tệp mới `V6__...`, `V7__...` và báo số thứ tự lên nhóm trước.
 - Đổi tên bảng hoặc cột sau tuần 1 phải báo Người 2.
 
 ## 6. Bảo mật
@@ -131,19 +132,18 @@ Phía giao diện:
 
 | Nhánh | Dùng để | Ai gộp vào |
 |---|---|---|
-| `main` | Bản ổn định, có tag cuối mỗi tuần (`docs-w1`, `w2`, `w3`...) | Người 1, gộp từ `develop` vào cuối tuần |
-| `develop` | Bản đang phát triển, luôn phải chạy được | Người mở PR, sau khi được duyệt |
-| `docs/<ten>-w<tuần>-<việc>` | Sơ đồ, tài liệu | Mở PR vào `develop` |
-| `feature/<ten>-w<tuần>-<việc>` | Chức năng | Mở PR vào `develop` |
-| `fix/<ten>-w<tuần>-<việc>` | Sửa lỗi | Mở PR vào `develop` |
+| `main` | Bản chung duy nhất, luôn phải chạy được; có tag cuối mỗi tuần (`docs-w1`, `w2`, `w3`...) | Người 1, sau khi PR được duyệt |
+| `docs/<ten>-w<tuần>-<việc>` | Sơ đồ, tài liệu | Mở PR vào `main` |
+| `feature/<ten>-w<tuần>-<việc>` | Chức năng | Mở PR vào `main` |
+| `fix/<ten>-w<tuần>-<việc>` | Sửa lỗi | Mở PR vào `main` |
 
 `<ten>` là tên người làm, viết không dấu. Ví dụ: `docs/lan-w1-auth`, `feature/lan-w2-core`, `fix/lan-w5-login-lock`.
 
-Mỗi nhánh làm một việc và nên gộp trong 1 đến 3 ngày. Nhánh cũ hơn `develop` thì cập nhật trước khi xin duyệt:
+Mỗi nhánh làm một việc và nên gộp trong 1 đến 3 ngày. Nhánh cũ hơn `main` thì cập nhật trước khi xin duyệt:
 
 ```bash
 git fetch origin
-git merge origin/develop
+git merge origin/main
 ```
 
 Commit viết theo mẫu `<loại>(<phạm vi>): <đã làm gì> (<mã FR nếu có>)`:
@@ -178,7 +178,7 @@ FR-02, FR-03, FR-06, FR-08
 - Chờ nhóm chốt SRS-05 trong srs-issues.md
 
 ## Tự kiểm tra
-- [ ] Nhánh đã cập nhật từ develop mới nhất
+- [ ] Nhánh đã cập nhật từ main mới nhất
 - [ ] Mã biên dịch được, kiểm thử đạt (hoặc PR chỉ có tài liệu)
 - [ ] Tên bảng, cột, API, mã lỗi trùng SRS
 - [ ] Đã cập nhật OpenAPI, sơ đồ, README nếu có thay đổi liên quan
@@ -190,7 +190,7 @@ Quy trình duyệt:
 1. Gắn ít nhất 1 người khác duyệt. PR đụng phần dùng chung thì gắn người giữ phần đó (bảng dưới).
 2. Người duyệt phản hồi trong ngày, đọc mã và chạy thử theo "Cách kiểm tra".
 3. Có góp ý thì sửa trên cùng nhánh rồi đẩy tiếp, không mở PR mới.
-4. CI xanh và có người duyệt thì người mở PR bấm **Squash and merge**, sau đó xóa nhánh.
+4. CI xanh và có người duyệt thì Người 1 bấm **Squash and merge**, sau đó xóa nhánh.
 5. PR nên dưới 400 dòng mã. Lớn hơn thì tách.
 
 | Phần dùng chung | Người giữ |
@@ -208,9 +208,9 @@ Cần đổi phần người khác giữ thì nhắn người đó trước, kh�
 
 Mỗi người tự đánh dấu dòng của mình:
 
-- [ ] Người 1 (Tường)
-- [ ] Người 2 (Quân)
-- [ ] Người 3 (Minh Hiếu)
-- [ ] Người 4 (Khôi)
-- [ ] Người 5 (Thùy Dương)
-- [ ] Người 6 (Thái Sơn)
+- [x] Người 1 (Tường)
+- [x] Người 2 (Quân)
+- [x] Người 3 (Minh Hiếu)
+- [x] Người 4 (Khôi)
+- [x] Người 5 (Thùy Dương)
+- [x] Người 6 (Thái Sơn)
