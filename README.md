@@ -169,7 +169,7 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 
 * **Quy trình phát triển phần mềm:** Scrum, mỗi sprint 1 tuần, 5 sprint từ 21/12/2026 đến 24/01/2027.
 * **Tiêu chuẩn phân tích & thiết kế:** UML 2 (vẽ bằng draw.io), ERD; hợp đồng API OpenAPI 3 viết trước, mã viết sau.
-* **Quản lý mã nguồn:** Git và GitHub; nhánh `main`, `develop` và nhánh riêng cho từng việc, gộp qua Pull Request có người duyệt (chi tiết ở [CONTRIBUTING.md](CONTRIBUTING.md)).
+* **Quản lý mã nguồn:** Git và GitHub; nhánh `main` và nhánh riêng cho từng việc, gộp qua Pull Request có người duyệt (chi tiết ở [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 #### Lộ Trình 5 Sprint (5-Sprint Roadmap)
 
@@ -256,7 +256,7 @@ docker compose up -d --build
 * **Lệnh hay dùng:** `docker compose logs -f backend` (xem log), `docker compose down` (dừng, giữ dữ liệu), `cd backend && mvn verify` (chạy kiểm thử backend, cần MySQL).
 * **Tài khoản demo:** dữ liệu mẫu `R__seed_demo.sql` có đủ 5 loại tài khoản (chưa xác minh, Thành viên, Trưởng chi, Trưởng họ, Quản trị viên). Mật khẩu ghi trong tệp nội bộ của nhóm, không ghi lên GitHub.
 * **Lỗi cổng 80 đang bị dùng:** tắt chương trình đang chiếm cổng 80 (IIS, XAMPP...) rồi chạy lại.
-* **Flyway báo lỗi checksum:** có tệp migration đã chạy bị sửa. Không sửa migration đã gộp vào `develop`, cần đổi bảng thì viết tệp mới `V6__...`. Trên máy cá nhân có thể chạy `docker compose down -v` rồi chạy lại, nhưng lệnh này **xóa toàn bộ dữ liệu MySQL** trên máy. Cũng vì vậy, không chạy backend khi các tệp migration còn rỗng.
+* **Flyway báo lỗi checksum:** có tệp migration đã chạy bị sửa. Không sửa migration đã gộp vào `main`, cần đổi bảng thì viết tệp mới `V6__...`. Trên máy cá nhân có thể chạy `docker compose down -v` rồi chạy lại, nhưng lệnh này **xóa toàn bộ dữ liệu MySQL** trên máy. Cũng vì vậy, không chạy backend khi các tệp migration còn rỗng.
 
 ## 4. Cấu Trúc Repository / Repository Structure
 

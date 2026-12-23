@@ -36,12 +36,12 @@ Các mốc phải kiểm tra trong tuần:
 | 1 | Thứ 4 22:00 | ERD đủ 28 bảng; 4 tệp YAML hợp lệ; wireframe và class đã mở PR | Người 2, 4, 6 |
 | 1 | Thứ 5 20:00 | Họp rà soát chéo 60 phút, chốt [danh sách vấn đề SRS](../requirements/srs-issues.md) | Cả nhóm |
 | 2 | Thứ 3 22:00 | Khung backend, bộ giao diện chung, migration V1 đến V5 đã gộp; CI xanh | Người 1, 4 |
-| 2 | Thứ 4 22:00 | Có dữ liệu mẫu trên `develop`; đăng ký, đăng nhập chạy được bằng Postman | Người 2 |
+| 2 | Thứ 4 22:00 | Có dữ liệu mẫu trên `main`; đăng ký, đăng nhập chạy được bằng Postman | Người 2 |
 | 2 | Thứ 5 22:00 | Xong `PermissionGuard`, `/media`, API thành viên, API cây, đổi ngày âm dương | Người 1 |
 | 3 | Thứ 4 22:00 | `RelationCommand`, tính đời, `AnniversaryCommand`, khung bộ lập lịch đã gộp | Người 3 |
 | 3 | Thứ 5 22:00 | Thêm người thân qua API; thông báo tức thời chạy trên trang thật | Người 6 |
 | 4 | Thứ 4 22:00 | Họp giữa tuần 15 phút: chức năng ưu tiên Thấp nào phải lùi | Người 1 |
-| 4 | Thứ 6 22:00 | Mọi API của 88 FR đã gộp vào `develop` | Người 1 |
+| 4 | Thứ 6 22:00 | Mọi API của 88 FR đã gộp vào `main` | Người 1 |
 | 4 | Thứ 7 22:00 | Mọi trang hoàn chỉnh; có báo cáo ZAP và bảng kiểm tra quyền | Người 1, 4 |
 | 5 | Thứ 2 22:00 | Xong kiểm thử chéo vòng 1 | Người 6 |
 | 5 | Thứ 4 22:00 | Hết lỗi Nghiêm trọng và Cao; chốt giao diện | Người 4, 6 |
@@ -97,7 +97,7 @@ Không lùi: đăng nhập và phân quyền, gia nhập, cây, xưng hô, ngày
 
 ## 6. Cách theo dõi
 
-- **Bảng GitHub Projects:** mỗi việc là một thẻ có người làm và hạn. Chuyển sang Done khi PR đã gộp, không phải khi viết xong.
+- **Theo dõi việc:** theo bảng phân công của tuần và danh sách PR. Một việc chỉ tính là xong khi PR đã gộp, không phải khi viết xong.
 - **Trễ hạn:** báo lên nhóm ngay khi biết sẽ trễ, kèm việc nào bị ảnh hưởng.
 - **Họp cuối tuần:** chạy thử cả luồng của tuần, rà sổ rủi ro, chốt việc tuần sau. Tuần 1 họp Thứ 5 20:00, tuần 2 đến 4 họp Chủ nhật 20:00.
 - **Lỗi:** ghi vào GitHub Issues, có người sửa và mức độ theo bảng dưới.
@@ -122,12 +122,12 @@ Không lùi: đăng nhập và phân quyền, gia nhập, cây, xưng hô, ngày
 | R-01 | Cao | Tài liệu tuần 1 về trễ, không kịp gộp và gắn tag `docs-w1` | Tối Thứ 4 23/12 còn người chưa mở PR | Nhắn từng người ngay tối Thứ 4. Ưu tiên ERD 28 bảng và 4 tệp YAML vì tuần 2 cần ngay; phần còn lại xong trước Thứ 2 28/12 | Người 1 |
 | R-02 | Cao | Khung backend trễ, cả nhóm không viết được API | 18:00 Thứ 3 29/12 dự án chưa chạy được | Người 5 vào hỗ trợ; người khác viết Service và kiểm thử đơn vị trước, chưa cần Controller | Người 1 |
 | R-03 | Cao | Người 3 quá tải ở tuần 3, kéo trễ cây, gia nhập và ngày giỗ | Thứ 4 06/01 chưa gộp `RelationCommand` và tính đời | Làm đúng thứ tự FR-27, FR-28, FR-31. Nghề nghiệp, học vấn lùi sang Thứ 2 tuần 4. Người 4 làm giao diện trước bằng JSON mẫu | Người 3 |
-| R-04 | Vừa | Có người đẩy thẳng lên `main`, `develop` hoặc gộp PR khi chưa ai duyệt | Lịch sử `main` có commit không qua PR, hoặc PR gộp với 0 lượt duyệt | Bật bảo vệ hai nhánh trong Settings của kho. Kho riêng tư dùng tài khoản miễn phí không bật được thì để công khai hoặc đăng ký GitHub Education | Người 1 |
-| R-05 | Vừa | Xung đột khi gộp vì nhiều người sửa cùng tệp dùng chung | PR báo xung đột ở `common/`, `api.js`, CSS chung hoặc migration | Chỉ người giữ phần dùng chung mới sửa, xem [bảng phân giữ](../../CONTRIBUTING.md#9-pull-request). PR nhỏ, gộp trong ngày, kéo `develop` mỗi sáng | Người 1 |
+| R-04 | Vừa | Có người đẩy thẳng lên `main` hoặc gộp PR khi chưa ai duyệt | Lịch sử `main` có commit không qua PR, hoặc PR gộp với 0 lượt duyệt | Nhóm không bật bảo vệ nhánh; Người 1 tự quản lý `main` và là người gộp PR. Có commit không qua PR thì Người 1 xem lại, cần thì hoàn tác bằng `git revert`, và nhắc người đẩy | Người 1 |
+| R-05 | Vừa | Xung đột khi gộp vì nhiều người sửa cùng tệp dùng chung | PR báo xung đột ở `common/`, `api.js`, CSS chung hoặc migration | Chỉ người giữ phần dùng chung mới sửa, xem [bảng phân giữ](../../CONTRIBUTING.md#9-pull-request). PR nhỏ, gộp trong ngày, kéo `main` mỗi sáng | Người 1 |
 | R-06 | Vừa | SRS thiếu hoặc mâu thuẫn, mỗi người hiểu một kiểu | `srs-issues.md` còn dòng "Chờ chốt" khi bắt đầu tuần 2 | Chốt ở buổi họp Thứ 5 24/12, ưu tiên nhóm "Cần chốt trước khi viết mã" | Người 1 |
 | R-07 | Vừa | Nhóm chưa quen Git: mất mã, commit nhầm tệp | Có tệp `.env`, `target/` hoặc tệp nén trong PR; có người gửi mã qua chat | Làm thử một vòng tạo nhánh, mở PR, duyệt, gộp. Lộ khóa bí mật thì đổi khóa ngay, không chỉ xóa tệp | Người 1 |
-| R-08 | Vừa | Có người ốm, bận thi hoặc nghỉ dài | Thẻ công việc không đổi trạng thái 2 ngày | Giao việc đang chặn người khác cho người dùng kết quả đó; phần còn lại chuyển sang danh sách được lùi | Người 1 |
-| R-09 | Thấp | Giảng viên yêu cầu backend khác Java Spring Boot | Chưa có câu trả lời của giảng viên trước Thứ 2 28/12 | Hỏi lại trước khi viết mã. Sơ đồ và tài liệu gần như giữ nguyên, chỉ sơ đồ class phải vẽ lại | Người 1 |
+| R-08 | Vừa | Có người ốm, bận thi hoặc nghỉ dài | 2 ngày liền không có commit mới và không báo nhóm | Giao việc đang chặn người khác cho người dùng kết quả đó; phần còn lại chuyển sang danh sách được lùi | Người 1 |
+| R-09 | Đã đóng 23/12 (giảng viên xác nhận Java Spring Boot) | Giảng viên yêu cầu backend khác Java Spring Boot | Chưa có câu trả lời của giảng viên trước Thứ 2 28/12 | Hỏi lại trước khi viết mã. Sơ đồ và tài liệu gần như giữ nguyên, chỉ sơ đồ class phải vẽ lại | Người 1 |
 
 ### Kỹ thuật
 

@@ -40,7 +40,7 @@ Phần của Người 1 gửi Người 6 gộp vào Test Plan bản 0.1. Phủ �
 | TC-AUTH-13 | FR-07 | TH cấp mã cho TV; TV đặt lại mật khẩu bằng mã; TV dùng lại chính mã đó | Mã 8 ký tự còn hạn | Cấp mã: 201, mã chỉ hiện một lần. Đặt lại: 200, mọi phiên cũ bị thu hồi. Dùng lại mã: 400 `VALID_001` |
 | TC-AUTH-14 | FR-07 | Nhập sai mã 5 lần, giãn cách để không vượt giới hạn tần suất, rồi nhập mã đúng | Mã còn hạn của TV | Cả 6 lần: 400 `VALID_001` cùng một câu báo. Mã đã bị hủy sau lần sai thứ 5 |
 | TC-AUTH-15 | FR-07 | Đặt lại mật khẩu bằng mã đã cấp hơn 30 phút | Mã đúng, `expires_at` đã qua | 400 `VALID_001`, mật khẩu không đổi |
-| TC-AUTH-16 | FR-07, FR-08 | TH gọi API cấp mã cho TVB | `id` của TVB (dòng họ B) | 403 `PERM_001`, không tạo mã. Kết quả chờ chốt ở SRS-06 |
+| TC-AUTH-16 | FR-07, FR-08 | TH gọi API cấp mã cho TVB | `id` của TVB (dòng họ B) | 403 `PERM_001`, không tạo mã (SRS-06) |
 | TC-AUTH-17 | FR-09 | Sửa họ tên, số điện thoại; sau đó sửa ngày sinh thành người 15 tuổi | Tài khoản TV | Lần 1: 200, thanh trên cùng hiện tên mới. Lần 2: 400 `VALID_001`, giữ ngày sinh cũ. Ô Email không sửa được |
 
 ## Quản trị
