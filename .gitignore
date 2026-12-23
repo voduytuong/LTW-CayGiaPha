@@ -1,0 +1,42 @@
+# Khóa bí mật: chỉ .env.example được đưa lên
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Backend (Maven)
+target/
+*.class
+*.log
+
+# Công cụ kiểm tra JavaScript
+node_modules/
+
+# Tệp tải lên và bản sao lưu: có dữ liệu cá nhân thật
+/uploads/
+/backups/
+*.sql.gz
+
+# Tệp nén
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# IDE và hệ điều hành
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Tệp tạm của Word, Excel và draw.io
+~$*
+.$*
+*.bkp
