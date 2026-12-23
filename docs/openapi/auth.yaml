@@ -1,0 +1,1449 @@
+openapi: 3.0.3
+info:
+  title: Cây gia phả tương tác – API Tài khoản, Xác thực và Quản trị
+  version: 0.1.0
+  description: |
+    Hợp đồng API của module `auth`, phần do Người 1 phụ trách: đăng ký, đăng nhập, làm mới, đăng xuất,
+    đặt lại mật khẩu, hồ sơ, quản trị người dùng, nhật ký kiểm toán, cấu hình hệ thống
+    (FR-01 đến FR-09, FR-78, FR-79, FR-84, FR-87).
+
+    **Định dạng phản hồi**
+
+    - Thành công: `{"success": true, "data": ...}`. Danh sách phân trang có thêm `page`, `size`, `totalElements`, `totalPages`.
+    - Lỗi: `{"success": false, "error": {"code", "message", "details"}}`. Với `VALID_001`, `details` là các cặp tên trường và câu báo lỗi.
+    - Thao tác không có dữ liệu trả về: `data` bằng `null`.
+
+    **Xác thực**
+
+    - Gửi tiêu đề `Authorization: Bearer <access token>`. Access token hạn 15 phút, refresh token hạn 7 ngày và chỉ dùng một lần.
+    - Bốn API không cần token: đăng ký, đăng nhập, làm mới, đặt lại mật khẩu.
+    - Thứ tự kiểm tra (FR-08): đã đăng nhập (`AUTH_002`), tài khoản đang hoạt động (`AUTH_003`), đã thuộc dòng họ (`PERM_002`), đúng vai trò và phạm vi (`PERM_001`).
+      Các API trong tệp này không yêu cầu đã thuộc dòng họ, trừ cấp mã đặt lại mật khẩu.
+
+    **Quy ước khác**
+
+    - Thời điểm là ISO 8601 theo giờ UTC; ngày sinh dạng `yyyy-MM-dd`.
+    - Mã lỗi lấy theo Bảng 5.4 của SRS.
+    - Những chỗ SRS chưa rõ được ghi kèm mã `SRS-xx`, xem `docs/requirements/srs-issues.md`.
+
+    **API của module `auth` nằm ở tệp khác**
+
+    - `/join-requests`, `/families/{id}/accounts`: Người 2.
+    - `/admin/backups`, `/admin/restores`: Người 5; `/admin/content-reports`: Người 6 (`community-events.yaml`).
+servers:
+  - url: /api/v1
+    description: Qua Nginx, cùng địa chỉ với giao diện
+  - url: http://localhost/api/v1
+    description: Máy cá nhân, chạy bằng Docker Compose
+tags:
+  - name: Xác thực
+    description: Đăng nhập, làm mới, đăng xuất, đặt lại mật khẩu
+  - name: Tài khoản
+    description: Đăng ký, hồ sơ cá nhân, đổi mật khẩu, cấp mã đặt lại
+  - name: Quản trị người dùng
+    description: Chỉ Quản trị viên hệ thống (FR-84)
+  - name: Nhật ký kiểm toán
+    description: Chỉ Quản trị viên hệ thống, chỉ xem (FR-79)
+  - name: Cấu hình hệ thống
+    description: Chỉ Quản trị viên hệ thống (FR-87)
+security:
+  - bearerAuth: []
+
+paths:
+  # ---------------------------------------------------------------- Xác thực
+  /auth/login:
+    post:
+      tags: [Xác thực]
+      operationId: login
+      summary: Đăng nhập
+      description: |
+        FR-02, FR-06, UC02.
+
+        - Mỗi cặp địa chỉ IP và email được gửi tối đa 5 yêu cầu trong 1 phút (SRS-03).
+        - Sai email hoặc sai mật khẩu đều trả cùng một câu báo.
+        - `AUTH_003` chỉ trả về khi mật khẩu đúng nhưng tài khoản đang bị khóa.
+        - Lần thành công, thất bại và bị chặn đều được ghi nhật ký.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example:
+              email: nguyen.van.an@example.com
+              password: MatKhau@2026
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenEnvelope' }
+              example:
+                success: true
+                data:
+                  accessToken: vi-du-access-token
+                  refreshToken: vi-du-refresh-token
+                  user:
+                    id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+                    email: nguyen.van.an@example.com
+                    fullName: Nguyễn Văn An
+                    roles: [MEMBER]
+        '400':
+          description: Thiếu hoặc sai định dạng dữ liệu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    email: Email không đúng định dạng
+        '401':
+          description: Sai email hoặc mật khẩu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: AUTH_001
+                  message: Email hoặc mật khẩu không đúng
+                  details: null
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /auth/refresh:
+    post:
+      tags: [Xác thực]
+      operationId: refreshToken
+      summary: Làm mới phiên đăng nhập
+      description: |
+        FR-03, UC02.
+
+        - Refresh token chỉ dùng một lần: trả cặp token mới và thu hồi token cũ trong cùng giao dịch.
+        - Token không tồn tại, đã thu hồi hoặc quá hạn 7 ngày đều trả `AUTH_002`; giao diện xóa token và mở trang đăng nhập.
+        - Giới hạn tần suất tính theo địa chỉ IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshTokenRequest' }
+            example:
+              refreshToken: vi-du-refresh-token
+      responses:
+        '200':
+          description: Cặp token mới (không kèm `user`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenEnvelope' }
+              example:
+                success: true
+                data:
+                  accessToken: vi-du-access-token-moi
+                  refreshToken: vi-du-refresh-token-moi
+        '400':
+          description: Thiếu refresh token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    refreshToken: Không được để trống
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /auth/sessions/current:
+    delete:
+      tags: [Xác thực]
+      operationId: logout
+      summary: Đăng xuất phiên hiện tại
+      description: |
+        FR-04, UC02. Thu hồi refresh token của phiên đang dùng (xác định qua mã phiên nằm trong access token).
+        Các thiết bị khác vẫn đăng nhập. Dù API trả lỗi, giao diện vẫn xóa token ở trình duyệt và về trang đăng nhập.
+      responses:
+        '200': { $ref: '#/components/responses/EmptySuccess' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /auth/password-resets:
+    post:
+      tags: [Xác thực]
+      operationId: resetPassword
+      summary: Đặt lại mật khẩu bằng mã
+      description: |
+        FR-07, UC03. Hệ thống không gửi email; mã 8 ký tự do Trưởng họ hoặc Quản trị viên cấp.
+
+        - Mã hạn 30 phút, dùng một lần, nhập sai 5 lần thì bị hủy.
+        - Sai email, sai mã, mã hết hạn, đã dùng, đã hủy hoặc tài khoản đang bị khóa đều trả cùng một câu báo (SRS-05).
+        - Thành công thì mọi refresh token của tài khoản bị thu hồi; người dùng đăng nhập lại bằng mật khẩu mới.
+        - Giới hạn tần suất như đăng nhập (SRS-05).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetRequest' }
+            example:
+              email: nguyen.van.an@example.com
+              code: K7M2QX9D
+              newPassword: MatKhauMoi@2026
+      responses:
+        '200': { $ref: '#/components/responses/EmptySuccess' }
+        '400':
+          description: Mã không dùng được hoặc mật khẩu mới không hợp lệ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              examples:
+                maKhongDung:
+                  summary: Email hoặc mã không dùng được
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Email hoặc mã không đúng, hoặc mã đã hết hạn
+                      details: null
+                matKhauNgan:
+                  summary: Mật khẩu mới không đủ độ dài
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        newPassword: Mật khẩu từ 8 đến 72 ký tự
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  # ---------------------------------------------------------------- Tài khoản
+  /users:
+    post:
+      tags: [Tài khoản]
+      operationId: registerUser
+      summary: Đăng ký tài khoản
+      description: |
+        FR-01, UC01.
+
+        - Email được cắt khoảng trắng, đổi chữ thường, không trùng với tài khoản khác.
+        - Người đăng ký phải từ 16 tuổi trở lên.
+        - Tài khoản mới ở trạng thái `ACTIVE`, vai trò `MEMBER`, chưa thuộc dòng họ nào.
+        - Không tự đăng nhập; giao diện chuyển đến trang đăng nhập.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            example:
+              fullName: Nguyễn Văn An
+              email: nguyen.van.an@example.com
+              password: MatKhau@2026
+              dateOfBirth: '1995-08-20'
+              phone: '0900000001'
+      responses:
+        '201':
+          description: Tạo tài khoản thành công (SRS-10)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfileEnvelope' }
+              example:
+                success: true
+                data:
+                  id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+                  email: nguyen.van.an@example.com
+                  fullName: Nguyễn Văn An
+                  phone: '0900000001'
+                  dateOfBirth: '1995-08-20'
+                  status: ACTIVE
+                  roles: [MEMBER]
+                  membership: null
+                  lastLoginAt: null
+                  createdAt: '2026-12-31T02:15:00Z'
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    password: Mật khẩu từ 8 đến 72 ký tự
+                    dateOfBirth: Bạn cần từ 16 tuổi trở lên để đăng ký
+        '409':
+          description: Email đã có tài khoản khác dùng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Email đã được sử dụng
+                  details:
+                    email: Email đã được sử dụng
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /users/me:
+    get:
+      tags: [Tài khoản]
+      operationId: getMyProfile
+      summary: Xem hồ sơ cá nhân
+      description: FR-09, UC04. Gồm vai trò, dòng họ và chi đang thuộc.
+      responses:
+        '200':
+          description: Hồ sơ của người đang đăng nhập
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfileEnvelope' }
+              examples:
+                hoSo: { $ref: '#/components/examples/HoSo' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    patch:
+      tags: [Tài khoản]
+      operationId: updateMyProfile
+      summary: Sửa hồ sơ cá nhân
+      description: |
+        FR-09, UC04. Chỉ gửi trường cần sửa. Ngày sinh mới vẫn phải đủ 16 tuổi.
+        Email không đổi được ở phiên bản này: gửi kèm `email` sẽ bị từ chối với `VALID_001`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+            example:
+              fullName: Nguyễn Văn An
+              phone: '0900000002'
+      responses:
+        '200':
+          description: Hồ sơ sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfileEnvelope' }
+              examples:
+                hoSo: { $ref: '#/components/examples/HoSo' }
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    dateOfBirth: Ngày sinh phải đủ 16 tuổi trở lên
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /users/me/password:
+    put:
+      tags: [Tài khoản]
+      operationId: changeMyPassword
+      summary: Đổi mật khẩu
+      description: |
+        FR-05, UC04. Đổi thành công thì mọi refresh token của tài khoản bị thu hồi, kể cả phiên hiện tại;
+        giao diện xóa token và yêu cầu đăng nhập lại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+            example:
+              currentPassword: MatKhau@2026
+              newPassword: MatKhauMoi@2026
+      responses:
+        '200': { $ref: '#/components/responses/EmptySuccess' }
+        '400':
+          description: Mật khẩu hiện tại sai hoặc mật khẩu mới không hợp lệ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    currentPassword: Mật khẩu hiện tại không đúng
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /users/me/membership:
+    get:
+      tags: [Tài khoản]
+      operationId: getMyMembership
+      summary: Xem tình trạng thuộc dòng họ
+      description: |
+        FR-09, FR-10. Giao diện gọi sau khi đăng nhập và khi nhận sự kiện `membership-changed` để chọn trang:
+        chưa có dòng họ, đang chờ duyệt hoặc vào trang chủ. Dữ liệu lấy từ bảng `member_verification` của Người 2.
+      responses:
+        '200':
+          description: |
+            Yêu cầu gần nhất của tài khoản. `data` bằng `null` khi chưa từng xin gia nhập dòng họ nào.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MembershipEnvelope' }
+              examples:
+                daDuyet:
+                  summary: Đã thuộc dòng họ, là Trưởng chi
+                  value:
+                    success: true
+                    data:
+                      status: APPROVED
+                      familyId: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+                      familyName: Họ Nguyễn làng Đông
+                      branchId: 5c8e1a90-7b34-4f2d-9e61-2d4c8b0a7f52
+                      branchName: Chi hai
+                      role: BRANCH_ADMIN
+                      familyHead: false
+                      rejectReason: null
+                dangCho:
+                  summary: Đang chờ duyệt
+                  value:
+                    success: true
+                    data:
+                      status: PENDING
+                      familyId: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+                      familyName: Họ Nguyễn làng Đông
+                      branchId: null
+                      branchName: null
+                      role: MEMBER
+                      familyHead: false
+                      rejectReason: null
+                chuaCo:
+                  summary: Chưa xin gia nhập
+                  value:
+                    success: true
+                    data: null
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /users/{id}/password-reset-codes:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Tài khoản]
+      operationId: issuePasswordResetCode
+      summary: Cấp mã đặt lại mật khẩu
+      description: |
+        FR-07, UC22. Trưởng họ cấp cho tài khoản thuộc dòng họ mình; Quản trị viên cấp cho mọi tài khoản.
+
+        - Mã cũ còn hiệu lực bị hủy.
+        - `code` chỉ xuất hiện trong phản hồi này, máy chủ lưu dạng băm và không ghi mã vào nhật ký.
+        - Phản hồi có tiêu đề `Cache-Control: no-store`.
+      responses:
+        '201':
+          description: Đã cấp mã mới
+          headers:
+            Cache-Control:
+              description: Không cho trình duyệt lưu mã
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PasswordResetCodeEnvelope' }
+              example:
+                success: true
+                data:
+                  code: K7M2QX9D
+                  expiresAt: '2027-01-06T03:30:00Z'
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403':
+          description: Không được cấp mã cho tài khoản này
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              examples:
+                biKhoa: { $ref: '#/components/examples/LoiAuth003' }
+                chuaThuocDongHo: { $ref: '#/components/examples/LoiPerm002' }
+                khongDuQuyen: { $ref: '#/components/examples/LoiPerm001' }
+        '404': { $ref: '#/components/responses/UserNotFound' }
+        '409':
+          description: Tài khoản cần cấp mã đang bị khóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Tài khoản đang bị khóa, cần mở khóa trước khi cấp mã
+                  details: null
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  # ---------------------------------------------------------------- Quản trị người dùng
+  /admin/users:
+    get:
+      tags: [Quản trị người dùng]
+      operationId: searchUsers
+      summary: Danh sách, tìm và lọc tài khoản
+      description: FR-84, UC27. Tìm theo họ tên không dấu hoặc email.
+      parameters:
+        - name: q
+          in: query
+          description: Từ khóa trong họ tên hoặc email; họ tên tìm không phân biệt dấu, chữ hoa
+          schema: { type: string, maxLength: 100 }
+          example: nguyen van
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/UserStatus' }
+        - name: role
+          in: query
+          description: Vai trò toàn hệ thống
+          schema: { $ref: '#/components/schemas/RoleName' }
+        - name: familyId
+          in: query
+          description: Chỉ lấy tài khoản đang thuộc dòng họ này
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Một trang tài khoản
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserPage' }
+              example:
+                success: true
+                data:
+                  - id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+                    email: nguyen.van.an@example.com
+                    fullName: Nguyễn Văn An
+                    phone: '0900000001'
+                    dateOfBirth: '1995-08-20'
+                    status: ACTIVE
+                    lockReason: null
+                    roles: [MEMBER]
+                    membership:
+                      status: APPROVED
+                      familyId: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+                      familyName: Họ Nguyễn làng Đông
+                      branchId: 5c8e1a90-7b34-4f2d-9e61-2d4c8b0a7f52
+                      branchName: Chi hai
+                      role: BRANCH_ADMIN
+                      familyHead: false
+                      rejectReason: null
+                    lastLoginAt: '2027-01-07T01:00:00Z'
+                    createdAt: '2026-12-31T02:15:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /admin/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Quản trị người dùng]
+      operationId: getUserForAdmin
+      summary: Xem chi tiết một tài khoản
+      description: FR-84, UC27.
+      responses:
+        '200': { $ref: '#/components/responses/AdminUserResult' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { $ref: '#/components/responses/UserNotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /admin/users/{id}/lock:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    put:
+      tags: [Quản trị người dùng]
+      operationId: lockUser
+      summary: Khóa tài khoản
+      description: |
+        FR-84, UC27. Bắt buộc có lý do. Không tự khóa được chính mình.
+        Mọi refresh token của tài khoản bị thu hồi; yêu cầu kế tiếp của người đó nhận `AUTH_003`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LockUserRequest' }
+            example:
+              reason: Đăng nội dung vi phạm nhiều lần
+      responses:
+        '200':
+          description: Tài khoản sau khi khóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserEnvelope' }
+              example:
+                success: true
+                data:
+                  id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+                  email: nguyen.van.an@example.com
+                  fullName: Nguyễn Văn An
+                  phone: '0900000001'
+                  dateOfBirth: '1995-08-20'
+                  status: LOCKED
+                  lockReason: Đăng nội dung vi phạm nhiều lần
+                  roles: [MEMBER]
+                  membership: null
+                  lastLoginAt: '2027-01-07T01:00:00Z'
+                  createdAt: '2026-12-31T02:15:00Z'
+        '400':
+          description: Thiếu lý do
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    reason: Cần nhập lý do khóa
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { $ref: '#/components/responses/UserNotFound' }
+        '409':
+          description: Tự khóa chính mình, hoặc tài khoản đã bị khóa từ trước
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Bạn không thể khóa tài khoản của chính mình
+                  details: null
+        '500': { $ref: '#/components/responses/ServerError' }
+    delete:
+      tags: [Quản trị người dùng]
+      operationId: unlockUser
+      summary: Mở khóa tài khoản
+      description: |
+        FR-84, UC27. Xóa lý do khóa, tài khoản về `ACTIVE`. Người dùng phải đăng nhập lại.
+        Tài khoản bị khóa vì "Đã mất" hoặc đã được thay bằng tài khoản khác: xem SRS-08.
+      responses:
+        '200': { $ref: '#/components/responses/AdminUserResult' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { $ref: '#/components/responses/UserNotFound' }
+        '409':
+          description: Tài khoản không bị khóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Tài khoản đang hoạt động, không cần mở khóa
+                  details: null
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /admin/users/{id}/roles/SYSTEM_ADMIN:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    put:
+      tags: [Quản trị người dùng]
+      operationId: grantSystemAdmin
+      summary: Cấp vai trò Quản trị viên
+      description: |
+        FR-84, UC27. Quản trị viên không thuộc dòng họ nào (FR-12), nên tài khoản đang thuộc
+        hoặc đang chờ vào một dòng họ thì chưa cấp được (SRS-18). Gọi lại khi đã có vai trò thì giữ nguyên.
+      responses:
+        '200':
+          description: Tài khoản sau khi cấp vai trò
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserEnvelope' }
+              example:
+                success: true
+                data:
+                  id: b71c0f3a-2d84-4e6b-8f19-6a5d3c2e1f40
+                  email: tran.thi.binh@example.com
+                  fullName: Trần Thị Bình
+                  phone: null
+                  dateOfBirth: '1990-03-12'
+                  status: ACTIVE
+                  lockReason: null
+                  roles: [MEMBER, SYSTEM_ADMIN]
+                  membership: null
+                  lastLoginAt: null
+                  createdAt: '2026-12-31T02:15:00Z'
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { $ref: '#/components/responses/UserNotFound' }
+        '409':
+          description: Tài khoản đang thuộc hoặc đang chờ vào một dòng họ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Tài khoản đang thuộc một dòng họ nên chưa thể cấp vai trò Quản trị viên
+                  details: null
+        '500': { $ref: '#/components/responses/ServerError' }
+    delete:
+      tags: [Quản trị người dùng]
+      operationId: revokeSystemAdmin
+      summary: Thu vai trò Quản trị viên
+      description: FR-84, UC27. Không tự thu quyền của chính mình, nên hệ thống luôn còn ít nhất một Quản trị viên.
+      responses:
+        '200': { $ref: '#/components/responses/AdminUserResult' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404': { $ref: '#/components/responses/UserNotFound' }
+        '409':
+          description: Tự thu quyền của chính mình
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Bạn không thể thu quyền Quản trị viên của chính mình
+                  details: null
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /admin/users/{id}/membership:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    put:
+      tags: [Quản trị người dùng]
+      operationId: assignFamily
+      summary: Gán hoặc chuyển tài khoản vào dòng họ
+      description: |
+        FR-84, FR-12, UC27. Tài khoản đang thuộc dòng họ khác thì được chuyển sang dòng họ mới.
+
+        - `role` là `MEMBER` hoặc `BRANCH_ADMIN`.
+        - `BRANCH_ADMIN` không kèm `branchId` nghĩa là Trưởng họ (SRS mục 2.10, SRS-17).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignFamilyRequest' }
+            example:
+              familyId: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+              branchId: 5c8e1a90-7b34-4f2d-9e61-2d4c8b0a7f52
+              role: BRANCH_ADMIN
+      responses:
+        '200': { $ref: '#/components/responses/AdminUserResult' }
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    branchId: Chi không thuộc dòng họ đã chọn
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '404':
+          description: Không có tài khoản hoặc dòng họ này
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: NOT_FOUND_001
+                  message: Không tìm thấy dòng họ
+                  details: null
+        '409':
+          description: Tài khoản là Quản trị viên hệ thống
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Quản trị viên hệ thống không thuộc dòng họ nào
+                  details: null
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  # ---------------------------------------------------------------- Nhật ký kiểm toán
+  /admin/audit-logs:
+    get:
+      tags: [Nhật ký kiểm toán]
+      operationId: searchAuditLogs
+      summary: Tra cứu nhật ký kiểm toán
+      description: |
+        FR-79, UC28. Nhật ký chỉ thêm, không có API sửa hoặc xóa (FR-78).
+        Mặc định xếp mới nhất trước.
+      parameters:
+        - name: actorUserId
+          in: query
+          description: Người thực hiện; giao diện chọn từ kết quả `GET /admin/users`
+          schema: { type: string, format: uuid }
+        - name: action
+          in: query
+          description: Hành động, ví dụ `LOGIN_FAILED`, `USER_LOCKED`, `CONFIG_CHANGED`
+          schema: { type: string, maxLength: 60 }
+          example: LOGIN_FAILED
+        - name: targetType
+          in: query
+          description: Loại đối tượng, ví dụ `USER`, `PERSON`, `POST`
+          schema: { type: string, maxLength: 40 }
+        - name: targetId
+          in: query
+          description: Mã đối tượng
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          description: Từ thời điểm (UTC), tính cả mốc này
+          schema: { type: string, format: date-time }
+          example: '2027-01-11T17:00:00Z'
+        - name: to
+          in: query
+          description: Đến trước thời điểm (UTC); phải sau `from`
+          schema: { type: string, format: date-time }
+          example: '2027-01-12T17:00:00Z'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Một trang nhật ký
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditLogPage' }
+              example:
+                success: true
+                data:
+                  - id: 0d9f4b7e-35a1-4c28-b6d3-91e07c5a2f68
+                    createdAt: '2027-01-12T03:20:15Z'
+                    actor:
+                      id: b71c0f3a-2d84-4e6b-8f19-6a5d3c2e1f40
+                      fullName: Trần Thị Bình
+                      email: tran.thi.binh@example.com
+                    actorRole: SYSTEM_ADMIN
+                    action: USER_LOCKED
+                    targetType: USER
+                    targetId: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+                    familyId: null
+                    ipAddress: 203.0.113.10
+                    detail:
+                      reason: Đăng nội dung vi phạm nhiều lần
+                  - id: 6e2a8c15-9f07-4b3d-a4c1-7d5f0e9b8a32
+                    createdAt: '2027-01-12T03:18:02Z'
+                    actor: null
+                    actorRole: null
+                    action: LOGIN_FAILED
+                    targetType: null
+                    targetId: null
+                    familyId: null
+                    ipAddress: 203.0.113.24
+                    detail:
+                      email: khong.ton.tai@example.com
+                page: 0
+                size: 20
+                totalElements: 2
+                totalPages: 1
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  # ---------------------------------------------------------------- Cấu hình hệ thống
+  /admin/configs:
+    get:
+      tags: [Cấu hình hệ thống]
+      operationId: listConfigs
+      summary: Danh sách khóa cấu hình
+      description: |
+        FR-87, UC29. Các khóa được tạo sẵn bằng migration, không phân trang.
+
+        | Khóa | Kiểu | Mặc định |
+        |---|---|---|
+        | `app.name` | STRING | Cây gia phả |
+        | `upload.max_image_mb` | INTEGER | 5 |
+        | `upload.allowed_image_types` | STRING | jpg,png,webp |
+        | `membership.approval_mode` | STRING | MANUAL (các giá trị khác chờ chốt SRS-09) |
+        | `auth.access_token_minutes` | INTEGER | 15 |
+        | `auth.refresh_token_days` | INTEGER | 7 |
+      responses:
+        '200': { $ref: '#/components/responses/ConfigListResult' }
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    patch:
+      tags: [Cấu hình hệ thống]
+      operationId: updateConfigs
+      summary: Đổi giá trị cấu hình
+      description: |
+        FR-87, UC29. Chỉ đổi giá trị của khóa có sẵn, không thêm hoặc xóa khóa.
+
+        - Giá trị luôn gửi dạng chuỗi; máy chủ kiểm tra theo `valueType` của khóa.
+        - Một khóa sai thì không khóa nào được lưu.
+        - Có hiệu lực trong vòng 1 phút. Thời hạn token mới chỉ áp dụng cho token cấp sau khi đổi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfigUpdateRequest' }
+            example:
+              items:
+                - key: upload.max_image_mb
+                  value: '4'
+      responses:
+        '200': { $ref: '#/components/responses/ConfigListResult' }
+        '400':
+          description: Khóa không có sẵn hoặc giá trị sai kiểu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    upload.max_image_mb: Phải là số nguyên từ 1 đến 5
+        '401': { $ref: '#/components/responses/TokenInvalid' }
+        '403': { $ref: '#/components/responses/AdminOnly' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      description: Mã tài khoản
+      schema: { type: string, format: uuid }
+      example: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+    Page:
+      name: page
+      in: query
+      description: Trang, bắt đầu từ 0
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      description: Số dòng mỗi trang
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Sort:
+      name: sort
+      in: query
+      description: Trường và chiều sắp xếp
+      schema: { type: string, default: 'createdAt,desc' }
+
+  responses:
+    EmptySuccess:
+      description: Thành công, không có dữ liệu trả về
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/EmptyEnvelope' }
+          example:
+            success: true
+            data: null
+    AdminUserResult:
+      description: Thông tin tài khoản hiện tại
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdminUserEnvelope' }
+          examples:
+            taiKhoan: { $ref: '#/components/examples/TaiKhoanQuanTri' }
+    ConfigListResult:
+      description: Toàn bộ khóa cấu hình và giá trị hiện tại
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ConfigListEnvelope' }
+          example:
+            success: true
+            data:
+              - key: app.name
+                value: Cây gia phả
+                valueType: STRING
+                description: Tên ứng dụng hiển thị trên giao diện
+                updatedAt: '2026-12-31T00:00:00Z'
+              - key: upload.max_image_mb
+                value: '4'
+                valueType: INTEGER
+                description: Dung lượng tối đa của một ảnh, tính bằng MB
+                updatedAt: '2027-01-12T03:25:00Z'
+    TokenInvalid:
+      description: Thiếu token, token hết hạn hoặc không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example:
+            success: false
+            error:
+              code: AUTH_002
+              message: Phiên đăng nhập đã hết hạn
+              details: null
+    AccountLocked:
+      description: Tài khoản đang bị khóa
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          examples:
+            biKhoa: { $ref: '#/components/examples/LoiAuth003' }
+    AdminOnly:
+      description: Tài khoản bị khóa hoặc không phải Quản trị viên hệ thống
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          examples:
+            khongDuQuyen: { $ref: '#/components/examples/LoiPerm001' }
+            biKhoa: { $ref: '#/components/examples/LoiAuth003' }
+    UserNotFound:
+      description: Không có tài khoản này
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example:
+            success: false
+            error:
+              code: NOT_FOUND_001
+              message: Không tìm thấy tài khoản
+              details: null
+    InvalidQuery:
+      description: Tham số tìm kiếm không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example:
+            success: false
+            error:
+              code: VALID_001
+              message: Dữ liệu không hợp lệ
+              details:
+                size: Số dòng mỗi trang từ 1 đến 100
+    RateLimited:
+      description: Vượt giới hạn tần suất
+      headers:
+        Retry-After:
+          description: Số giây cần chờ trước khi gửi lại
+          schema: { type: integer, minimum: 1, example: 42 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example:
+            success: false
+            error:
+              code: RATE_001
+              message: Bạn thao tác quá nhanh, vui lòng thử lại sau
+              details: null
+    ServerError:
+      description: Lỗi hệ thống; chi tiết chỉ ghi trong log máy chủ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example:
+            success: false
+            error:
+              code: SERVER_001
+              message: Hệ thống đang gặp lỗi, vui lòng thử lại sau
+              details: null
+
+  examples:
+    HoSo:
+      summary: Trưởng chi đã thuộc dòng họ
+      value:
+        success: true
+        data:
+          id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+          email: nguyen.van.an@example.com
+          fullName: Nguyễn Văn An
+          phone: '0900000001'
+          dateOfBirth: '1995-08-20'
+          status: ACTIVE
+          roles: [MEMBER]
+          membership:
+            status: APPROVED
+            familyId: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+            familyName: Họ Nguyễn làng Đông
+            branchId: 5c8e1a90-7b34-4f2d-9e61-2d4c8b0a7f52
+            branchName: Chi hai
+            role: BRANCH_ADMIN
+            familyHead: false
+            rejectReason: null
+          lastLoginAt: '2027-01-07T01:00:00Z'
+          createdAt: '2026-12-31T02:15:00Z'
+    TaiKhoanQuanTri:
+      summary: Tài khoản nhìn từ trang quản trị
+      value:
+        success: true
+        data:
+          id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+          email: nguyen.van.an@example.com
+          fullName: Nguyễn Văn An
+          phone: '0900000001'
+          dateOfBirth: '1995-08-20'
+          status: ACTIVE
+          lockReason: null
+          roles: [MEMBER]
+          membership:
+            status: APPROVED
+            familyId: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+            familyName: Họ Nguyễn làng Đông
+            branchId: 5c8e1a90-7b34-4f2d-9e61-2d4c8b0a7f52
+            branchName: Chi hai
+            role: BRANCH_ADMIN
+            familyHead: false
+            rejectReason: null
+          lastLoginAt: '2027-01-07T01:00:00Z'
+          createdAt: '2026-12-31T02:15:00Z'
+    LoiAuth003:
+      summary: Tài khoản bị khóa
+      value:
+        success: false
+        error:
+          code: AUTH_003
+          message: Tài khoản đã bị khóa, hãy liên hệ Trưởng họ hoặc Quản trị viên
+          details: null
+    LoiPerm001:
+      summary: Không đủ quyền
+      value:
+        success: false
+        error:
+          code: PERM_001
+          message: Bạn không có quyền thực hiện thao tác này
+          details: null
+    LoiPerm002:
+      summary: Chưa thuộc dòng họ nào
+      value:
+        success: false
+        error:
+          code: PERM_002
+          message: Tài khoản chưa được xác minh thuộc dòng họ
+          details: null
+
+  schemas:
+    # --- Yêu cầu
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, format: password, minLength: 1, maxLength: 72 }
+    RefreshTokenRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, minLength: 1, maxLength: 512 }
+    PasswordResetRequest:
+      type: object
+      required: [email, code, newPassword]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        code: { type: string, minLength: 8, maxLength: 8, description: Mã 8 ký tự do Trưởng họ hoặc Quản trị viên cấp }
+        newPassword: { $ref: '#/components/schemas/NewPassword' }
+    RegisterRequest:
+      type: object
+      required: [fullName, email, password, dateOfBirth]
+      properties:
+        fullName: { type: string, minLength: 1, maxLength: 150 }
+        email: { type: string, format: email, maxLength: 255 }
+        password: { $ref: '#/components/schemas/NewPassword' }
+        dateOfBirth: { type: string, format: date, description: Đủ 16 tuổi trở lên tính đến ngày đăng ký }
+        phone: { $ref: '#/components/schemas/Phone' }
+    UpdateProfileRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        fullName: { type: string, minLength: 1, maxLength: 150 }
+        phone: { $ref: '#/components/schemas/Phone' }
+        dateOfBirth: { type: string, format: date, description: Đủ 16 tuổi trở lên }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, format: password, minLength: 1, maxLength: 72 }
+        newPassword: { $ref: '#/components/schemas/NewPassword' }
+    LockUserRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 255 }
+    AssignFamilyRequest:
+      type: object
+      required: [familyId, role]
+      properties:
+        familyId: { type: string, format: uuid }
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Chi thuộc dòng họ đã chọn; có thể bỏ trống
+        role: { $ref: '#/components/schemas/MemberRole' }
+    ConfigUpdateRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [key, value]
+            properties:
+              key: { type: string, maxLength: 100 }
+              value: { type: string, maxLength: 500 }
+
+    # --- Kiểu dùng chung
+    NewPassword:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 72
+      description: Từ 8 đến 72 ký tự
+    Phone:
+      type: string
+      maxLength: 20
+      nullable: true
+      description: Không bắt buộc
+    UserStatus:
+      type: string
+      enum: [ACTIVE, LOCKED]
+    RoleName:
+      type: string
+      enum: [MEMBER, SYSTEM_ADMIN]
+      description: Vai trò toàn hệ thống
+    MemberRole:
+      type: string
+      enum: [MEMBER, BRANCH_ADMIN]
+      description: Vai trò trong dòng họ
+
+    # --- Dữ liệu trả về
+    UserSummary:
+      type: object
+      required: [id, email, fullName, roles]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/RoleName' }
+    TokenResponse:
+      type: object
+      required: [accessToken, refreshToken]
+      properties:
+        accessToken: { type: string, description: 'JWT, hạn 15 phút' }
+        refreshToken: { type: string, description: 'Chuỗi ngẫu nhiên, hạn 7 ngày, dùng một lần' }
+        user:
+          allOf:
+            - $ref: '#/components/schemas/UserSummary'
+          description: Chỉ có trong phản hồi đăng nhập
+    MembershipResponse:
+      type: object
+      nullable: true
+      description: Bằng `null` khi chưa thuộc và chưa xin vào dòng họ nào
+      required: [status, familyId, familyName, branchId, branchName, role, familyHead, rejectReason]
+      properties:
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED, CANCELLED, REMOVED]
+        familyId: { type: string, format: uuid }
+        familyName: { type: string }
+        branchId: { type: string, format: uuid, nullable: true }
+        branchName: { type: string, nullable: true }
+        role: { $ref: '#/components/schemas/MemberRole' }
+        familyHead:
+          type: boolean
+          description: Là Trưởng họ, tức `BRANCH_ADMIN` không gán chi
+        rejectReason: { type: string, nullable: true, description: Có khi `status` là `REJECTED` }
+    UserProfileResponse:
+      type: object
+      required: [id, email, fullName, phone, dateOfBirth, status, roles, membership, lastLoginAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        phone: { type: string, nullable: true }
+        dateOfBirth: { type: string, format: date }
+        status: { $ref: '#/components/schemas/UserStatus' }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/RoleName' }
+        membership: { $ref: '#/components/schemas/MembershipResponse' }
+        lastLoginAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    AdminUserResponse:
+      allOf:
+        - $ref: '#/components/schemas/UserProfileResponse'
+        - type: object
+          required: [lockReason]
+          properties:
+            lockReason: { type: string, nullable: true, description: Có khi `status` là `LOCKED` }
+    PasswordResetCodeResponse:
+      type: object
+      required: [code, expiresAt]
+      properties:
+        code: { type: string, minLength: 8, maxLength: 8 }
+        expiresAt: { type: string, format: date-time, description: Sau thời điểm cấp 30 phút }
+    AuditLogResponse:
+      type: object
+      required: [id, createdAt, actor, actorRole, action, targetType, targetId, familyId, ipAddress, detail]
+      properties:
+        id: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        actor:
+          type: object
+          nullable: true
+          description: Bằng `null` khi không xác định được tài khoản, ví dụ đăng nhập sai email
+          required: [id, fullName, email]
+          properties:
+            id: { type: string, format: uuid }
+            fullName: { type: string }
+            email: { type: string, format: email }
+        actorRole: { type: string, nullable: true }
+        action: { type: string }
+        targetType: { type: string, nullable: true }
+        targetId: { type: string, format: uuid, nullable: true }
+        familyId: { type: string, format: uuid, nullable: true }
+        ipAddress: { type: string, nullable: true }
+        detail:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Chi tiết thêm; không chứa mật khẩu, token, mã đặt lại
+    ConfigResponse:
+      type: object
+      required: [key, value, valueType, description, updatedAt]
+      properties:
+        key: { type: string }
+        value: { type: string }
+        valueType: { type: string, enum: [STRING, INTEGER, BOOLEAN] }
+        description: { type: string }
+        updatedAt: { type: string, format: date-time }
+
+    # --- Lớp bọc phản hồi
+    SuccessFlag:
+      type: boolean
+      enum: [true]
+    EmptyEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data: { type: object, nullable: true, description: Luôn là `null` }
+    TokenEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data: { $ref: '#/components/schemas/TokenResponse' }
+    UserProfileEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data: { $ref: '#/components/schemas/UserProfileResponse' }
+    MembershipEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data: { $ref: '#/components/schemas/MembershipResponse' }
+    PasswordResetCodeEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data: { $ref: '#/components/schemas/PasswordResetCodeResponse' }
+    AdminUserEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data: { $ref: '#/components/schemas/AdminUserResponse' }
+    ConfigListEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ConfigResponse' }
+    PageMeta:
+      type: object
+      required: [success, page, size, totalElements, totalPages]
+      properties:
+        success: { $ref: '#/components/schemas/SuccessFlag' }
+        page: { type: integer, minimum: 0 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        totalElements: { type: integer, format: int64, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+    AdminUserPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/AdminUserResponse' }
+    AuditLogPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/AuditLogResponse' }
+    ErrorEnvelope:
+      type: object
+      required: [success, error]
+      properties:
+        success: { type: boolean, enum: [false] }
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              enum:
+                - AUTH_001
+                - AUTH_002
+                - AUTH_003
+                - PERM_001
+                - PERM_002
+                - VALID_001
+                - NOT_FOUND_001
+                - CONFLICT_001
+                - RATE_001
+                - SERVER_001
+            message: { type: string }
+            details:
+              type: object
+              nullable: true
+              additionalProperties: { type: string }
+              description: Tên trường và câu báo lỗi; bằng `null` khi lỗi không gắn với trường nào
