@@ -1,12 +1,10 @@
-
 openapi: 3.0.3
-
 info:
   title: Heritage Directory and Dashboard API
-  version: 1.0.0
-  description: >
-    API quản lý dòng họ, chi họ, yêu cầu gia nhập và thống kê.
-    Phạm vi phụ trách Người 2.
+  version: 1.1.0
+  description: |
+    API quản lý dòng họ, chi họ, tài khoản thành viên, yêu cầu gia nhập
+    và thống kê. Phạm vi phụ trách Người 2.
 
 servers:
   - url: /api/v1
@@ -17,6 +15,8 @@ tags:
     description: Quản lý dòng họ
   - name: Branches
     description: Quản lý chi họ
+  - name: Family Accounts
+    description: Tài khoản và vai trò trong dòng họ
   - name: Join Requests
     description: Xin gia nhập và duyệt thành viên
   - name: Dashboard
@@ -26,7 +26,6 @@ security:
   - bearerAuth: []
 
 paths:
-
   /families:
     get:
       tags: [Families]
@@ -41,25 +40,34 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Family'
-                  page:
-                    type: integer
-                  size:
-                    type: integer
-                  totalElements:
-                    type: integer
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/Family'
+                          page:
+                            type: integer
+                          size:
+                            type: integer
+                          totalElements:
+                            type: integer
+                          totalPages:
+                            type: integer
         '401':
           $ref: '#/components/responses/Unauthorized'
 
     post:
       tags: [Families]
       summary: Tạo dòng họ mới
-      description: Người dùng tạo dòng họ và trở thành Trưởng họ.
+      description: |
+        Người tạo trở thành Trưởng họ với role BRANCH_ADMIN,
+        status APPROVED và branchId null.
       requestBody:
         required: true
         content:
@@ -72,11 +80,22 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Family'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Family'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Người tạo đã thuộc một dòng họ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /families/{id}:
     get:
@@ -90,11 +109,16 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Family'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Family'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     patch:
       tags: [Families]
@@ -113,11 +137,38 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Family'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Family'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Families]
+      summary: Xóa dòng họ
+      description: |
+        Chỉ Quản trị viên được thực hiện.
+        Không thể xóa khi dòng họ còn thành viên.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Dòng họ vẫn còn thành viên
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /families/{id}/branches:
     get:
@@ -131,9 +182,14 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Branch'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Branch'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -154,11 +210,18 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Branch'
         '400':
           $ref: '#/components/responses/ValidationError'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /branches/{id}:
     get:
@@ -172,13 +235,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Branch'
         '404':
           $ref: '#/components/responses/NotFound'
 
     patch:
       tags: [Branches]
       summary: Cập nhật chi họ
+      description: Trả 409 nếu thay đổi chi cha tạo thành chu trình.
       parameters:
         - $ref: '#/components/parameters/Id'
       requestBody:
@@ -193,16 +262,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Branch'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    delete:
+      tags: [Branches]
+      summary: Xóa chi họ
+      description: Không thể xóa khi chi còn thành viên hoặc còn chi con.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Chi họ còn thành viên hoặc chi con
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /families/{id}/branch-heads:
     patch:
       tags: [Branches]
-      summary: Bổ nhiệm hoặc thay đổi trưởng chi
+      summary: Bổ nhiệm hoặc thay đổi trưởng chi, trưởng họ
+      description: |
+        headPersonId có thể null để bỏ bổ nhiệm và quay về trưởng chi tính theo dòng.
+        BRANCH_ADMIN không gắn chi không tự động trở thành Trưởng họ.
       parameters:
         - $ref: '#/components/parameters/Id'
       requestBody:
@@ -211,27 +310,170 @@ paths:
           application/json:
             schema:
               type: object
-              required: [branchId, headPersonId]
+              required: [branchId]
               properties:
                 branchId:
                   type: string
                   format: uuid
+                  nullable: true
                 headPersonId:
                   type: string
                   format: uuid
+                  nullable: true
       responses:
         '200':
-          description: Bổ nhiệm trưởng chi thành công
+          description: Cập nhật người đứng đầu thành công
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        nullable: true
         '400':
           $ref: '#/components/responses/ValidationError'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /families/{id}/accounts:
+    get:
+      tags: [Family Accounts]
+      summary: Danh sách tài khoản thuộc dòng họ
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Danh sách tài khoản và vai trò trong dòng họ
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/FamilyAccount'
+                          page:
+                            type: integer
+                          size:
+                            type: integer
+                          totalElements:
+                            type: integer
+                          totalPages:
+                            type: integer
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /families/{id}/accounts/{userId}/role:
+    patch:
+      tags: [Family Accounts]
+      summary: Thay đổi vai trò tài khoản trong dòng họ
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [MEMBER, BRANCH_ADMIN]
+                branchId:
+                  type: string
+                  format: uuid
+                  nullable: true
+      responses:
+        '200':
+          description: Cập nhật vai trò thành công
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FamilyAccount'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /persons/{id}/account:
+    put:
+      tags: [Family Accounts]
+      summary: Gắn hoặc thay thế tài khoản liên kết với hồ sơ
+      description: |
+        API được thống nhất bổ sung theo góp ý nhóm.
+        Khi thay tài khoản cũ, hệ thống phải khóa tài khoản cũ
+        và lưu lock_reason theo FR-13.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplacePersonAccountRequest'
+      responses:
+        '200':
+          description: Gắn hoặc thay tài khoản thành công
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PersonAccountLink'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /join-requests:
     get:
       tags: [Join Requests]
       summary: Danh sách yêu cầu gia nhập
-      description: Trưởng chi xem yêu cầu trong phạm vi chi; Trưởng họ xem toàn dòng họ.
+      description: |
+        FAMILY_HEAD_ONLY: chỉ Trưởng họ được duyệt.
+        Trưởng chi nhận 403 PERM_001. Không có tự động duyệt.
       parameters:
         - name: status
           in: query
@@ -252,19 +494,36 @@ paths:
         - $ref: '#/components/parameters/Size'
       responses:
         '200':
-          description: Danh sách yêu cầu gia nhập
+          description: Danh sách yêu cầu gia nhập có thông tin phân trang
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/JoinRequest'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/JoinRequest'
+                          page:
+                            type: integer
+                          size:
+                            type: integer
+                          totalElements:
+                            type: integer
+                          totalPages:
+                            type: integer
         '403':
           $ref: '#/components/responses/Forbidden'
 
     post:
       tags: [Join Requests]
       summary: Gửi yêu cầu gia nhập dòng họ hoặc chi họ
+      description: Người xin gia nhập chưa thuộc dòng họ nào và không phải Quản trị viên.
       requestBody:
         required: true
         content:
@@ -277,13 +536,20 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/JoinRequest'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/JoinRequest'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
 
   /join-requests/{id}:
     get:
@@ -297,20 +563,27 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/JoinRequestDetail'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/JoinRequestDetail'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     patch:
       tags: [Join Requests]
-      summary: Duyệt hoặc từ chối yêu cầu gia nhập
-      description: >
+      summary: Duyệt, từ chối hoặc người gửi hủy yêu cầu gia nhập
+      description: |
+        Chỉ Trưởng họ được duyệt hoặc từ chối (FAMILY_HEAD_ONLY).
         Khi APPROVED có thể chọn personId để gắn hồ sơ.
-        Khi REJECTED bắt buộc cung cấp rejectReason.
+        Khi REJECTED bắt buộc rejectReason.
+        Người gửi có thể gửi status CANCELLED.
         Không thể gắn hồ sơ của người dưới 16 tuổi hoặc hồ sơ
-        đã liên kết với tài khoản khác.
+        đã liên kết tài khoản khác.
       parameters:
         - $ref: '#/components/parameters/Id'
       requestBody:
@@ -325,25 +598,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/JoinRequest'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/JoinRequest'
         '400':
           $ref: '#/components/responses/ValidationError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-
-  /join-requests/{id}/cancel:
-    post:
-      tags: [Join Requests]
-      summary: Người gửi chủ động hủy yêu cầu
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: Hủy yêu cầu thành công
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -369,52 +631,33 @@ paths:
             format: uuid
       responses:
         '200':
-          description: Dữ liệu thống kê
+          description: Dữ liệu thống kê thành viên, chi họ và hoạt động
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DashboardStatistics'
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DashboardStatistics'
         '403':
           $ref: '#/components/responses/Forbidden'
-
-  /dashboard/reports/members:
-    get:
-      tags: [Dashboard]
-      summary: Xuất báo cáo thành viên dạng CSV
-      parameters:
-        - name: familyId
-          in: query
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: branchId
-          in: query
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Tệp CSV thành viên
-          content:
-            text/csv:
-              schema:
-                type: string
-                format: binary
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /dashboard/reports/{type}/pdf:
     get:
       tags: [Dashboard]
-      summary: Xuất báo cáo thống kê dạng PDF
+      summary: Xuất báo cáo PDF
+      description: Chỉ hỗ trợ ba loại báo cáo Gia phả, Cộng đồng và Sự kiện.
       parameters:
         - name: type
           in: path
           required: true
           schema:
             type: string
-            enum: [members, branches, generations, activities]
+            enum: [genealogy, community, events]
         - name: familyId
           in: query
           required: true
@@ -426,6 +669,20 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: from
+          in: query
+          required: true
+          description: Ngày bắt đầu khoảng thống kê
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          description: Ngày kết thúc khoảng thống kê
+          schema:
+            type: string
+            format: date
       responses:
         '200':
           description: Tệp PDF báo cáo
@@ -440,7 +697,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
 
 components:
-
   securitySchemes:
     bearerAuth:
       type: http
@@ -481,6 +737,42 @@ components:
         example: createdAt,desc
 
   schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          nullable: true
+
+    ErrorEnvelope:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              example: VALID_001
+            message:
+              type: string
+              example: Dữ liệu không hợp lệ
+            details:
+              nullable: true
+              oneOf:
+                - type: object
+                  additionalProperties: true
+                - type: array
+                  items:
+                    type: object
+                    additionalProperties: true
 
     Family:
       type: object
@@ -599,13 +891,75 @@ components:
           type: string
           nullable: true
 
+    FamilyAccount:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        personId:
+          type: string
+          format: uuid
+          nullable: true
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [MEMBER, BRANCH_ADMIN]
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+        membershipStatus:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED, CANCELLED, REMOVED]
+      required: [userId, email, role, membershipStatus]
+
+    ReplacePersonAccountRequest:
+      type: object
+      required: [userId, reason]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Lý do gắn hoặc thay thế tài khoản.
+        lockReason:
+          type: string
+          maxLength: 500
+          description: Lý do khóa tài khoản cũ khi thay thế.
+
+    PersonAccountLink:
+      type: object
+      properties:
+        personId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        previousUserLocked:
+          type: boolean
+        lockReason:
+          type: string
+          nullable: true
+      required: [personId, userId, previousUserLocked]
+
     CreateJoinRequest:
       type: object
       required: [joinCode]
       properties:
         joinCode:
           type: string
-          description: Mã dòng họ hoặc mã chi họ
+          format: uuid
+          description: UUID của dòng họ hoặc chi họ.
+          example: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
         message:
           type: string
           maxLength: 255
@@ -693,7 +1047,7 @@ components:
       properties:
         status:
           type: string
-          enum: [APPROVED, REJECTED]
+          enum: [APPROVED, REJECTED, CANCELLED]
         personId:
           type: string
           format: uuid
@@ -719,6 +1073,7 @@ components:
           type: integer
         pendingJoinRequests:
           type: integer
+
         membersByBranch:
           type: array
           items:
@@ -731,6 +1086,7 @@ components:
                 type: string
               memberCount:
                 type: integer
+
         membersByGeneration:
           type: array
           items:
@@ -741,51 +1097,98 @@ components:
               memberCount:
                 type: integer
 
+        membersByGender:
+          type: array
+          description: Thống kê thành viên theo giới tính (FR-80).
+          items:
+            type: object
+            properties:
+              gender:
+                type: string
+              memberCount:
+                type: integer
+
+        membersByOccupation:
+          type: array
+          description: Thống kê thành viên theo nghề nghiệp (FR-80).
+          items:
+            type: object
+            properties:
+              occupation:
+                type: string
+              memberCount:
+                type: integer
+
+        membersByLocation:
+          type: array
+          description: Thống kê thành viên theo nơi ở (FR-80).
+          items:
+            type: object
+            properties:
+              location:
+                type: string
+              memberCount:
+                type: integer
+
+        activities:
+          type: array
+          description: Thống kê hoạt động của dòng họ (FR-81).
+          items:
+            type: object
+            properties:
+              activityType:
+                type: string
+              activityName:
+                type: string
+              total:
+                type: integer
+
   responses:
     Unauthorized:
       description: Chưa đăng nhập hoặc token không hợp lệ
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ErrorEnvelope'
 
     Forbidden:
       description: Không đủ quyền truy cập
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ErrorEnvelope'
 
     NotFound:
       description: Không tìm thấy dữ liệu
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ErrorEnvelope'
 
     Conflict:
       description: Xung đột dữ liệu hoặc trạng thái
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ErrorEnvelope'
 
     ValidationError:
       description: Dữ liệu đầu vào không hợp lệ
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ErrorEnvelope'
 
-  schemas:
-    Error:
-      type: object
-      properties:
-        code:
-          type: string
-          example: VALID_001
-        message:
-          type: string
-        details:
-          type: object
-          additionalProperties: true
+    Deleted:
+      description: Xóa dữ liệu thành công
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    nullable: true
+                    enum: [null]
