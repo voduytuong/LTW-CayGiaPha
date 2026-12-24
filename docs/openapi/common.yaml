@@ -1,0 +1,588 @@
+openapi: 3.0.3
+info:
+  title: Cây gia phả tương tác – Đặc tả OpenAPI dùng chung (Common)
+  version: 0.1.0
+  description: |
+    Tài liệu thành phần OpenAPI 3.0 dùng chung cho toàn bộ các module trong dự án **Website Cây Gia Phả Tương Tác** (Nhóm 2).
+    Do **Người 6 (Thái Sơn)** quản lý theo `CONTRIBUTING.md`.
+
+    **Quy ước phản hồi thống nhất**
+    - Thành công (đối tượng đơn): `{ "success": true, "data": { ... } }`
+    - Thành công (không có dữ liệu trả về): `{ "success": true, "data": null }`
+    - Danh sách phân trang (phẳng): `{ "success": true, "data": [...], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0 }`
+      - Tham số `page` bắt đầu từ `0`.
+      - Tham số `size` mặc định `20`, tối đa `100`.
+    - Lỗi: `{ "success": false, "error": { "code": "...", "message": "...", "details": { "field": "message" } | null } }`
+      - `details` là đối tượng map `tên trường: câu báo lỗi`, hoặc `null` nếu lỗi không gắn với trường cụ thể.
+
+    **Quy ước mã HTTP & phân quyền**
+    - Tạo mới thành công: `201 Created` (SRS-10).
+    - Đọc, cập nhật, xóa mềm thành công: `200 OK` (xóa trả `data: null`).
+    - Thứ tự kiểm tra quyền (FR-08):
+      1. Chưa đăng nhập / token hết hạn hoặc không hợp lệ → `401 AUTH_002`
+      2. Tài khoản bị khóa → `403 AUTH_003`
+      3. Chưa xác minh thuộc dòng họ → `403 PERM_002`
+      4. Sai vai trò hoặc khác dòng họ/chi → `403 PERM_001` (SRS-06: không tìm thấy theo `family_id` nhưng `existsById` trả `true` thì trả `403 PERM_001`, không tồn tại thì trả `404 NOT_FOUND_001`).
+
+    **Xác thực**
+    - Header: `Authorization: Bearer <accessToken>` (JWT access token hạn 15 phút; refresh token hạn 7 ngày, dùng 1 lần).
+    - Lưu ý cho SSE (`EventSource`): Không truyền access token trên query string; dùng vé kết nối (stream ticket) một lần có thời hạn ngắn (TODO: xác nhận thông số 60s / heartbeat 25s theo SRS mục 5.5).
+
+    **Định dạng dữ liệu chung**
+    - Thời điểm: ISO 8601 theo giờ UTC (`2026-12-24T12:00:00Z`).
+    - Ngày: `yyyy-MM-dd`.
+    - Định danh: UUID (`CHAR(36)` trong MySQL).
+    - Trường JSON dùng `camelCase`.
+
+    **Lưu ý đồng bộ (TODO / NEEDS CONFIRMATION)**
+    - Các mã `FILE_001`, `FILE_002` (đang dùng ở `events-paths.yaml`, `business-rules.md`) và `GEN_001`, `GEN_002` (đang dùng ở `genealogy.yaml`, `business-rules.md`) đã được đưa vào enum `ErrorCode` để thống nhất. **Cần đối chiếu Bảng 5.4 của SRS và xác nhận với Người 1 để đồng bộ lại `auth.yaml`.**
+    - Cách tham chiếu chéo tệp (`$ref: './common.yaml#/components/...'`) cần Người 1 xác nhận với cấu hình Swagger UI / springdoc.
+
+servers:
+  - url: /api/v1
+    description: Qua Nginx, cùng địa chỉ với giao diện (khuyến nghị)
+  - url: http://localhost/api/v1
+    description: Môi trường phát triển cục bộ (Docker Compose)
+
+# Tệp này chỉ khai báo các thành phần dùng chung; các endpoint nằm ở tệp OpenAPI của từng module.
+paths: {}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access token JWT gửi qua tiêu đề `Authorization: Bearer <token>`.
+        Hạn 15 phút. Khi hết hạn, client dùng refresh token để lấy cặp token mới qua `POST /auth/refresh`.
+
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: Định danh UUID của tài nguyên
+      schema:
+        $ref: '#/components/schemas/UuidId'
+      example: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Số trang, bắt đầu từ 0
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+      example: 0
+
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Số phần tử mỗi trang (mặc định 20, tối đa 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+
+    Sort:
+      name: sort
+      in: query
+      required: false
+      description: Trường và chiều sắp xếp theo dạng `<field>,<asc|desc>`
+      schema:
+        type: string
+        default: createdAt,desc
+      example: createdAt,desc
+
+  schemas:
+    UuidId:
+      type: string
+      format: uuid
+      description: Định danh duy nhất dạng UUID (lưu `CHAR(36)` trong MySQL)
+      example: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+
+    IsoDateTimeUtc:
+      type: string
+      format: date-time
+      description: Thời điểm ISO 8601 theo giờ UTC
+      example: '2026-12-24T12:00:00Z'
+
+    SuccessFlag:
+      type: boolean
+      enum: [true]
+      description: Luôn bằng `true` với phản hồi thành công
+
+    FailureFlag:
+      type: boolean
+      enum: [false]
+      description: Luôn bằng `false` với phản hồi lỗi
+
+    SuccessEnvelope:
+      type: object
+      description: Lớp bọc phản hồi thành công chung (các module có thể dùng `allOf` để ghi đè `data`)
+      required: [success, data]
+      properties:
+        success:
+          $ref: '#/components/schemas/SuccessFlag'
+        data:
+          nullable: true
+          description: Dữ liệu trả về (object, array hoặc null)
+
+    EmptyEnvelope:
+      type: object
+      description: Phản hồi thành công không có dữ liệu trả về (ví dụ xóa mềm, đăng xuất)
+      required: [success, data]
+      properties:
+        success:
+          $ref: '#/components/schemas/SuccessFlag'
+        data:
+          type: object
+          nullable: true
+          example: null
+          description: Luôn là `null`
+
+    PageMeta:
+      type: object
+      description: Metadata phân trang phẳng (nằm cùng cấp với `success` và `data`)
+      required: [success, page, size, totalElements, totalPages]
+      properties:
+        success:
+          $ref: '#/components/schemas/SuccessFlag'
+        page:
+          type: integer
+          minimum: 0
+          description: Chỉ số trang hiện tại (bắt đầu từ 0)
+          example: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Số phần tử tối đa mỗi trang
+          example: 20
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Tổng số bản ghi khớp điều kiện
+          example: 42
+        totalPages:
+          type: integer
+          minimum: 0
+          description: Tổng số trang
+          example: 3
+
+    PagedEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: {}
+              description: Danh sách phần tử của trang hiện tại
+
+    ErrorCode:
+      type: string
+      description: |
+        Danh sách mã lỗi dùng chung toàn hệ thống.
+        TODO / NEEDS CONFIRMATION: Đối chiếu chính thức với Bảng 5.4 trong tài liệu SRS bản Java Spring Boot.
+      enum:
+        # Đã có trong auth.yaml (main)
+        - AUTH_001       # 401 - Sai email hoặc mật khẩu
+        - AUTH_002       # 401 - Thiếu token, token hết hạn hoặc không hợp lệ
+        - AUTH_003       # 403 - Tài khoản đang bị khóa
+        - PERM_001       # 403 - Không đủ quyền hoặc truy cập dữ liệu dòng họ/chi khác
+        - PERM_002       # 403 - Chưa được xác minh thuộc dòng họ nào
+        - VALID_001      # 400 - Dữ liệu đầu vào không hợp lệ
+        - NOT_FOUND_001  # 404 - Không tìm thấy tài nguyên
+        - CONFLICT_001   # 409 - Xung đột trạng thái hoặc trùng lặp dữ liệu
+        - RATE_001       # 429 - Vượt giới hạn tần suất yêu cầu
+        - SERVER_001     # 500 - Lỗi hệ thống không mong muốn
+        # TODO / NEEDS CONFIRMATION: Đang dùng ở events-paths.yaml & business-rules.md, cần đối chiếu SRS
+        - FILE_001       # 413 - Dung lượng tệp vượt giới hạn cho phép
+        - FILE_002       # 415 - Định dạng hoặc MIME type tệp không được hỗ trợ
+        # TODO / NEEDS CONFIRMATION: Đang dùng ở genealogy.yaml & business-rules.md (PR #3/#9/#10), cần đối chiếu SRS
+        - GEN_001        # 409 - Đã đủ cha hoặc mẹ ruột cùng vai trò
+        - GEN_002        # 409 - Liên kết cha mẹ - con tạo vòng lặp tổ tiên
+
+    ErrorDetails:
+      type: object
+      nullable: true
+      additionalProperties:
+        type: string
+      description: |
+        Đối tượng ánh xạ `tên trường: câu báo lỗi`.
+        Bằng `null` khi lỗi không gắn với trường cụ thể.
+      example:
+        email: Email không đúng định dạng
+
+    ErrorBody:
+      type: object
+      required: [code, message, details]
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+          description: Thông báo lỗi tiếng Việt ngắn gọn, thân thiện với người dùng
+          example: Dữ liệu không hợp lệ
+        details:
+          $ref: '#/components/schemas/ErrorDetails'
+
+    ErrorEnvelope:
+      type: object
+      description: Lớp bọc phản hồi lỗi thống nhất cho toàn bộ API
+      required: [success, error]
+      properties:
+        success:
+          $ref: '#/components/schemas/FailureFlag'
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+
+    MediaSummary:
+      type: object
+      description: Schema tệp đính kèm dùng chung (tham chiếu logic bởi các module `genealogy`, `heritage`, `events`, `community`)
+      required: [id, url, mimeType, fileSize, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidId'
+        url:
+          type: string
+          description: Đường dẫn API có kiểm quyền để tải/xem tệp (không lộ đường dẫn vật lý trên volume)
+          example: /api/v1/media/9c8b7a65-4321-4f0e-8d1c-2b3a4f5e6d7c
+        mimeType:
+          type: string
+          description: Định dạng MIME thực tế đã được máy chủ xác minh
+          enum:
+            - image/jpeg
+            - image/png
+            - image/webp
+            - application/pdf
+          example: image/jpeg
+        fileSize:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Dung lượng tệp tính bằng byte
+          example: 245760
+        originalName:
+          type: string
+          nullable: true
+          description: Tên tệp gốc đã làm sạch (chỉ dùng để hiển thị)
+          example: anh-hop-ho.jpg
+        createdAt:
+          $ref: '#/components/schemas/IsoDateTimeUtc'
+
+    AuditMeta:
+      type: object
+      description: Các trường dấu vết chuẩn của bảng nghiệp vụ (trừ `audit_log` chỉ thêm)
+      properties:
+        createdAt:
+          $ref: '#/components/schemas/IsoDateTimeUtc'
+        updatedAt:
+          $ref: '#/components/schemas/IsoDateTimeUtc'
+        createdBy:
+          $ref: '#/components/schemas/UuidId'
+        updatedBy:
+          $ref: '#/components/schemas/UuidId'
+
+  responses:
+    EmptySuccess:
+      description: Thành công, không có dữ liệu trả về (`data: null`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/EmptyEnvelope'
+          examples:
+            empty:
+              $ref: '#/components/examples/SuccessEmpty'
+
+    ValidationError:
+      description: Dữ liệu đầu vào hoặc tham số truy vấn không hợp lệ (`400 VALID_001`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            validation:
+              $ref: '#/components/examples/ErrorValid001'
+
+    InvalidCredentials:
+      description: Thông tin đăng nhập không đúng (`401 AUTH_001`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            invalidCredentials:
+              $ref: '#/components/examples/ErrorAuth001'
+
+    Unauthorized:
+      description: Thiếu token, token hết hạn hoặc không hợp lệ (`401 AUTH_002`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            tokenInvalid:
+              $ref: '#/components/examples/ErrorAuth002'
+
+    AccountLocked:
+      description: Tài khoản đang bị khóa (`403 AUTH_003`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            accountLocked:
+              $ref: '#/components/examples/ErrorAuth003'
+
+    Forbidden:
+      description: Không đủ quyền hoặc truy cập dữ liệu của dòng họ/chi khác (`403 PERM_001`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            forbidden:
+              $ref: '#/components/examples/ErrorPerm001'
+
+    MembershipRequired:
+      description: Tài khoản chưa được xác minh thuộc dòng họ nào (`403 PERM_002`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            membershipRequired:
+              $ref: '#/components/examples/ErrorPerm002'
+
+    NotFound:
+      description: Không tìm thấy tài nguyên (`404 NOT_FOUND_001`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            notFound:
+              $ref: '#/components/examples/ErrorNotFound001'
+
+    Conflict:
+      description: Xung đột dữ liệu hoặc trạng thái không hợp lệ (`409 CONFLICT_001`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            conflict:
+              $ref: '#/components/examples/ErrorConflict001'
+
+    PayloadTooLarge:
+      description: Dung lượng tệp vượt quá giới hạn cho phép (`413 FILE_001` – ảnh 5 MB, PDF 10 MB; TODO xác nhận SRS)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            fileTooLarge:
+              $ref: '#/components/examples/ErrorFile001'
+
+    UnsupportedMediaType:
+      description: Định dạng tệp hoặc MIME type thực tế không được hỗ trợ (`415 FILE_002` – TODO xác nhận SRS)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            unsupportedMediaType:
+              $ref: '#/components/examples/ErrorFile002'
+
+    RateLimited:
+      description: Vượt giới hạn tần suất yêu cầu (`429 RATE_001`)
+      headers:
+        Retry-After:
+          description: Số giây cần chờ trước khi gửi lại yêu cầu
+          schema:
+            type: integer
+            minimum: 1
+            example: 42
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            rateLimited:
+              $ref: '#/components/examples/ErrorRate001'
+
+    ServerError:
+      description: Lỗi máy chủ không mong muốn (`500 SERVER_001`). Chi tiết chỉ ghi trong log hệ thống.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            serverError:
+              $ref: '#/components/examples/ErrorServer001'
+
+  examples:
+    SuccessObject:
+      summary: Phản hồi thành công có dữ liệu đối tượng
+      value:
+        success: true
+        data:
+          id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+          fullName: Nguyễn Văn An
+
+    SuccessEmpty:
+      summary: Phản hồi thành công không có dữ liệu
+      value:
+        success: true
+        data: null
+
+    SuccessPagedList:
+      summary: Phản hồi danh sách phân trang phẳng
+      value:
+        success: true
+        data:
+          - id: 3f0e8a52-6c1b-4d0f-9a35-0c7f7d1e2b11
+            title: Thông báo họp họ đầu năm
+        page: 0
+        size: 20
+        totalElements: 1
+        totalPages: 1
+
+    ErrorValid001:
+      summary: Lỗi kiểm tra dữ liệu đầu vào
+      value:
+        success: false
+        error:
+          code: VALID_001
+          message: Dữ liệu không hợp lệ
+          details:
+            content: Nội dung không được để trống
+
+    ErrorAuth001:
+      summary: Sai thông tin đăng nhập
+      value:
+        success: false
+        error:
+          code: AUTH_001
+          message: Email hoặc mật khẩu không đúng
+          details: null
+
+    ErrorAuth002:
+      summary: Token thiếu, hết hạn hoặc không hợp lệ
+      value:
+        success: false
+        error:
+          code: AUTH_002
+          message: Phiên đăng nhập đã hết hạn
+          details: null
+
+    ErrorAuth003:
+      summary: Tài khoản bị khóa
+      value:
+        success: false
+        error:
+          code: AUTH_003
+          message: Tài khoản đã bị khóa
+          details: null
+
+    ErrorPerm001:
+      summary: Không đủ quyền hoặc khác dòng họ/chi
+      value:
+        success: false
+        error:
+          code: PERM_001
+          message: Bạn không có quyền thực hiện thao tác này
+          details: null
+
+    ErrorPerm002:
+      summary: Chưa xác minh thuộc dòng họ
+      value:
+        success: false
+        error:
+          code: PERM_002
+          message: Tài khoản chưa được duyệt vào dòng họ nào
+          details: null
+
+    ErrorNotFound001:
+      summary: Không tìm thấy tài nguyên
+      value:
+        success: false
+        error:
+          code: NOT_FOUND_001
+          message: Không tìm thấy tài nguyên
+          details: null
+
+    ErrorConflict001:
+      summary: Xung đột dữ liệu
+      value:
+        success: false
+        error:
+          code: CONFLICT_001
+          message: Dữ liệu bị trùng lặp hoặc không đúng trạng thái
+          details: null
+
+    ErrorFile001:
+      summary: Tệp vượt dung lượng cho phép (TODO xác nhận SRS)
+      value:
+        success: false
+        error:
+          code: FILE_001
+          message: Dung lượng tệp vượt quá giới hạn cho phép
+          details:
+            file: Ảnh tối đa 5 MB, tài liệu PDF tối đa 10 MB
+
+    ErrorFile002:
+      summary: Định dạng tệp không hợp lệ (TODO xác nhận SRS)
+      value:
+        success: false
+        error:
+          code: FILE_002
+          message: Định dạng tệp không được hỗ trợ
+          details:
+            file: Chỉ chấp nhận JPG, PNG, WEBP hoặc PDF hợp lệ
+
+    ErrorGen001:
+      summary: Đã đủ cha hoặc mẹ ruột cùng vai trò (TODO xác nhận SRS)
+      value:
+        success: false
+        error:
+          code: GEN_001
+          message: Thành viên đã có cha hoặc mẹ ruột tương ứng
+          details: null
+
+    ErrorGen002:
+      summary: Tạo vòng lặp tổ tiên (TODO xác nhận SRS)
+      value:
+        success: false
+        error:
+          code: GEN_002
+          message: Quan hệ cha mẹ - con tạo vòng lặp tổ tiên
+          details: null
+
+    ErrorRate001:
+      summary: Vượt giới hạn tần suất
+      value:
+        success: false
+        error:
+          code: RATE_001
+          message: Bạn thao tác quá nhanh, vui lòng thử lại sau
+          details: null
+
+    ErrorServer001:
+      summary: Lỗi máy chủ
+      value:
+        success: false
+        error:
+          code: SERVER_001
+          message: Đã xảy ra lỗi hệ thống, vui lòng thử lại sau
+          details: null
