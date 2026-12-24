@@ -1,6 +1,6 @@
 # Danh mục loại thông báo (Notification Types)
 
-- **Người phụ trách:** Người 6 – Nguyễn Thái Sơn (`modules.community`)
+- **Người phụ trách:** Sơn (`modules.community`)
 - **Mục đích:** Chuẩn hóa mã `notification_type` khi các module khác gọi interface `NotificationCommand.create(...)` (theo `CONTRIBUTING.md`, không module nào tự mở kết nối SSE).
 - **Trạng thái:** Bản nháp 0.1 (`TODO / NEEDS CONFIRMATION`: đối chiếu lại danh sách mã enum chính thức trong SRS trước khi chốt migration `V4__community.sql`).
 
@@ -22,11 +22,11 @@
 | `EVENT_REMINDER_24H` | `events` (Người 5) | Người đã đăng ký tham dự | Scheduler nhắc trước 24 giờ | `{ eventId }` | FR-58 |
 | `EVENT_REMINDER_1H` | `events` (Người 5) | Người đã đăng ký tham dự | Scheduler nhắc trước 1 giờ | `{ eventId }` | FR-58 |
 | `ANNIVERSARY_UPCOMING` | `events` (Người 5) | Thành viên dòng họ | Ngày giỗ âm lịch sắp tới (mốc 7 ngày / 30 ngày) | `{ eventId, memorialPersonId }` | FR-58, FR-64 |
-| `POST_COMMENTED` | `community` (Người 6) | Tác giả bài viết | Có bình luận mới (trừ tự bình luận) | `{ postId, commentId }` | FR-66, FR-72 |
-| `POST_REACTED` | `community` (Người 6) | Tác giả bài viết | Có cảm xúc mới (tùy chọn bật/tắt*) | `{ postId, reactionType }` | FR-67 |
-| `ANNOUNCEMENT_PUBLISHED` | `community` (Người 6) | Thành viên thuộc phạm vi họ/chi | Trưởng họ/Trưởng chi đăng thông báo dòng họ | `{ announcementId, branchId }` | FR-69, FR-70 |
-| `CONTENT_REPORT_CREATED` | `community` (Người 6) | Trưởng chi / Trưởng họ / QTV | Có báo cáo vi phạm mới | `{ reportId, targetType, targetId }` | FR-75 |
-| `CONTENT_REPORT_RESOLVED` | `community` (Người 6) | Người báo cáo / tác giả* | Báo cáo được xử lý (`HIDDEN` / `DISMISSED`) | `{ reportId, status }` | FR-76, FR-77 |
+| `POST_COMMENTED` | `community` (Sơn) | Tác giả bài viết | Có bình luận mới (trừ tự bình luận) | `{ postId, commentId }` | FR-66, FR-72 |
+| `POST_REACTED` | `community` (Sơn) | Tác giả bài viết | Có cảm xúc mới (tùy chọn bật/tắt*) | `{ postId, reactionType }` | FR-67 |
+| `ANNOUNCEMENT_PUBLISHED` | `community` (Sơn) | Thành viên thuộc phạm vi họ/chi | Trưởng họ/Trưởng chi đăng thông báo dòng họ | `{ announcementId, branchId }` | FR-69, FR-70 |
+| `CONTENT_REPORT_CREATED` | `community` (Sơn) | Trưởng chi / Trưởng họ / QTV | Có báo cáo vi phạm mới | `{ reportId, targetType, targetId }` | FR-75 |
+| `CONTENT_REPORT_RESOLVED` | `community` (Sơn) | Người báo cáo / tác giả* | Báo cáo được xử lý (`HIDDEN` / `DISMISSED`) | `{ reportId, status }` | FR-76, FR-77 |
 
 > `*` **TODO / NEEDS CONFIRMATION:** Xác nhận với nhóm và SRS xem có gửi thông báo cho `POST_REACTED` và `CONTENT_REPORT_RESOLVED` để tránh làm phiền người dùng.
 

@@ -2,7 +2,7 @@
 
 - **Phiên bản:** 0.1 (Sprint 1 – `docs-w1`)
 - **Ngày lập:** 24/12/2026
-- **Người phụ trách:** Người 6 – Nguyễn Thái Sơn (QA Lead, Community & Realtime)
+- **Người phụ trách:** Sơn (QA Lead, Community & Realtime)
 - **Trạng thái:** Bản dự thảo để rà soát chéo tuần 1 (một số thông số chi tiết gắn `TODO / NEEDS CONFIRMATION` chờ đối chiếu lại bản SRS chính thức).
 
 ---
@@ -37,7 +37,7 @@ Tài liệu tham chiếu:
 | Thành viên, quan hệ, báo mất, danh bạ, di sản | FR-22–31, FR-44–53 | Người 3 (Minh Hiếu) | Đã nhận 10 case (`test-cases-persons.md`, PR #9) |
 | Cây gia phả tương tác, tra cứu xưng hô | FR-32–43 | Người 4 (Khôi) | Chưa nhận (`TODO`) |
 | Sự kiện, lịch âm, ngày giỗ, sao lưu | FR-54–64, FR-86 | Người 5 (Thùy Dương) | Đã nhận 10 case (`test-cases-nguoi5.xlsx`, PR #5) |
-| Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | FR-65–77, FR-85 | Người 6 (Thái Sơn) | Đã viết 12 case (`test-cases-community.md`) |
+| Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | FR-65–77, FR-85 | Sơn | Đã viết 12 case (`test-cases-community.md`) |
 
 Tổng hiện có: **60 test case** (28 + 10 + 10 + 12 = 60). Vẫn **thiếu phần của Người 2 (10 case) và Người 4 (10 case)** để đủ bao phủ toàn bộ 88 FR.
 
@@ -57,11 +57,11 @@ Theo `README.md` mục 3:
 | Cấp độ / Loại kiểm thử | Công cụ / Kỹ thuật | Tần suất | Phụ trách |
 |---|---|---|---|
 | **Unit Test** | JUnit 5, Mockito (kiểm thử tầng Service, `LunarCalendar`, `FileTypeDetector`, `StreamTicketService`) | Mỗi PR / CI | Từng thành viên theo module |
-| **Integration / API Test** | Spring Boot Test trên MySQL 8.4 thật, Postman collection | Tuần 2–5, mỗi PR quan trọng | Chủ module & Người 6 |
-| **UI / Manual Cross-testing** | Kiểm thử chéo theo test case trên Chrome, Edge, Firefox, Safari (responsive 360px – 2560px) | Tuần 5 (Thứ 2 18/01) | Cả nhóm (Người 6 điều phối) |
-| **Security & IDOR Test** | Kiểm tra ma trận quyền (A không truy cập B), tải tệp giả mạo, OWASP ZAP (tuần 4) | Tuần 3–5 | Người 1, Người 6 & cả nhóm |
-| **Realtime (SSE) Test** | Kiểm tra nhiều tab, ngắt mạng tạm thời, nhận bù `lastEventId`, đóng tab giải phóng emitter | Tuần 3–5 | Người 6 |
-| **Regression Test** | Chạy lại test suite tự động và các luồng trọng yếu sau khi sửa lỗi | Trước `v1.0-rc1` và `v1.0` | Người 6 & Người 5 (CI) |
+| **Integration / API Test** | Spring Boot Test trên MySQL 8.4 thật, Postman collection | Tuần 2–5, mỗi PR quan trọng | Chủ module & Sơn |
+| **UI / Manual Cross-testing** | Kiểm thử chéo theo test case trên Chrome, Edge, Firefox, Safari (responsive 360px – 2560px) | Tuần 5 (Thứ 2 18/01) | Cả nhóm (Sơn điều phối) |
+| **Security & IDOR Test** | Kiểm tra ma trận quyền (A không truy cập B), tải tệp giả mạo, OWASP ZAP (tuần 4) | Tuần 3–5 | Người 1, Sơn & cả nhóm |
+| **Realtime (SSE) Test** | Kiểm tra nhiều tab, ngắt mạng tạm thời, nhận bù `lastEventId`, đóng tab giải phóng emitter | Tuần 3–5 | Sơn |
+| **Regression Test** | Chạy lại test suite tự động và các luồng trọng yếu sau khi sửa lỗi | Trước `v1.0-rc1` và `v1.0` | Sơn & Người 5 (CI) |
 
 ## 5. Môi trường kiểm thử (Test Environment)
 
@@ -77,7 +77,7 @@ Theo `README.md` mục 3:
 
 | Vai trò | Người phụ trách | Trách nhiệm |
 |---|---|---|
-| QA Lead | Người 6 (Thái Sơn) | Quản lý Test Plan, tổng hợp test case, theo dõi ma trận truy vết, điều phối kiểm thử chéo và lập Test Report |
+| QA Lead | Sơn | Quản lý Test Plan, tổng hợp test case, theo dõi ma trận truy vết, điều phối kiểm thử chéo và lập Test Report |
 | Chủ module (Dev/Tester) | Cả 6 thành viên | Viết unit test, API test, đóng góp tối thiểu 10 test case cho module của mình, sửa lỗi thuộc phần mình |
 | CI & Môi trường | Người 5 (Thùy Dương) | Duy trì Docker Compose, GitHub Actions, kiểm thử sao lưu/khôi phục và độ chính xác âm lịch |
 | Duyệt PR & Bảo mật | Người 1 (Tường) | Kiểm tra quy ước, duyệt PR, rà soát phân quyền và bảo mật toàn hệ thống |
@@ -122,8 +122,8 @@ Tham chiếu [plan.md](../project/plan.md) mục 7:
 
 | Mã | Rủi ro | Biện pháp giảm thiểu | Người theo dõi |
 |---|---|---|---|
-| R-18 | Thông báo SSE tới trễ hoặc rò bộ nhớ | Tắt buffering/gzip SSE ở Nginx; gỡ emitter trong `onCompletion`, `onTimeout`, `onError` | Người 6 |
-| R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Người 3 & 5 test phần không ảnh trước | Người 6 |
-| R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 2 tuần 5 chỉ kiểm thử, Thứ 3 mới sửa lỗi (trừ Critical) | Người 6 |
+| R-18 | Thông báo SSE tới trễ hoặc rò bộ nhớ | Tắt buffering/gzip SSE ở Nginx; gỡ emitter trong `onCompletion`, `onTimeout`, `onError` | Sơn |
+| R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Người 3 & 5 test phần không ảnh trước | Sơn |
+| R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 2 tuần 5 chỉ kiểm thử, Thứ 3 mới sửa lỗi (trừ Critical) | Sơn |
 | R-23 | Phát hiện nhiều lỗi phân quyền cuối tuần 4 | Chạy kiểm thử IDOR ngay từ tuần 2–3 khi xong `PermissionGuard` | Người 1 |
-| R-TC | Thiếu test case từ Người 2 và Người 4 | Theo dõi và nhắc trước buổi họp rà soát chéo; đánh dấu rõ phần thiếu trong ma trận truy vết | Người 6 |
+| R-TC | Thiếu test case từ Người 2 và Người 4 | Theo dõi và nhắc trước buổi họp rà soát chéo; đánh dấu rõ phần thiếu trong ma trận truy vết | Sơn |

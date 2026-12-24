@@ -2,12 +2,12 @@
 
 - **Phiên bản:** 0.1 (Sprint 1 – `docs-w1`)
 - **Ngày cập nhật:** 24/12/2026
-- **Người tổng hợp:** Người 6 – Nguyễn Thái Sơn (QA Lead)
+- **Người tổng hợp:** Sơn (QA Lead)
 - **Nguồn test case hiện có:**
   - Người 1 (`docs/testing/test-cases-auth.md`, đã gộp `main`): **28 test case** (`TC-AUTH-01` – `TC-AUTH-28`)
   - Người 3 (`docs/testing/test-cases-persons.md`, PR #9 đang mở): **10 test case** (`TC-H-01` – `TC-H-10`, mã tạm)
   - Người 5 (`docs/testing/test-cases-nguoi5.xlsx`, PR #5 đang mở): **10 test case** (`TC-EVT/CAL/BAK-xx`)
-  - Người 6 (`docs/testing/test-cases-community.md`, nhánh hiện tại): **12 test case** (`TC-COM-01` – `TC-COM-12`)
+  - Sơn (`docs/testing/test-cases-community.md`, nhánh hiện tại): **12 test case** (`TC-COM-01` – `TC-COM-12`)
   - Người 2: **0 test case** (`CHƯA NHẬN`)
   - Người 4: **0 test case** (`CHƯA NHẬN`)
 
@@ -24,7 +24,7 @@
 | Thành viên, quan hệ, báo mất, danh bạ, di sản (Người 3) | FR-22–31, FR-44–53 | 20 | 20 | 0 | Đủ mã FR (cần tách TC chi tiết nếu cần) |
 | Cây gia phả tương tác, xưng hô (Người 4) | FR-32–43 | 12 | 0 | 12 | **Thiếu – Chờ Người 4** |
 | Sự kiện, lịch âm, ngày giỗ, sao lưu (Người 5) | FR-54–64, FR-86 | 12 | 7 | 5 | **Thiếu FR-57, FR-58, FR-60, FR-62, FR-63** |
-| Cộng đồng, thông báo, kiểm duyệt (Người 6) | FR-65–77, FR-85 | 14 | 14 | 0 | Đầy đủ |
+| Cộng đồng, thông báo, kiểm duyệt (Sơn) | FR-65–77, FR-85 | 14 | 14 | 0 | Đầy đủ |
 | **Tổng cộng** | **FR-01 đến FR-88** | **88** | **55** | **33** | **62.5%** |
 
 ---
@@ -92,7 +92,7 @@
 | FR-64 | TC-CAL-09 | Đã phủ |
 | FR-86 | TC-BAK-10 | Đã phủ |
 
-### 2.6 Người 6 – Cộng đồng, thông báo, kiểm duyệt (14/14 FR)
+### 2.6 Sơn – Cộng đồng, thông báo, kiểm duyệt (14/14 FR)
 
 | FR ID | Test Case ID | Trạng thái |
 |---|---|---|

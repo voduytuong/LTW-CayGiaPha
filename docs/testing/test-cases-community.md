@@ -1,6 +1,6 @@
 # Test case: Cộng đồng, Thông báo tức thời, Tải tệp và Kiểm duyệt
 
-Phần của **Người 6 (Thái Sơn)** đưa vào Test Plan bản 0.1. Phủ nhóm chức năng Community, Realtime (SSE), Upload Media và Moderation (**FR-65 đến FR-77, FR-85**; **UC13, UC16, UC17, UC23 phần thông báo, UC25**).
+Phần của **Sơn** đưa vào Test Plan bản 0.1. Phủ nhóm chức năng Community, Realtime (SSE), Upload Media và Moderation (**FR-65 đến FR-77, FR-85**; **UC13, UC16, UC17, UC23 phần thông báo, UC25**).
 
 - **Trạng thái:** Chưa chạy (Sprint 1 chưa có mã nguồn).
 - **Quy ước dữ liệu:** Toàn bộ dùng dữ liệu giả. Ký hiệu tài khoản thống nhất với `test-cases-auth.md`:
@@ -29,7 +29,7 @@ Phần của **Người 6 (Thái Sơn)** đưa vào Test Plan bản 0.1. Phủ n
 | TC-COM-11 | FR-76, FR-77, FR-85 | Moderation | Trưởng họ / QTV ẩn nội dung vi phạm và ghi nhật ký kiểm toán | Có báo cáo `R1` trạng thái `PENDING` gắn bài `P1` | 1. `TV1` (thành viên thường) gọi API xử lý `R1`.<br>2. `TH` (hoặc `QTV`) chọn "Ẩn nội dung" cho `R1`.<br>3. `TV2` tải lại bảng tin.<br>4. `QTV` kiểm tra `audit_log`. | Quyết định: `HIDDEN`, ghi chú xử lý | Lần 1: `403 PERM_001`. Lần 2: `200`, `R1.status = HIDDEN`. Lần 3: `P1` không còn hiện với thành viên thường. Lần 4: có dòng `audit_log` ghi nhận người xử lý và thời gian. | Cao | Functional / Audit |
 | TC-COM-12 | FR-76, FR-77, FR-85 | Moderation | Bỏ qua báo cáo (DISMISSED) giữ nguyên nội dung gốc | Có báo cáo `R2` trạng thái `PENDING` gắn bài `P2` | 1. `TH` (hoặc `TC` đúng phạm vi chi) mở hàng đợi kiểm duyệt.<br>2. Chọn "Bỏ qua" cho `R2`.<br>3. `TV1` xem lại bảng tin. | Quyết định: `DISMISSED`, ghi chú: "Không vi phạm" | Trả `200`, `R2.status = DISMISSED`. Bài viết `P2` vẫn hiển thị bình thường trên bảng tin. `audit_log` có bản ghi thao tác. | Trung bình | Functional |
 
-## Bảng truy vết phần Người 6
+## Bảng truy vết phần Sơn
 
 | Mã FR | Test case | Ghi chú |
 |---|---|---|

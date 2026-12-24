@@ -6,7 +6,7 @@
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
 <mxCell id="c2" value="Sơ đồ Use Case – Phân hệ Cộng đồng, Thông báo và Kiểm duyệt" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="18" width="1520" height="34" as="geometry"/></mxCell>
-<mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Module community (Nhóm 2 – Người 6: Thái Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="50" width="1520" height="24" as="geometry"/></mxCell>
+<mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Module community (Nhóm 2 – Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="50" width="1520" height="24" as="geometry"/></mxCell>
 <mxCell id="c4" value="Mã: UC13, UC16, UC17, UC23 (phần thông báo dòng họ), UC25 | FR-65 đến FR-77, FR-85 | TODO: Xác nhận chi tiết phân quyền với Bảng 2.11 SRS" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="982" width="1520" height="24" as="geometry"/></mxCell>
 <mxCell id="c5" value="Hệ thống Cây Gia Phả – Phân hệ Cộng đồng &amp; Thông báo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontFamily=Arial;fontSize=14;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;spacingTop=8;" vertex="1" parent="1"><mxGeometry x="260" y="90" width="1040" height="860" as="geometry"/></mxCell>
 <mxCell id="c6" value="Thành viên

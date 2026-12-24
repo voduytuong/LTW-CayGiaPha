@@ -6,7 +6,7 @@
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
 <mxCell id="c2" value="Sơ đồ Sequence – Tải tệp an toàn (Upload Media)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="18" width="1600" height="34" as="geometry"/></mxCell>
-<mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Module community (Nhóm 2 – Người 6: Thái Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="50" width="1600" height="24" as="geometry"/></mxCell>
+<mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Module community (Nhóm 2 – Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="50" width="1600" height="24" as="geometry"/></mxCell>
 <mxCell id="c4" value="Mã: FR-49, FR-51, FR-57, FR-65 | NFR-20 | Mã lỗi: VALID_001, AUTH_002, PERM_001, FILE_001 (413), FILE_002 (415) – TODO xác nhận SRS" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="982" width="1600" height="24" as="geometry"/></mxCell>
 <mxCell id="c5" value="Trang HTML
 (feed/event/profile)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="20" y="95" width="160" height="48" as="geometry"/></mxCell>

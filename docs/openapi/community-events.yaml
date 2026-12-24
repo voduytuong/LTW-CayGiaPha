@@ -3,13 +3,13 @@ info:
   title: Cây gia phả tương tác – API Cộng đồng, Thông báo, Tải tệp và Kiểm duyệt
   version: 0.1.0
   description: |
-    Phần **Community, Realtime, Media & Moderation** do **Người 6 (Thái Sơn)** phụ trách
+    Phần **Community, Realtime, Media & Moderation** do **Sơn** phụ trách
     (FR-65 đến FR-77, FR-85; UC13, UC16, UC17, UC23 phần thông báo, UC25).
 
     **Phối hợp dùng chung tệp với Người 5 (Thùy Dương):**
     - Tệp này hiện **chỉ chứa các endpoint thuộc module `community` và `/admin/content-reports`**.
     - Phần Sự kiện, Lịch âm, Ngày giỗ và Sao lưu (`/events`, `/calendar`, `/admin/backups`, `/admin/restores`)
-      đang nằm ở `docs/openapi/events-paths.yaml` (PR #5) và **sẽ được Người 5 & Người 6 ghép sau khi PR #5 được rà soát**.
+      đang nằm ở `docs/openapi/events-paths.yaml` (PR #5) và **sẽ được Người 5 & Sơn ghép sau khi PR #5 được rà soát**.
     - Mọi lớp bọc phản hồi, phân trang, xác thực và mã lỗi tham chiếu `docs/openapi/common.yaml`.
 
     **Lưu ý `TODO / NEEDS CONFIRMATION`:**
