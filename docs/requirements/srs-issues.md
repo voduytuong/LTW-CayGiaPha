@@ -2,7 +2,7 @@
 
 Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 
-Đã chốt SRS-01 đến SRS-34 ngày 24/12, ghi ở cột "Kết quả"; "Theo đề xuất" là làm đúng cột "Đề xuất". Mục nào đổi về sau thì sửa cột "Kết quả" và các tệp nêu trong cột "Ảnh hưởng".
+Đã chốt SRS-01 đến SRS-35 ngày 24/12, ghi ở cột "Kết quả"; "Theo đề xuất" là làm đúng cột "Đề xuất". Mục nào đổi về sau thì sửa cột "Kết quả" và các tệp nêu trong cột "Ảnh hưởng".
 
 **Thêm vấn đề mới:** lấy số tiếp theo, ghi rõ mục SRS, cách hiểu đang dùng và tên người nêu.
 
@@ -32,6 +32,7 @@ Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 | SRS-27 | NFR-26, NFR-27 | NFR-27 chỉ nêu họ tên, năm sinh, ngày mất, nơi an táng. Chưa rõ các trường khác và trường hợp trẻ dưới 16 tuổi đã mất. | Thành viên xem thêm giới tính và ảnh đại diện, các trường khác ẩn. Trẻ đã mất theo mức của trẻ em (NFR-26). Trưởng chi, Trưởng họ xem đủ trong phạm vi quản lý. | `business-rules.md` (bảng ai được xem từng trường), `genealogy.yaml` | Người 3 | Theo đề xuất |
 | SRS-30 | FR-67 | Có trả lời bình luận nhưng không nói mấy cấp; chưa có cột lưu bình luận cha. | Một cấp, thêm cột `parent_comment_id CHAR(36) NULL` vào bảng `comment`. | `erd-community`, `community-events.yaml`, `erd-full` | Người 1 | Theo đề xuất |
 | SRS-32 | Mục 2.13 | Bảng phân công tuần 3 chỉ nói năm không có tháng nhuận, dễ hiểu nhầm là năm có tháng nhuận thì làm giỗ ở tháng nhuận. | Theo SRS: luôn làm giỗ ở tháng chính, kể cả năm có đúng tháng nhuận đó. | Phần tính ngày giỗ của Người 5 | Người 1 | Theo đề xuất |
+| SRS-35 | FR-76, FR-85 | Cho khôi phục nội dung đã ẩn nhưng không nói báo cáo chuyển sang trạng thái nào. | Báo cáo chuyển từ `HIDDEN` sang `DISMISSED`, không quay lại `PENDING`, vì nội dung được giữ lại và việc xử lý đã xong. | `state-content-report`, `act-report`, `community-events.yaml` | Người 1 | Theo đề xuất |
 
 ## Cần thống nhất cách ghi
 
