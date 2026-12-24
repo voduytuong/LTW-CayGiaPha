@@ -1,0 +1,895 @@
+openapi: 3.0.3
+info:
+  title: Cây gia phả tương tác – API Cộng đồng, Thông báo, Tải tệp và Kiểm duyệt
+  version: 0.1.0
+  description: |
+    Phần **Community, Realtime, Media & Moderation** do **Người 6 (Thái Sơn)** phụ trách
+    (FR-65 đến FR-77, FR-85; UC13, UC16, UC17, UC23 phần thông báo, UC25).
+
+    **Phối hợp dùng chung tệp với Người 5 (Thùy Dương):**
+    - Tệp này hiện **chỉ chứa các endpoint thuộc module `community` và `/admin/content-reports`**.
+    - Phần Sự kiện, Lịch âm, Ngày giỗ và Sao lưu (`/events`, `/calendar`, `/admin/backups`, `/admin/restores`)
+      đang nằm ở `docs/openapi/events-paths.yaml` (PR #5) và **sẽ được Người 5 & Người 6 ghép sau khi PR #5 được rà soát**.
+    - Mọi lớp bọc phản hồi, phân trang, xác thực và mã lỗi tham chiếu `docs/openapi/common.yaml`.
+
+    **Lưu ý `TODO / NEEDS CONFIRMATION`:**
+    - Cần đối chiếu lại toàn bộ tên trường, enum và đường dẫn với tài liệu SRS chính thức.
+    - Thông số vé SSE (`expiresIn: 60` giây) và heartbeat (`25` giây) cần xác nhận theo SRS mục 5.5.
+    - Thao tác khôi phục nội dung (`restore`) trong UC25 cần xác nhận trạng thái đích với SRS.
+
+servers:
+  - url: /api/v1
+    description: Qua Nginx, cùng địa chỉ với giao diện
+  - url: http://localhost/api/v1
+    description: Máy cá nhân (Docker Compose)
+
+tags:
+  - name: Posts
+    description: Bảng tin, bình luận và cảm xúc (UC13, FR-65 – FR-68)
+  - name: Announcements
+    description: Thông báo dòng họ và ghim thông báo (UC23 phần thông báo, FR-69 – FR-70)
+  - name: Notifications
+    description: Danh sách thông báo, đánh dấu đã đọc và luồng SSE (UC17, FR-71 – FR-74)
+  - name: Media
+    description: Tải tệp an toàn và đọc tệp có kiểm quyền (NFR-20)
+  - name: Content Reports
+    description: Báo cáo vi phạm và kiểm duyệt nội dung (UC16, UC25, FR-75 – FR-77, FR-85)
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ================================================================
+  # POSTS / COMMENTS / REACTIONS (UC13, FR-65 – FR-68)
+  # ================================================================
+  /posts:
+    get:
+      tags: [Posts]
+      operationId: listPosts
+      summary: Danh sách bài viết trên bảng tin (lọc theo quyền xem)
+      description: |
+        FR-65, FR-68. Chỉ trả về bài viết trong dòng họ hiện tại và đúng phạm vi đối tượng xem (`audience`, `branchId`).
+        Bài viết đang bị ẩn (`hidden_at != null`) không trả về cho thành viên thường.
+      parameters:
+        - name: branchId
+          in: query
+          required: false
+          description: Lọc theo chi họ (nếu thành viên có quyền xem chi đó)
+          schema:
+            $ref: './common.yaml#/components/schemas/UuidId'
+        - name: audience
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/PostAudience'
+        - $ref: './common.yaml#/components/parameters/Page'
+        - $ref: './common.yaml#/components/parameters/Size'
+        - $ref: './common.yaml#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Danh sách bài viết phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPage'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/MembershipRequired' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    post:
+      tags: [Posts]
+      operationId: createPost
+      summary: Đăng bài viết mới trên bảng tin
+      description: |
+        FR-65, FR-68, UC13. Cho phép chọn đối tượng được xem và đính kèm `mediaIds` đã tải qua `POST /media`.
+        Tạo mới thành công trả `201 Created` (SRS-10).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+            example:
+              postType: GENERAL
+              audience: BRANCH
+              branchId: 8a1b2c3d-4e5f-4061-9273-8495a6b7c8d9
+              content: Kính mời cô bác chi 1 họp mặt cuối tuần tại nhà thờ họ.
+              mediaIds:
+                - 9c8b7a65-4321-4f0e-8d1c-2b3a4f5e6d7c
+      responses:
+        '201':
+          description: Đăng bài thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /posts/{id}:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    get:
+      tags: [Posts]
+      operationId: getPost
+      summary: Xem chi tiết bài viết
+      description: Kiểm tra dòng họ theo SRS-06 (`403 PERM_001` nếu khác dòng họ, `404 NOT_FOUND_001` nếu không tồn tại).
+      responses:
+        '200':
+          description: Chi tiết bài viết
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostEnvelope'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    patch:
+      tags: [Posts]
+      operationId: updatePost
+      summary: Sửa bài viết (chỉ tác giả)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+      responses:
+        '200':
+          description: Cập nhật thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    delete:
+      tags: [Posts]
+      operationId: deletePost
+      summary: Xóa mềm bài viết (tác giả hoặc người quản lý dòng họ/chi)
+      responses:
+        '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /posts/{id}/comments:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    get:
+      tags: [Posts]
+      operationId: listComments
+      summary: Danh sách bình luận của bài viết
+      parameters:
+        - $ref: './common.yaml#/components/parameters/Page'
+        - $ref: './common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Danh sách bình luận phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentPage'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    post:
+      tags: [Posts]
+      operationId: createComment
+      summary: Thêm bình luận vào bài viết (FR-66)
+      description: Lưu bình luận và gọi `NotificationCommand` để thông báo cho tác giả bài viết (nếu khác người bình luận).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+      responses:
+        '201':
+          description: Bình luận thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /posts/{id}/reactions:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    put:
+      tags: [Posts]
+      operationId: upsertReaction
+      summary: Thả hoặc đổi cảm xúc cho bài viết (FR-67)
+      description: Mỗi người chỉ có tối đa 1 cảm xúc còn hiệu lực cho một bài viết.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+      responses:
+        '200':
+          description: Cập nhật cảm xúc thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReactionSummaryEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    delete:
+      tags: [Posts]
+      operationId: removeReaction
+      summary: Bỏ cảm xúc trên bài viết
+      responses:
+        '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  # ================================================================
+  # ANNOUNCEMENTS (UC23 phần thông báo, FR-69 – FR-70)
+  # ================================================================
+  /announcements:
+    get:
+      tags: [Announcements]
+      operationId: listAnnouncements
+      summary: Danh sách thông báo dòng họ (ưu tiên thông báo đã ghim lên đầu)
+      parameters:
+        - $ref: './common.yaml#/components/parameters/Page'
+        - $ref: './common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Danh sách thông báo dòng họ phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementPage'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/MembershipRequired' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    post:
+      tags: [Announcements]
+      operationId: createAnnouncement
+      summary: Đăng thông báo dòng họ (chỉ Trưởng chi / Trưởng họ)
+      description: FR-69, FR-70. Phát thông báo tức thời cho thành viên thuộc phạm vi dòng họ/chi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementRequest'
+      responses:
+        '201':
+          description: Đăng thông báo thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /announcements/{id}/pin:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    patch:
+      tags: [Announcements]
+      operationId: togglePinAnnouncement
+      summary: Ghim hoặc bỏ ghim thông báo dòng họ (FR-70)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isPinned]
+              properties:
+                isPinned:
+                  type: boolean
+      responses:
+        '200':
+          description: Cập nhật trạng thái ghim thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementEnvelope'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  # ================================================================
+  # NOTIFICATIONS & REALTIME SSE (UC17, FR-71 – FR-74)
+  # ================================================================
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: Danh sách thông báo của người dùng hiện tại (FR-71)
+      parameters:
+        - name: unreadOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - $ref: './common.yaml#/components/parameters/Page'
+        - $ref: './common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Danh sách thông báo phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /notifications/{id}/read:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    patch:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Đánh dấu một thông báo là đã đọc (FR-72)
+      responses:
+        '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /notifications/read-all:
+    patch:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Đánh dấu tất cả thông báo là đã đọc
+      responses:
+        '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /notifications/stream-ticket:
+    post:
+      tags: [Notifications]
+      operationId: issueStreamTicket
+      summary: Cấp vé kết nối SSE ngắn hạn (60 giây, dùng 1 lần)
+      description: |
+        FR-73. Tránh truyền JWT trực tiếp trên URL khi mở `EventSource`.
+        Vé chỉ dùng một lần và hết hạn sau 60 giây (TODO: xác nhận thông số theo SRS mục 5.5).
+      responses:
+        '201':
+          description: Cấp vé thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamTicketEnvelope'
+              example:
+                success: true
+                data:
+                  ticket: st_8f2c4a9e1b7d40f3
+                  expiresIn: 60
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/AccountLocked' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /notifications/stream:
+    get:
+      tags: [Notifications]
+      operationId: openNotificationStream
+      summary: Mở luồng Server-Sent Events (SSE) nhận thông báo tức thời
+      description: |
+        FR-73, FR-74. Xác thực bằng `ticket` (hạn 60s, dùng 1 lần). Không dùng `Authorization` header vì `EventSource` không hỗ trợ.
+        - Heartbeat gửi mỗi 25 giây (`: heartbeat`).
+        - Hỗ trợ nhận bù sự kiện bị lỡ qua tham số `lastEventId`.
+        - Nginx phải tắt đệm (`proxy_buffering off`) và tắt nén (`gzip off`) cho endpoint này.
+      security: []
+      parameters:
+        - name: ticket
+          in: query
+          required: true
+          description: Vé kết nối lấy từ `POST /notifications/stream-ticket`
+          schema:
+            type: string
+        - name: lastEventId
+          in: query
+          required: false
+          description: ID sự kiện cuối cùng client đã nhận để server gửi bù
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Luồng SSE mở (`text/event-stream`)
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |
+                id: 0194b1e0-7c2a-7000-8000-000000000001
+                event: notification
+                data: {"id":"0194b1e0-7c2a-7000-8000-000000000001","type":"COMMENT","title":"Bình luận mới","isRead":false}
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  # ================================================================
+  # MEDIA UPLOAD & DOWNLOAD (NFR-20)
+  # ================================================================
+  /media:
+    post:
+      tags: [Media]
+      operationId: uploadMedia
+      summary: Tải tệp ảnh hoặc tài liệu PDF an toàn
+      description: |
+        NFR-20. Máy chủ kiểm tra theo thứ tự: quyền truy cập → dung lượng (ảnh ≤ 5 MB, PDF ≤ 10 MB; đọc cấu hình `ConfigQuery`)
+        → chữ ký thật (magic bytes) & khớp MIME → lưu tên UUID ngoài webroot.
+        Không trả đường dẫn vật lý trên ổ đĩa.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPG, PNG, WEBP (tối đa 5 MB) hoặc PDF (tối đa 10 MB)
+                purpose:
+                  type: string
+                  description: Mục đích sử dụng tệp (tham chiếu logic)
+                  enum: [POST, EVENT, AVATAR, HERITAGE]
+      responses:
+        '201':
+          description: Tải tệp thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '413': { $ref: './common.yaml#/components/responses/PayloadTooLarge' }
+        '415': { $ref: './common.yaml#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /media/{id}:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    get:
+      tags: [Media]
+      operationId: downloadMedia
+      summary: Đọc / tải tệp có kiểm tra quyền theo dòng họ
+      description: Trả nội dung nhị phân kèm `Content-Type` đã xác minh và header `X-Content-Type-Options: nosniff`.
+      responses:
+        '200':
+          description: Nội dung tệp hợp lệ
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  # ================================================================
+  # CONTENT REPORTS & MODERATION (UC16, UC25, FR-75 – FR-77, FR-85)
+  # ================================================================
+  /content-reports:
+    get:
+      tags: [Content Reports]
+      operationId: listContentReports
+      summary: Hàng đợi báo cáo vi phạm (Trưởng chi / Trưởng họ)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReportStatus'
+        - $ref: './common.yaml#/components/parameters/Page'
+        - $ref: './common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Danh sách báo cáo vi phạm phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentReportPage'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+    post:
+      tags: [Content Reports]
+      operationId: createContentReport
+      summary: Thành viên gửi báo cáo nội dung vi phạm (UC16, FR-75)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContentReportRequest'
+      responses:
+        '201':
+          description: Tạo báo cáo thành công (trạng thái `PENDING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentReportEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: './common.yaml#/components/responses/Conflict' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /content-reports/{id}/moderate:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    patch:
+      tags: [Content Reports]
+      operationId: moderateContentReport
+      summary: Xử lý báo cáo vi phạm (Ẩn hoặc Bỏ qua – FR-76, FR-77)
+      description: |
+        Trưởng chi (trong chi), Trưởng họ (trong họ) quyết định `HIDDEN` hoặc `DISMISSED`.
+        TODO / NEEDS CONFIRMATION: Bổ sung hành động `RESTORE` sau khi xác nhận với SRS mục UC25.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationDecisionRequest'
+      responses:
+        '200':
+          description: Xử lý báo cáo thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentReportEnvelope'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '409': { $ref: './common.yaml#/components/responses/Conflict' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  /admin/content-reports:
+    get:
+      tags: [Content Reports]
+      operationId: adminListContentReports
+      summary: Quản trị viên xem danh sách báo cáo vi phạm toàn hệ thống (FR-85)
+      description: Controller nằm trong module `auth` (`AdminContentReportController`), gọi qua `ContentReportQuery`.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReportStatus'
+        - $ref: './common.yaml#/components/parameters/Page'
+        - $ref: './common.yaml#/components/parameters/Size'
+      responses:
+        '200':
+          description: Danh sách báo cáo vi phạm phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentReportPage'
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
+  # Ghi chú: Các endpoint /events, /calendar, /admin/backups, /admin/restores
+  # sẽ được ghép từ docs/openapi/events-paths.yaml (PR #5 - Người 5) sau khi chốt.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: './common.yaml#/components/securitySchemes/bearerAuth'
+
+  schemas:
+    PostType:
+      type: string
+      description: Loại bài viết (TODO xác nhận enum với SRS)
+      enum: [GENERAL, STORY, QUESTION, MEMORY]
+
+    PostAudience:
+      type: string
+      description: Đối tượng được xem bài viết (TODO xác nhận enum với SRS)
+      enum: [FAMILY, BRANCH]
+
+    ReactionType:
+      type: string
+      description: Loại cảm xúc (TODO xác nhận enum với SRS)
+      enum: [LIKE, HEART, RESPECT]
+
+    ReportTargetType:
+      type: string
+      enum: [POST, COMMENT]
+
+    ReportStatus:
+      type: string
+      description: Trạng thái báo cáo vi phạm (PENDING / HIDDEN / DISMISSED)
+      enum: [PENDING, HIDDEN, DISMISSED]
+
+    PostRequest:
+      type: object
+      required: [content, audience]
+      properties:
+        postType:
+          $ref: '#/components/schemas/PostType'
+        audience:
+          $ref: '#/components/schemas/PostAudience'
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Bắt buộc khi `audience` là `BRANCH`
+        content:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        mediaIds:
+          type: array
+          items:
+            $ref: './common.yaml#/components/schemas/UuidId'
+
+    PostResponse:
+      type: object
+      required: [id, authorId, audience, content, createdAt]
+      properties:
+        id: { $ref: './common.yaml#/components/schemas/UuidId' }
+        familyId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        branchId: { type: string, format: uuid, nullable: true }
+        authorId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        authorName: { type: string }
+        postType: { $ref: '#/components/schemas/PostType' }
+        audience: { $ref: '#/components/schemas/PostAudience' }
+        content: { type: string }
+        media:
+          type: array
+          items:
+            $ref: './common.yaml#/components/schemas/MediaSummary'
+        commentCount: { type: integer, minimum: 0 }
+        reactionCount: { type: integer, minimum: 0 }
+        createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
+
+    CommentRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+
+    CommentResponse:
+      type: object
+      required: [id, postId, authorId, content, createdAt]
+      properties:
+        id: { $ref: './common.yaml#/components/schemas/UuidId' }
+        postId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        authorId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        authorName: { type: string }
+        content: { type: string }
+        createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
+
+    ReactionRequest:
+      type: object
+      required: [reactionType]
+      properties:
+        reactionType:
+          $ref: '#/components/schemas/ReactionType'
+
+    ReactionSummary:
+      type: object
+      properties:
+        postId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        total: { type: integer, minimum: 0 }
+        myReaction:
+          type: string
+          nullable: true
+
+    AnnouncementRequest:
+      type: object
+      required: [title, content]
+      properties:
+        branchId: { type: string, format: uuid, nullable: true }
+        title: { type: string, minLength: 1, maxLength: 255 }
+        content: { type: string, minLength: 1, maxLength: 5000 }
+        isPinned: { type: boolean, default: false }
+
+    AnnouncementResponse:
+      type: object
+      required: [id, title, content, isPinned, createdAt]
+      properties:
+        id: { $ref: './common.yaml#/components/schemas/UuidId' }
+        familyId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        branchId: { type: string, format: uuid, nullable: true }
+        title: { type: string }
+        content: { type: string }
+        isPinned: { type: boolean }
+        pinnedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
+
+    NotificationResponse:
+      type: object
+      required: [id, type, title, isRead, createdAt]
+      properties:
+        id: { $ref: './common.yaml#/components/schemas/UuidId' }
+        type: { type: string, description: Xem docs/requirements/notification-types.md }
+        title: { type: string }
+        body: { type: string, nullable: true }
+        payload:
+          type: object
+          nullable: true
+          additionalProperties: true
+        isRead: { type: boolean }
+        readAt: { type: string, format: date-time, nullable: true }
+        createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
+
+    StreamTicketResponse:
+      type: object
+      required: [ticket, expiresIn]
+      properties:
+        ticket: { type: string }
+        expiresIn: { type: integer, example: 60 }
+
+    ContentReportRequest:
+      type: object
+      required: [targetType, targetId, reason]
+      properties:
+        targetType: { $ref: '#/components/schemas/ReportTargetType' }
+        targetId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        reason: { type: string, minLength: 5, maxLength: 1000 }
+
+    ModerationDecisionRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [HIDDEN, DISMISSED]
+        note:
+          type: string
+          maxLength: 1000
+          nullable: true
+
+    ContentReportResponse:
+      type: object
+      required: [id, targetType, targetId, reason, status, createdAt]
+      properties:
+        id: { $ref: './common.yaml#/components/schemas/UuidId' }
+        familyId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        targetType: { $ref: '#/components/schemas/ReportTargetType' }
+        targetId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        reporterId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        reason: { type: string }
+        status: { $ref: '#/components/schemas/ReportStatus' }
+        resolvedBy: { type: string, format: uuid, nullable: true }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+        resolutionNote: { type: string, nullable: true }
+        createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
+
+    # Envelopes & Pages
+    PostEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/PostResponse' }
+
+    PostPage:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/PostResponse' }
+
+    CommentEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CommentResponse' }
+
+    CommentPage:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/CommentResponse' }
+
+    ReactionSummaryEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/ReactionSummary' }
+
+    AnnouncementEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AnnouncementResponse' }
+
+    AnnouncementPage:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/AnnouncementResponse' }
+
+    NotificationPage:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/NotificationResponse' }
+
+    StreamTicketEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/StreamTicketResponse' }
+
+    MediaEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: './common.yaml#/components/schemas/MediaSummary' }
+
+    ContentReportEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/ContentReportResponse' }
+
+    ContentReportPage:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/PageMeta'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/ContentReportResponse' }
