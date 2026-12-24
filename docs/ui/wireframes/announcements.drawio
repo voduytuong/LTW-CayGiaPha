@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-24T12:35:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="wf-announcements" name="wf-announcements">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="900" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+<mxCell id="c2" value="Wireframe – Thông báo dòng họ (announcements.html)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="18" width="1360" height="32" as="geometry"/></mxCell>
+<mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Module community (Nhóm 2 – Người 6: Thái Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="48" width="1360" height="22" as="geometry"/></mxCell>
+<mxCell id="c4" value="Mã: UC23 (thông báo) | FR-69, FR-70 | TODO: Căn chỉnh màu/spacing theo design-tokens.md &amp; layout.js của Người 4 khi hoàn thiện" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="866" width="1360" height="22" as="geometry"/></mxCell>
+<mxCell id="c5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="60" y="88" width="1320" height="756" as="geometry"/></mxCell>
+<mxCell id="c6" value="Cây Gia Phả   |   Tìm kiếm...                                                [Chuông (3)]   [Avatar ▼]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#000000;align=left;spacingLeft=16;" vertex="1" parent="1"><mxGeometry x="60" y="88" width="1320" height="52" as="geometry"/></mxCell>
+<mxCell id="c7" value="Menu chính
+
+• Bảng điều khiển
+• Cây gia phả
+• Thành viên
+• Danh bạ
+• Di sản
+• Sự kiện &amp; Lịch
+• Bảng tin
+• Thông báo dòng họ
+• Thông báo cá nhân
+• Kiểm duyệt (Quản lý)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="60" y="140" width="220" height="704" as="geometry"/></mxCell>
+<mxCell id="c8" value="Thông báo dòng họ" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="310" y="170" width="760" height="46" as="geometry"/></mxCell>
+<mxCell id="c9" value="+ Đăng thông báo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#E5E7EB;strokeColor=#000000;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1170" y="176" width="170" height="36" as="geometry"/></mxCell>
+<mxCell id="c10" value="📌 ĐÃ GHIM  |  Họp họ đầu năm Xuân 2027
+Đăng bởi: Trưởng họ  •  24/12/2026  •  Phạm vi: Cả dòng họ
+Kính mời bà con cô bác thu xếp thời gian về dự lễ giỗ tổ và họp họ...
+
+[Bỏ ghim]  [Sửa]  [Xóa mềm]" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="235" width="1030" height="170" as="geometry"/></mxCell>
+<mxCell id="c11" value="Thông báo đóng góp quỹ khuyến học 2027
+Đăng bởi: Trưởng chi 1  •  20/12/2026  •  Phạm vi: Chi 1
+Nội dung chi tiết thông báo..." style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="430" width="1030" height="130" as="geometry"/></mxCell>
+<mxCell id="c12" value="Thông báo hoàn tất tu sửa nhà thờ họ
+Đăng bởi: Trưởng họ  •  10/12/2026  •  Phạm vi: Cả dòng họ
+Nội dung chi tiết thông báo..." style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="580" width="1030" height="130" as="geometry"/></mxCell>
+<mxCell id="c13" value="Phân trang:  &lt;  [0]  1  2  &gt;   (size = 20)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="740" width="1030" height="42" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
