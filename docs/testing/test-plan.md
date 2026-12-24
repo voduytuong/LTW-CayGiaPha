@@ -1,0 +1,129 @@
+# Kế hoạch kiểm thử (Test Plan) – Website Cây Gia Phả Tương Tác
+
+- **Phiên bản:** 0.1 (Sprint 1 – `docs-w1`)
+- **Ngày lập:** 24/12/2026
+- **Người phụ trách:** Người 6 – Nguyễn Thái Sơn (QA Lead, Community & Realtime)
+- **Trạng thái:** Bản dự thảo để rà soát chéo tuần 1 (một số thông số chi tiết gắn `TODO / NEEDS CONFIRMATION` chờ đối chiếu lại bản SRS chính thức).
+
+---
+
+## 1. Giới thiệu (Introduction)
+
+Tài liệu này mô tả mục tiêu, phạm vi, chiến lược, môi trường, vai trò, tiêu chí vào/ra, quy trình quản lý lỗi và rủi ro kiểm thử cho dự án **Website Cây Gia Phả Tương Tác** (Nhóm 2, kiến trúc Modular Monolith Java Spring Boot + HTML/CSS/JS thuần + MySQL 8.4 + Nginx + SSE).
+
+Tài liệu tham chiếu:
+- [README.md](../../README.md) (mục 2c: UC01–UC30, FR-01–FR-88; mục 2d: NFR)
+- [CONTRIBUTING.md](../../CONTRIBUTING.md) (quy ước API, bảo mật, mã lỗi, kiểm thử)
+- [docs/project/plan.md](../project/plan.md) (lộ trình 5 tuần và rủi ro)
+- [docs/requirements/srs-issues.md](../requirements/srs-issues.md) (18 vấn đề SRS đã chốt)
+- [docs/openapi/common.yaml](../openapi/common.yaml) (hợp đồng phản hồi và mã lỗi dùng chung)
+
+## 2. Mục tiêu kiểm thử (Test Objectives)
+
+1. Xác minh các chức năng cốt lõi từ FR-01 đến FR-88 hoạt động đúng đặc tả SRS và hợp đồng OpenAPI.
+2. Đảm bảo an toàn và quyền riêng tư: cách ly dữ liệu giữa các dòng họ (kiểm thử IDOR – thành viên dòng họ A không đọc/sửa được dữ liệu dòng họ B), phân quyền theo vai trò và phạm vi chi (FR-08), bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15).
+3. Đảm bảo an toàn tải tệp (NFR-20): kiểm tra dung lượng, MIME type và chữ ký thực tế (magic bytes), lưu ngoài webroot bằng tên UUID.
+4. Xác nhận độ ổn định của thông báo tức thời qua Server-Sent Events (SSE): giao nhận trong < 2 giây, heartbeat 25 giây, reconnect trong < 5 giây, nhận bù qua `lastEventId`.
+5. Đạt độ bao phủ kiểm thử tầng Service tối thiểu **70%** và không còn lỗi mức **Nghiêm trọng (Critical)** hoặc **Cao (High)** trước khi phát hành `v1.0`.
+
+## 3. Phạm vi kiểm thử (Test Scope)
+
+### 3.1 Trong phạm vi (In Scope)
+
+| Phân hệ | Mã FR | Phụ trách | Trạng thái test case tuần 1 |
+|---|---|---|---|
+| Tài khoản, xác thực, quản trị | FR-01–09, FR-78, FR-79, FR-84, FR-87, FR-88 | Người 1 (Tường) | Đã nhận 28 case (`test-cases-auth.md`) |
+| Dòng họ, chi họ, gia nhập, thống kê | FR-10–21, FR-80–83 | Người 2 (Quân) | Chưa nhận (`TODO`) |
+| Thành viên, quan hệ, báo mất, danh bạ, di sản | FR-22–31, FR-44–53 | Người 3 (Minh Hiếu) | Đã nhận 10 case (`test-cases-persons.md`, PR #9) |
+| Cây gia phả tương tác, tra cứu xưng hô | FR-32–43 | Người 4 (Khôi) | Chưa nhận (`TODO`) |
+| Sự kiện, lịch âm, ngày giỗ, sao lưu | FR-54–64, FR-86 | Người 5 (Thùy Dương) | Đã nhận 10 case (`test-cases-nguoi5.xlsx`, PR #5) |
+| Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | FR-65–77, FR-85 | Người 6 (Thái Sơn) | Đã viết 12 case (`test-cases-community.md`) |
+
+Tổng hiện có: **60 test case** (28 + 10 + 10 + 12 = 60). Vẫn **thiếu phần của Người 2 (10 case) và Người 4 (10 case)** để đủ bao phủ toàn bộ 88 FR.
+
+### 3.2 Ngoài phạm vi (Out of Scope)
+
+Theo `README.md` mục 3:
+- Trí tuệ nhân tạo (AI).
+- Ứng dụng di động cài riêng (native mobile app).
+- Gửi email, SMS, thông báo đẩy khi đã đóng trình duyệt (Web Push).
+- Đăng nhập mạng xã hội (Google/Facebook), xác thực hai lớp (2FA).
+- Giao diện đa ngôn ngữ.
+- Cây gia phả công khai cho người ngoài dòng họ.
+- Xóa tài khoản người dùng (theo SRS-15).
+
+## 4. Chiến lược kiểm thử (Test Strategy)
+
+| Cấp độ / Loại kiểm thử | Công cụ / Kỹ thuật | Tần suất | Phụ trách |
+|---|---|---|---|
+| **Unit Test** | JUnit 5, Mockito (kiểm thử tầng Service, `LunarCalendar`, `FileTypeDetector`, `StreamTicketService`) | Mỗi PR / CI | Từng thành viên theo module |
+| **Integration / API Test** | Spring Boot Test trên MySQL 8.4 thật, Postman collection | Tuần 2–5, mỗi PR quan trọng | Chủ module & Người 6 |
+| **UI / Manual Cross-testing** | Kiểm thử chéo theo test case trên Chrome, Edge, Firefox, Safari (responsive 360px – 2560px) | Tuần 5 (Thứ 2 18/01) | Cả nhóm (Người 6 điều phối) |
+| **Security & IDOR Test** | Kiểm tra ma trận quyền (A không truy cập B), tải tệp giả mạo, OWASP ZAP (tuần 4) | Tuần 3–5 | Người 1, Người 6 & cả nhóm |
+| **Realtime (SSE) Test** | Kiểm tra nhiều tab, ngắt mạng tạm thời, nhận bù `lastEventId`, đóng tab giải phóng emitter | Tuần 3–5 | Người 6 |
+| **Regression Test** | Chạy lại test suite tự động và các luồng trọng yếu sau khi sửa lỗi | Trước `v1.0-rc1` và `v1.0` | Người 6 & Người 5 (CI) |
+
+## 5. Môi trường kiểm thử (Test Environment)
+
+- **Hệ thống chạy cục bộ qua Docker Compose:**
+  - `nginx:1.27` (cổng `80`, proxy `/api/` và `/swagger/`, tắt buffering cho SSE).
+  - `backend` (Java 17, Spring Boot 3.3, cổng nội bộ `8080`, health check `/actuator/health`).
+  - `mysql:8.4` (utf8mb4, Flyway migration `V1`–`V5` + `R__seed_demo.sql`).
+- **Tài khoản kiểm thử mẫu:** dùng dữ liệu giả hoàn toàn (chưa xác minh, Thành viên họ A, Thành viên họ B, Trưởng chi, Trưởng họ, 2 Quản trị viên). **Không đưa dữ liệu cá nhân thật hoặc mật khẩu lên GitHub.**
+- **Trình duyệt mục tiêu:** 2 phiên bản mới nhất của Chrome, Edge, Firefox, Safari; kích thước màn hình từ 360 px đến 2560 px.
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`).
+
+## 6. Vai trò và trách nhiệm (Test Roles)
+
+| Vai trò | Người phụ trách | Trách nhiệm |
+|---|---|---|
+| QA Lead | Người 6 (Thái Sơn) | Quản lý Test Plan, tổng hợp test case, theo dõi ma trận truy vết, điều phối kiểm thử chéo và lập Test Report |
+| Chủ module (Dev/Tester) | Cả 6 thành viên | Viết unit test, API test, đóng góp tối thiểu 10 test case cho module của mình, sửa lỗi thuộc phần mình |
+| CI & Môi trường | Người 5 (Thùy Dương) | Duy trì Docker Compose, GitHub Actions, kiểm thử sao lưu/khôi phục và độ chính xác âm lịch |
+| Duyệt PR & Bảo mật | Người 1 (Tường) | Kiểm tra quy ước, duyệt PR, rà soát phân quyền và bảo mật toàn hệ thống |
+
+## 7. Tiêu chí vào / ra (Entry & Exit Criteria)
+
+### Entry Criteria (trước khi bắt đầu kiểm thử hệ thống / kiểm thử chéo)
+- Mã nguồn biên dịch thành công, CI xanh trên `main`.
+- Hệ thống khởi động được bằng `docker compose up -d --build` và có dữ liệu mẫu `R__seed_demo.sql`.
+- Các hợp đồng OpenAPI tương ứng đã được thống nhất.
+- Bộ test case đã được rà soát và không còn mã trùng lặp.
+
+### Exit Criteria (để chốt `v1.0`)
+- 100% FR ưu tiên Cao có test case và đã có kết quả chạy thực tế.
+- Độ bao phủ kiểm thử tầng Service ≥ **70%**.
+- **0 lỗi mức Nghiêm trọng (Critical)** và **0 lỗi mức Cao (High)** còn mở.
+- 100% API dòng họ vượt qua kiểm thử cách ly dữ liệu chéo (IDOR).
+- Dữ liệu quy đổi âm lịch khớp 100% với `docs/testdata/lunar-calendar.csv`.
+- Đã hoàn thành Test Report và tổng duyệt ít nhất 2 lần.
+
+## 8. Sản phẩm bàn giao kiểm thử (Test Deliverables)
+
+1. `docs/testing/test-plan.md` (tài liệu này).
+2. Các tệp test case theo module (`test-cases-auth.md`, `test-cases-persons.md`, `test-cases-nguoi5.xlsx`, `test-cases-community.md`, bổ sung thêm phần Người 2 & Người 4 khi nhận đủ).
+3. `docs/testing/test-cases.xlsx` (bản tổng hợp chuẩn hóa – sẽ tạo khi nhận đủ test case từ Người 2 và Người 4).
+4. `docs/testing/traceability-matrix.md` (ma trận truy vết FR ↔ Test Case).
+5. Test Report tổng kết (Sprint 5, hạn Thứ 7 23/01/2027).
+
+## 9. Quản lý lỗi (Defect Management)
+
+Mức độ nghiêm trọng (Severity):
+- **Critical (Nghiêm trọng):** Hệ thống sập, mất dữ liệu, lộ dữ liệu dòng họ khác (IDOR), vượt quyền quản trị, lộ mật khẩu/token. Phải sửa ngay.
+- **High (Cao):** Chức năng cốt lõi không chạy được, sai ngày giỗ âm lịch, rò rỉ bộ nhớ SSE, lỗi tải tệp bảo mật. Phải sửa trước `v1.0-rc1`.
+- **Medium (Trung bình):** Lỗi chức năng phụ có cách đi vòng, lỗi hiển thị dữ liệu không gây sai nghiệp vụ.
+- **Low (Thấp):** Lỗi chính tả, căn chỉnh giao diện nhỏ, cải thiện trải nghiệm.
+
+Quy trình: Ghi nhận lỗi qua GitHub Issues → Gán nhãn mức độ + module → Chủ module sửa trên nhánh `fix/<ten>-w<tuan>-<viec>` → Kiểm thử lại và đóng issue khi đạt.
+
+## 10. Rủi ro và biện pháp giảm thiểu (Risks & Mitigation)
+
+Tham chiếu [plan.md](../project/plan.md) mục 7:
+
+| Mã | Rủi ro | Biện pháp giảm thiểu | Người theo dõi |
+|---|---|---|---|
+| R-18 | Thông báo SSE tới trễ hoặc rò bộ nhớ | Tắt buffering/gzip SSE ở Nginx; gỡ emitter trong `onCompletion`, `onTimeout`, `onError` | Người 6 |
+| R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Người 3 & 5 test phần không ảnh trước | Người 6 |
+| R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 2 tuần 5 chỉ kiểm thử, Thứ 3 mới sửa lỗi (trừ Critical) | Người 6 |
+| R-23 | Phát hiện nhiều lỗi phân quyền cuối tuần 4 | Chạy kiểm thử IDOR ngay từ tuần 2–3 khi xong `PermissionGuard` | Người 1 |
+| R-TC | Thiếu test case từ Người 2 và Người 4 | Theo dõi và nhắc trước buổi họp rà soát chéo; đánh dấu rõ phần thiếu trong ma trận truy vết | Người 6 |
