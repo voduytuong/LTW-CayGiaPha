@@ -3,7 +3,7 @@
 - **Phiên bản:** 0.1 (Sprint 1 – `docs-w1`)
 - **Ngày lập:** 24/12/2026
 - **Người phụ trách:** Sơn (QA Lead, Community & Realtime)
-- **Trạng thái:** Bản dự thảo để rà soát chéo tuần 1 (một số thông số chi tiết gắn `TODO / NEEDS CONFIRMATION` chờ đối chiếu lại bản SRS chính thức).
+- **Trạng thái:** Bản 0.1 đã cập nhật theo góp ý PR 11.
 
 ---
 
@@ -32,14 +32,14 @@ Tài liệu tham chiếu:
 
 | Phân hệ | Mã FR | Phụ trách | Trạng thái test case tuần 1 |
 |---|---|---|---|
-| Tài khoản, xác thực, quản trị | FR-01–09, FR-78, FR-79, FR-84, FR-87, FR-88 | Người 1 (Tường) | Đã nhận 28 case (`test-cases-auth.md`) |
-| Dòng họ, chi họ, gia nhập, thống kê | FR-10–21, FR-80–83 | Người 2 (Quân) | Chưa nhận (`TODO`) |
-| Thành viên, quan hệ, báo mất, danh bạ, di sản | FR-22–31, FR-44–53 | Người 3 (Minh Hiếu) | Đã nhận 10 case (`test-cases-persons.md`, PR #9) |
-| Cây gia phả tương tác, tra cứu xưng hô | FR-32–43 | Người 4 (Khôi) | Chưa nhận (`TODO`) |
-| Sự kiện, lịch âm, ngày giỗ, sao lưu | FR-54–64, FR-86 | Người 5 (Thùy Dương) | Đã nhận 10 case (`test-cases-nguoi5.xlsx`, PR #5) |
-| Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | FR-65–77, FR-85 | Sơn | Đã viết 12 case (`test-cases-community.md`) |
+| Tài khoản, xác thực, quản trị | FR-01–09, FR-78, FR-79, FR-84, FR-87, FR-88 | Tường | Đã nhận 28 case (`test-cases-auth.md`) |
+| Dòng họ, chi họ, gia nhập, thống kê | FR-10–21, FR-80–83 | Quân | Chưa nhận (chờ bổ sung) |
+| Thành viên, quan hệ, báo mất, danh bạ, di sản | FR-22–31, FR-44–53 | Minh Hiếu | Đã nhận 10 case (`test-cases-persons.md`, PR #9) |
+| Cây gia phả tương tác, tra cứu xưng hô | FR-32–43 | Khôi | Chưa nhận (chờ bổ sung) |
+| Sự kiện, lịch âm, ngày giỗ, sao lưu | FR-54–64, FR-86 | Thùy Dương | Đã nhận 10 case (`test-cases-nguoi5.xlsx`, PR #5) |
+| Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | FR-65–77, FR-85 | Sơn | Đã viết 13 case (`test-cases-community.md`, đã thêm FR-75) |
 
-Tổng hiện có: **60 test case** (28 + 10 + 10 + 12 = 60). Vẫn **thiếu phần của Người 2 (10 case) và Người 4 (10 case)** để đủ bao phủ toàn bộ 88 FR.
+Tổng hiện có: **61 test case** (28 + 10 + 10 + 13 = 61), xuất tại `test-cases.xlsx`. Vẫn **thiếu phần của Quân (10 case) và Khôi (10 case)** để đủ bao phủ toàn bộ 88 FR.
 
 ### 3.2 Ngoài phạm vi (Out of Scope)
 
@@ -59,9 +59,9 @@ Theo `README.md` mục 3:
 | **Unit Test** | JUnit 5, Mockito (kiểm thử tầng Service, `LunarCalendar`, `FileTypeDetector`, `StreamTicketService`) | Mỗi PR / CI | Từng thành viên theo module |
 | **Integration / API Test** | Spring Boot Test trên MySQL 8.4 thật, Postman collection | Tuần 2–5, mỗi PR quan trọng | Chủ module & Sơn |
 | **UI / Manual Cross-testing** | Kiểm thử chéo theo test case trên Chrome, Edge, Firefox, Safari (responsive 360px – 2560px) | Tuần 5 (Thứ 2 18/01) | Cả nhóm (Sơn điều phối) |
-| **Security & IDOR Test** | Kiểm tra ma trận quyền (A không truy cập B), tải tệp giả mạo, OWASP ZAP (tuần 4) | Tuần 3–5 | Người 1, Sơn & cả nhóm |
+| **Security & IDOR Test** | Kiểm tra ma trận quyền (A không truy cập B), tải tệp giả mạo, OWASP ZAP (tuần 4) | Tuần 3–5 | Tường, Sơn & cả nhóm |
 | **Realtime (SSE) Test** | Kiểm tra nhiều tab, ngắt mạng tạm thời, nhận bù `lastEventId`, đóng tab giải phóng emitter | Tuần 3–5 | Sơn |
-| **Regression Test** | Chạy lại test suite tự động và các luồng trọng yếu sau khi sửa lỗi | Trước `v1.0-rc1` và `v1.0` | Sơn & Người 5 (CI) |
+| **Regression Test** | Chạy lại test suite tự động và các luồng trọng yếu sau khi sửa lỗi | Trước `v1.0-rc1` và `v1.0` | Sơn & Thùy Dương (CI) |
 
 ## 5. Môi trường kiểm thử (Test Environment)
 
@@ -79,8 +79,8 @@ Theo `README.md` mục 3:
 |---|---|---|
 | QA Lead | Sơn | Quản lý Test Plan, tổng hợp test case, theo dõi ma trận truy vết, điều phối kiểm thử chéo và lập Test Report |
 | Chủ module (Dev/Tester) | Cả 6 thành viên | Viết unit test, API test, đóng góp tối thiểu 10 test case cho module của mình, sửa lỗi thuộc phần mình |
-| CI & Môi trường | Người 5 (Thùy Dương) | Duy trì Docker Compose, GitHub Actions, kiểm thử sao lưu/khôi phục và độ chính xác âm lịch |
-| Duyệt PR & Bảo mật | Người 1 (Tường) | Kiểm tra quy ước, duyệt PR, rà soát phân quyền và bảo mật toàn hệ thống |
+| CI & Môi trường | Thùy Dương | Duy trì Docker Compose, GitHub Actions, kiểm thử sao lưu/khôi phục và độ chính xác âm lịch |
+| Duyệt PR & Bảo mật | Tường | Kiểm tra quy ước, duyệt PR, rà soát phân quyền và bảo mật toàn hệ thống |
 
 ## 7. Tiêu chí vào / ra (Entry & Exit Criteria)
 
@@ -101,8 +101,8 @@ Theo `README.md` mục 3:
 ## 8. Sản phẩm bàn giao kiểm thử (Test Deliverables)
 
 1. `docs/testing/test-plan.md` (tài liệu này).
-2. Các tệp test case theo module (`test-cases-auth.md`, `test-cases-persons.md`, `test-cases-nguoi5.xlsx`, `test-cases-community.md`, bổ sung thêm phần Người 2 & Người 4 khi nhận đủ).
-3. `docs/testing/test-cases.xlsx` (bản tổng hợp chuẩn hóa – sẽ tạo khi nhận đủ test case từ Người 2 và Người 4).
+2. Các tệp test case theo module (`test-cases-auth.md`, `test-cases-persons.md`, `test-cases-nguoi5.xlsx`, `test-cases-community.md`, bổ sung thêm phần Quân & Khôi khi nhận đủ).
+3. `docs/testing/test-cases.xlsx` (bản tổng hợp chuẩn hóa hiện có 61 ca, tiếp tục bổ sung phần Quân và Khôi).
 4. `docs/testing/traceability-matrix.md` (ma trận truy vết FR ↔ Test Case).
 5. Test Report tổng kết (Sprint 5, hạn Thứ 7 23/01/2027).
 
@@ -123,7 +123,7 @@ Tham chiếu [plan.md](../project/plan.md) mục 7:
 | Mã | Rủi ro | Biện pháp giảm thiểu | Người theo dõi |
 |---|---|---|---|
 | R-18 | Thông báo SSE tới trễ hoặc rò bộ nhớ | Tắt buffering/gzip SSE ở Nginx; gỡ emitter trong `onCompletion`, `onTimeout`, `onError` | Sơn |
-| R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Người 3 & 5 test phần không ảnh trước | Sơn |
+| R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Minh Hiếu và Thùy Dương test phần không ảnh trước | Sơn |
 | R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 2 tuần 5 chỉ kiểm thử, Thứ 3 mới sửa lỗi (trừ Critical) | Sơn |
-| R-23 | Phát hiện nhiều lỗi phân quyền cuối tuần 4 | Chạy kiểm thử IDOR ngay từ tuần 2–3 khi xong `PermissionGuard` | Người 1 |
-| R-TC | Thiếu test case từ Người 2 và Người 4 | Theo dõi và nhắc trước buổi họp rà soát chéo; đánh dấu rõ phần thiếu trong ma trận truy vết | Sơn |
+| R-23 | Phát hiện nhiều lỗi phân quyền cuối tuần 4 | Chạy kiểm thử IDOR ngay từ tuần 2–3 khi xong `PermissionGuard` | Tường |
+| R-TC | Thiếu test case từ Quân và Khôi | Theo dõi và nhắc trước buổi họp rà soát chéo; đánh dấu rõ phần thiếu trong ma trận truy vết | Sơn |

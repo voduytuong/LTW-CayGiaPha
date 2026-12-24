@@ -6,10 +6,10 @@ info:
     Phần **Community, Realtime, Media & Moderation** do **Sơn** phụ trách
     (FR-65 đến FR-77, FR-85; UC13, UC16, UC17, UC23 phần thông báo, UC25).
 
-    **Phối hợp dùng chung tệp với Người 5 (Thùy Dương):**
+    **Phối hợp dùng chung tệp với Thùy Dương:**
     - Tệp này hiện **chỉ chứa các endpoint thuộc module `community` và `/admin/content-reports`**.
     - Phần Sự kiện, Lịch âm, Ngày giỗ và Sao lưu (`/events`, `/calendar`, `/admin/backups`, `/admin/restores`)
-      đang nằm ở `docs/openapi/events-paths.yaml` (PR #5) và **sẽ được Người 5 & Sơn ghép sau khi PR #5 được rà soát**.
+      đang nằm ở `docs/openapi/events-paths.yaml` (PR #5) và **sẽ được Thùy Dương và Sơn ghép sau khi PR #5 được rà soát**.
     - Mọi lớp bọc phản hồi, phân trang, xác thực và mã lỗi tham chiếu `docs/openapi/common.yaml`.
 
     **Lưu ý `TODO / NEEDS CONFIRMATION`:**
@@ -636,7 +636,7 @@ paths:
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   # Ghi chú: Các endpoint /events, /calendar, /admin/backups, /admin/restores
-  # sẽ được ghép từ docs/openapi/events-paths.yaml (PR #5 - Người 5) sau khi chốt.
+  # sẽ được ghép từ docs/openapi/events-paths.yaml (PR #5 - Thùy Dương) sau khi chốt.
 
 components:
   securitySchemes:

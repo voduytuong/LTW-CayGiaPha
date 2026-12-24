@@ -26,7 +26,7 @@ info:
 
     **Xác thực**
     - Header: `Authorization: Bearer <accessToken>` (JWT access token hạn 15 phút; refresh token hạn 7 ngày, dùng 1 lần).
-    - Lưu ý cho SSE (`EventSource`): Không truyền access token trên query string; dùng vé kết nối (stream ticket) một lần có thời hạn ngắn (TODO: xác nhận thông số 60s / heartbeat 25s theo SRS mục 5.5).
+    - Lưu ý cho SSE (`EventSource`): Không truyền access token trên query string; dùng vé kết nối (stream ticket) là JWT có thời hạn 60 giây và heartbeat 25 giây (SRS mục 5.6).
 
     **Định dạng dữ liệu chung**
     - Thời điểm: ISO 8601 theo giờ UTC (`2026-12-24T12:00:00Z`).
@@ -34,9 +34,9 @@ info:
     - Định danh: UUID (`CHAR(36)` trong MySQL).
     - Trường JSON dùng `camelCase`.
 
-    **Lưu ý đồng bộ (TODO / NEEDS CONFIRMATION)**
-    - Các mã `FILE_001`, `FILE_002` (đang dùng ở `events-paths.yaml`, `business-rules.md`) và `GEN_001`, `GEN_002` (đang dùng ở `genealogy.yaml`, `business-rules.md`) đã được đưa vào enum `ErrorCode` để thống nhất. **Cần đối chiếu Bảng 5.4 của SRS và xác nhận với Người 1 để đồng bộ lại `auth.yaml`.**
-    - Cách tham chiếu chéo tệp (`$ref: './common.yaml#/components/...'`) cần Người 1 xác nhận với cấu hình Swagger UI / springdoc.
+    **Lưu ý đồng bộ**
+    - Các mã `FILE_001`, `FILE_002` và `GEN_001`, `GEN_002` đã được đưa vào enum `ErrorCode` để thống nhất toàn nhóm.
+    - Cách tham chiếu chéo tệp (`$ref: './common.yaml#/components/...'`) phối hợp với Tường theo cấu hình Swagger UI / springdoc.
 
 servers:
   - url: /api/v1
@@ -192,7 +192,7 @@ components:
       type: string
       description: |
         Danh sách mã lỗi dùng chung toàn hệ thống.
-        TODO / NEEDS CONFIRMATION: Đối chiếu chính thức với Bảng 5.4 trong tài liệu SRS bản Java Spring Boot.
+        Theo Bảng 5.4 của SRS và các mã bổ sung thống nhất trong nhóm.
       enum:
         # Đã có trong auth.yaml (main)
         - AUTH_001       # 401 - Sai email hoặc mật khẩu
@@ -205,10 +205,10 @@ components:
         - CONFLICT_001   # 409 - Xung đột trạng thái hoặc trùng lặp dữ liệu
         - RATE_001       # 429 - Vượt giới hạn tần suất yêu cầu
         - SERVER_001     # 500 - Lỗi hệ thống không mong muốn
-        # TODO / NEEDS CONFIRMATION: Đang dùng ở events-paths.yaml & business-rules.md, cần đối chiếu SRS
+        # Mã lỗi tải tệp (NFR-20)
         - FILE_001       # 413 - Dung lượng tệp vượt giới hạn cho phép
         - FILE_002       # 415 - Định dạng hoặc MIME type tệp không được hỗ trợ
-        # TODO / NEEDS CONFIRMATION: Đang dùng ở genealogy.yaml & business-rules.md (PR #3/#9/#10), cần đối chiếu SRS
+        # Mã lỗi nghiệp vụ gia phả (PR #3/#9/#10)
         - GEN_001        # 409 - Đã đủ cha hoặc mẹ ruột cùng vai trò
         - GEN_002        # 409 - Liên kết cha mẹ - con tạo vòng lặp tổ tiên
 
@@ -256,7 +256,7 @@ components:
         url:
           type: string
           description: Đường dẫn API có kiểm quyền để tải/xem tệp (không lộ đường dẫn vật lý trên volume)
-          example: /api/v1/media/9c8b7a65-4321-4f0e-8d1c-2b3a4f5e6d7c
+          example: /api/v1/media/9c8b7a65-4321-4f0e-8d1c-2b3a4f5e6d7c/content
         mimeType:
           type: string
           description: Định dạng MIME thực tế đã được máy chủ xác minh
@@ -385,7 +385,7 @@ components:
               $ref: '#/components/examples/ErrorConflict001'
 
     PayloadTooLarge:
-      description: Dung lượng tệp vượt quá giới hạn cho phép (`413 FILE_001` – ảnh 5 MB, PDF 10 MB; TODO xác nhận SRS)
+      description: Dung lượng tệp vượt quá giới hạn cho phép (`413 FILE_001` – ảnh 5 MB, PDF 10 MB)
       content:
         application/json:
           schema:
@@ -395,7 +395,7 @@ components:
               $ref: '#/components/examples/ErrorFile001'
 
     UnsupportedMediaType:
-      description: Định dạng tệp hoặc MIME type thực tế không được hỗ trợ (`415 FILE_002` – TODO xác nhận SRS)
+      description: Định dạng tệp hoặc MIME type thực tế không được hỗ trợ (`415 FILE_002`)
       content:
         application/json:
           schema:
@@ -532,7 +532,7 @@ components:
           details: null
 
     ErrorFile001:
-      summary: Tệp vượt dung lượng cho phép (TODO xác nhận SRS)
+      summary: Tệp vượt dung lượng cho phép
       value:
         success: false
         error:
@@ -542,7 +542,7 @@ components:
             file: Ảnh tối đa 5 MB, tài liệu PDF tối đa 10 MB
 
     ErrorFile002:
-      summary: Định dạng tệp không hợp lệ (TODO xác nhận SRS)
+      summary: Định dạng tệp không hợp lệ
       value:
         success: false
         error:
@@ -552,7 +552,7 @@ components:
             file: Chỉ chấp nhận JPG, PNG, WEBP hoặc PDF hợp lệ
 
     ErrorGen001:
-      summary: Đã đủ cha hoặc mẹ ruột cùng vai trò (TODO xác nhận SRS)
+      summary: Đã đủ cha hoặc mẹ ruột cùng vai trò
       value:
         success: false
         error:
@@ -561,7 +561,7 @@ components:
           details: null
 
     ErrorGen002:
-      summary: Tạo vòng lặp tổ tiên (TODO xác nhận SRS)
+      summary: Tạo vòng lặp tổ tiên
       value:
         success: false
         error:
