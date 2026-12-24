@@ -472,8 +472,12 @@ paths:
       tags: [Join Requests]
       summary: Danh sách yêu cầu gia nhập
       description: |
-        FAMILY_HEAD_ONLY: chỉ Trưởng họ được duyệt.
-        Trưởng chi nhận 403 PERM_001. Không có tự động duyệt.
+        Chính sách duyệt được cấu hình theo approvalMode của dòng họ:
+        - MANUAL (mặc định): Trưởng họ được duyệt yêu cầu trong toàn dòng họ;
+          Trưởng chi được duyệt yêu cầu thuộc chi họ mình quản lý.
+        - FAMILY_HEAD_ONLY: chỉ Trưởng họ được duyệt; Trưởng chi nhận
+          403 với mã lỗi PERM_001.
+        Không có tự động duyệt.
       parameters:
         - name: status
           in: query
@@ -518,7 +522,19 @@ paths:
                           totalPages:
                             type: integer
         '403':
-          $ref: '#/components/responses/Forbidden'
+          description: |
+            Không đủ quyền xem yêu cầu. Ở chế độ FAMILY_HEAD_ONLY,
+            Trưởng chi nhận mã lỗi PERM_001.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: PERM_001
+                  message: Bạn không có quyền thực hiện thao tác này.
+                  details: null
 
     post:
       tags: [Join Requests]
@@ -578,7 +594,12 @@ paths:
       tags: [Join Requests]
       summary: Duyệt, từ chối hoặc người gửi hủy yêu cầu gia nhập
       description: |
-        Chỉ Trưởng họ được duyệt hoặc từ chối (FAMILY_HEAD_ONLY).
+        Quyền duyệt phụ thuộc approvalMode của dòng họ:
+        - MANUAL (mặc định): Trưởng họ được duyệt hoặc từ chối yêu cầu
+          trong toàn dòng họ; Trưởng chi được duyệt hoặc từ chối yêu cầu
+          thuộc chi họ mình quản lý.
+        - FAMILY_HEAD_ONLY: chỉ Trưởng họ được duyệt hoặc từ chối;
+          Trưởng chi nhận 403 với mã lỗi PERM_001.
         Khi APPROVED có thể chọn personId để gắn hồ sơ.
         Khi REJECTED bắt buộc rejectReason.
         Người gửi có thể gửi status CANCELLED.
@@ -607,7 +628,19 @@ paths:
         '400':
           $ref: '#/components/responses/ValidationError'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          description: |
+            Không đủ quyền duyệt hoặc từ chối yêu cầu. Ở chế độ
+            FAMILY_HEAD_ONLY, Trưởng chi nhận mã lỗi PERM_001.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: PERM_001
+                  message: Bạn không có quyền thực hiện thao tác này.
+                  details: null
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -641,6 +674,46 @@ paths:
                     properties:
                       data:
                         $ref: '#/components/schemas/DashboardStatistics'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /dashboard/reports/members:
+    get:
+      tags: [Dashboard]
+      summary: Xuất danh sách thành viên dạng CSV
+      description: |
+        Xuất dữ liệu thành viên theo FR-82. Tệp CSV được mã hóa UTF-8
+        và có BOM để hỗ trợ hiển thị tiếng Việt. Không bao gồm thông tin
+        liên hệ cá nhân như email hoặc số điện thoại.
+      parameters:
+        - name: familyId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: branchId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tệp CSV UTF-8 có BOM, không chứa thông tin liên hệ cá nhân
+          headers:
+            Content-Disposition:
+              description: Tên tệp CSV được tải xuống
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -765,14 +838,11 @@ components:
               type: string
               example: Dữ liệu không hợp lệ
             details:
+              type: object
               nullable: true
-              oneOf:
-                - type: object
-                  additionalProperties: true
-                - type: array
-                  items:
-                    type: object
-                    additionalProperties: true
+              description: Các trường lỗi và thông báo tương ứng; null nếu không có chi tiết.
+              additionalProperties:
+                type: string
 
     Family:
       type: object
@@ -786,6 +856,11 @@ components:
         description:
           type: string
           nullable: true
+        approvalMode:
+          type: string
+          enum: [MANUAL, FAMILY_HEAD_ONLY]
+          default: MANUAL
+          description: Chế độ duyệt yêu cầu gia nhập của dòng họ.
         createdAt:
           type: string
           format: date-time
@@ -1131,17 +1206,50 @@ components:
                 type: integer
 
         activities:
-          type: array
-          description: Thống kê hoạt động của dòng họ (FR-81).
-          items:
-            type: object
-            properties:
-              activityType:
-                type: string
-              activityName:
-                type: string
-              total:
-                type: integer
+          type: object
+          description: |
+            Dữ liệu hoạt động theo FR-81: bài viết trong 8 tuần gần nhất,
+            tối đa 5 sự kiện sắp tới, số lượt đăng ký và tỷ lệ điểm danh.
+          properties:
+            postsLast8Weeks:
+              type: integer
+              minimum: 0
+              description: Tổng số bài viết được đăng trong 8 tuần gần nhất.
+            upcomingEvents:
+              type: array
+              maxItems: 5
+              description: Tối đa 5 sự kiện sắp diễn ra.
+              items:
+                type: object
+                properties:
+                  eventId:
+                    type: string
+                    format: uuid
+                  eventName:
+                    type: string
+                  startsAt:
+                    type: string
+                    format: date-time
+                  registrationCount:
+                    type: integer
+                    minimum: 0
+                  attendanceCount:
+                    type: integer
+                    minimum: 0
+                  attendanceRate:
+                    type: number
+                    minimum: 0
+                    maximum: 100
+                    description: Tỷ lệ điểm danh theo phần trăm.
+                required: [eventId, eventName, startsAt, registrationCount, attendanceCount, attendanceRate]
+            commentsLast8Weeks:
+              type: integer
+              minimum: 0
+              description: Tổng số bình luận trong 8 tuần gần nhất.
+            reactionsLast8Weeks:
+              type: integer
+              minimum: 0
+              description: Tổng số lượt tương tác trong 8 tuần gần nhất.
 
   responses:
     Unauthorized:
