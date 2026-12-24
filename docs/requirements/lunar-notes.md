@@ -17,6 +17,11 @@
 - Nguồn 1: thuật toán của Hồ Ngọc Đức (cài lại bằng Python), UTC+7.
 - Nguồn 2: tính lại điểm sóc và trung khí bằng thư viện thiên văn PyEphem, UTC+7. Đây là phép tính độc lập, không phải lịch đã xuất bản.
 - Lệch ở 3 năm: 1944, 2072, 2077 (ngày đầu tháng chênh 1 ngày). CSV giữ kết quả của nguồn 1 và đánh dấu LECH_CAN_KIEM_TRA.
-- Cần làm thêm: đối chiếu ngẫu nhiên 20 năm với một lịch Việt Nam đã xuất bản.
+- Kiểm tra ba năm lệch trên lịch trực tuyến (24/12/2026):
+  - 1944: mùng 1 tháng 5 là 21/06/1944, khớp CSV (https://amlich.org/xem-lich-ngay/21/6/1944, https://licham.net/lich-van-nien/06-1944).
+  - 2077: mùng 1 tháng 10 là 16/11/2077, khớp CSV (https://quantrimang.com/lich-am/2077).
+  - 2072: CHƯA KẾT LUẬN. CSV ghi mùng 1 tháng 11 là 10/12/2072, các trang tra được ghi không thống nhất (09/12 hoặc 10/12).
+- Đối chiếu ngày Tết 25 năm (2000, 2011 đến 2023, 2026 đến 2035, 2050) với lịch đã đăng trên https://lichviet.app và https://wiki.ngonngu.com/lich-van-nien/le/tet-nguyen-dan (một số năm từ trang khác cùng loại), ngày 23/12/2026: khớp cả 25. Đây là trang lịch bên thứ ba; chưa đối chiếu tháng nhuận.
+- Thuật toán Hồ Ngọc Đức: https://informatik.uni-leipzig.de/%7Educ/amlich/calrules_en.html
 - Dữ liệu trước 1968 được tính theo UTC+7, có thể khác lịch thực tế dùng thời đó.
 

@@ -21,7 +21,7 @@ paths:
         schema:
           type: string
           enum:
-          - MEMORIAL
+          - ANNIVERSARY
           - MEETING
           - WEDDING
           - OTHER
@@ -40,6 +40,12 @@ paths:
           minimum: 1
           maximum: 100
           default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: trường,asc|desc
       responses:
         '200':
           description: Thành công
@@ -278,6 +284,10 @@ paths:
                     type: boolean
                     enum:
                     - true
+                  data:
+                    type: object
+                    nullable: true
+                    example: null
                 required:
                 - success
         '401':
@@ -395,6 +405,12 @@ paths:
           minimum: 1
           maximum: 100
           default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: trường,asc|desc
       responses:
         '200':
           description: Thành công
@@ -619,6 +635,10 @@ paths:
                     type: boolean
                     enum:
                     - true
+                  data:
+                    type: object
+                    nullable: true
+                    example: null
                 required:
                 - success
         '401':
@@ -672,6 +692,12 @@ paths:
           minimum: 1
           maximum: 100
           default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: trường,asc|desc
       responses:
         '200':
           description: Thành công
@@ -901,6 +927,18 @@ paths:
         schema:
           type: string
           format: date
+      - name: branchId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: generation
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
       responses:
         '200':
           description: Thành công
@@ -1101,6 +1139,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '409':
+          description: 'CONFLICT_001: đang có việc sao lưu hoặc khôi phục khác chạy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /admin/restores:
     post:
       summary: Khôi phục từ bản sao lưu
@@ -1156,6 +1200,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '409':
+          description: 'CONFLICT_001: đang có việc sao lưu hoặc khôi phục khác chạy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     bearerAuth:
@@ -1188,7 +1238,7 @@ components:
         eventType:
           type: string
           enum:
-          - MEMORIAL
+          - ANNIVERSARY
           - MEETING
           - WEDDING
           - OTHER
@@ -1213,6 +1263,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        memorialPersonId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Bắt buộc khi eventType là ANNIVERSARY, thiếu thì trả 400 VALID_001.
       required:
       - eventType
       - title
@@ -1233,7 +1288,7 @@ components:
         eventType:
           type: string
           enum:
-          - MEMORIAL
+          - ANNIVERSARY
           - MEETING
           - WEDDING
           - OTHER
@@ -1404,10 +1459,10 @@ components:
             message:
               type: string
             details:
-              type: array
-              items:
-                type: object
-                properties: {}
+              type: object
+              nullable: true
+              additionalProperties:
+                type: string
       required:
       - success
       - error
