@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Tra cứu xưng hô" id="0">
+    <mxGraphModel dx="2169" dy="1134" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e0_1" edge="1" parent="1" source="2" style="endArrow=block;" target="3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_2" edge="1" parent="1" source="3" style="endArrow=block;" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_3" edge="1" parent="1" source="4" style="endArrow=block;" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_4" edge="1" parent="1" source="5" style="endArrow=block;" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_5" edge="1" parent="1" source="6" style="endArrow=block;" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_6" edge="1" parent="1" source="4" style="endArrow=block;" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Bắt đầu" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Chọn hai thành viên A và B" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Tìm tổ tiên chung gần nhất&lt;br&gt;(tối đa 30 đời)" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Xác định cặp số đời (a, b)" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Đối chiếu quy tắc xưng hô" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Hiển thị kết quả" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Không tìm thấy quan hệ&lt;br&gt;Thông báo phù hợp" vertex="1">
+          <mxGeometry height="110" width="430" x="1120" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="ALv_ZN4H2Wt10DfFVBME-8" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;" value="Sơ đồ mô tả quy trình tra cứu cách xưng hô giữa hai thành viên. Người dùng chọn hai người, hệ thống sẽ dựa vào dữ liệu quan hệ trong cây gia phả để xác định vai vế và trả về cách xưng hô phù hợp theo cả hai chiều." vertex="1">
+          <mxGeometry height="243" width="350" x="76" y="273.5" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

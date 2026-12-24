@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Thêm người thân" id="0">
+    <mxGraphModel dx="2169" dy="1134" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e0_1" edge="1" parent="1" source="2" style="endArrow=block;" target="3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_2" edge="1" parent="1" source="3" style="endArrow=block;" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_3" edge="1" parent="1" source="4" style="endArrow=block;" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_4" edge="1" parent="1" source="5" style="endArrow=block;" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_5" edge="1" parent="1" source="6" style="endArrow=block;" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_6" edge="1" parent="1" source="5" style="endArrow=block;" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Chọn thành viên trên cây" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Chọn thêm cha/mẹ, con, vợ/chồng" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Nhập thông tin người thân" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Kiểm tra quyền và quan hệ" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Lưu thông tin và quan hệ cùng lúc" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Cập nhật cây gia phả" vertex="1">
+          <mxGeometry height="90" width="500" x="550" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Không hợp lệ&lt;br&gt;Thông báo lỗi" vertex="1">
+          <mxGeometry height="110" width="430" x="1120" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="H_L6qfs5Rj0kKUNU0gVM-8" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=28;" value="Sơ đồ mô tả quy trình thêm người thân vào cây gia phả, từ việc chọn thành viên, chọn loại quan hệ, nhập thông tin đến kiểm tra tính hợp lệ. Nếu hợp lệ, hệ thống sẽ lưu dữ liệu và cập nhật cây gia phả; nếu không, hệ thống sẽ thông báo lỗi." vertex="1">
+          <mxGeometry height="422" width="350" x="86" y="207" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

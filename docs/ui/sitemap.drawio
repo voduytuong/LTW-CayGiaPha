@@ -1,0 +1,68 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="wireframe-tree" id="0">
+    <mxGraphModel dx="2169" dy="1134" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-52" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;" target="AAYHzV7PpTAgsEvTXcTr-61">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-53" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="AAYHzV7PpTAgsEvTXcTr-62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-54" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;" target="AAYHzV7PpTAgsEvTXcTr-63">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-55" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;" target="AAYHzV7PpTAgsEvTXcTr-64">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-56" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="AAYHzV7PpTAgsEvTXcTr-65">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1128.34" y="503.36" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-57" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;" target="AAYHzV7PpTAgsEvTXcTr-66">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-58" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;" target="AAYHzV7PpTAgsEvTXcTr-67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-59" edge="1" parent="1" source="AAYHzV7PpTAgsEvTXcTr-60" style="endArrow=block;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="547.42" y="740.86" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-60" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Trang chủ – Người 4" vertex="1">
+          <mxGeometry height="90" width="400" x="595.9992370074725" y="284.9964105755348" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-61" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Tài khoản – Người 1&lt;br&gt;Đăng nhập, đăng ký, hồ sơ&lt;br&gt;Đặt lại mật khẩu" vertex="1">
+          <mxGeometry height="150" width="480" x="66.35923700747253" y="26.99641057553484" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-62" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Dòng họ – Người 2&lt;br&gt;Gia nhập, chờ duyệt, yêu cầu&lt;br&gt;Vai trò, thống kê" vertex="1">
+          <mxGeometry height="150" width="480" x="1045" y="738" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-63" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Thành viên – Người 3&lt;br&gt;Danh sách, hồ sơ, danh bạ, di sản" vertex="1">
+          <mxGeometry height="150" width="480" x="1044.9992370074726" y="26.99641057553484" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Cây gia phả – Người 4&lt;br&gt;Xem cây, tra cứu xưng hô" vertex="1">
+          <mxGeometry height="150" width="480" x="66.35923700747253" y="254.9964105755348" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Sự kiện – Người 5&lt;br&gt;Danh sách, chi tiết, lịch, tổng quan" vertex="1">
+          <mxGeometry height="150" width="480" x="1044.9992370074724" y="482.9964105755348" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Cộng đồng – Người 6&lt;br&gt;Bài viết, tin chung&lt;br&gt;Thông báo, báo cáo" vertex="1">
+          <mxGeometry height="150" width="480" x="1044.9992370074726" y="242.9964105755348" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Quản trị – Người 1, 5, 6&lt;br&gt;Người dùng, nhật ký, cấu hình&lt;br&gt;Sao lưu, kiểm duyệt" vertex="1">
+          <mxGeometry height="150" width="480" x="66.35923700747253" y="482.9964105755348" as="geometry" />
+        </mxCell>
+        <mxCell id="AAYHzV7PpTAgsEvTXcTr-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=23;fontFamily=Arial;" value="Trang chung – Người 4&lt;br&gt;Điều khoản, bảo mật&lt;br&gt;403, 404, 500" vertex="1">
+          <mxGeometry height="150" width="480" x="66.35923700747253" y="737.9964105755348" as="geometry" />
+        </mxCell>
+        <mxCell id="GRb65iO0NcxS5FnwyK_6-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=25;" value="&#xa;Đây là sơ đồ tổng quan cấu trúc website gia phả. Trang chủ là trung tâm điều hướng đến các nhóm chức năng. Mỗi nhóm chức năng được phân chia theo nhiệm vụ của từng thành viên.&#xa;&#xa;" vertex="1">
+          <mxGeometry height="174" width="437" x="592" y="755" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
