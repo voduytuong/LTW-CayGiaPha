@@ -295,7 +295,7 @@ components:
 
   responses:
     EmptySuccess:
-      description: Thành công, không có dữ liệu trả về (`data: null`)
+      description: 'Thành công, không có dữ liệu trả về (`data: null`)'
       content:
         application/json:
           schema:

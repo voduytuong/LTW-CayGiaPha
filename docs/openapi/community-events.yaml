@@ -27,13 +27,13 @@ tags:
   - name: Posts
     description: Bảng tin, bình luận và cảm xúc (UC13, FR-65 – FR-68)
   - name: Announcements
-    description: Thông báo dòng họ và ghim thông báo (UC23 phần thông báo, FR-69 – FR-70)
+    description: Thông báo dòng họ và ghim thông báo (UC23 phần thông báo, FR-69)
   - name: Notifications
     description: Danh sách thông báo, đánh dấu đã đọc và luồng SSE (UC17, FR-71 – FR-74)
   - name: Media
     description: Tải tệp an toàn và đọc tệp có kiểm quyền (NFR-20)
   - name: Content Reports
-    description: Báo cáo vi phạm và kiểm duyệt nội dung (UC16, UC25, FR-75 – FR-77, FR-85)
+    description: Báo cáo vi phạm và kiểm duyệt nội dung (UC16, UC25, FR-70, FR-76, FR-77, FR-85)
 
 security:
   - bearerAuth: []
@@ -48,7 +48,7 @@ paths:
       operationId: listPosts
       summary: Danh sách bài viết trên bảng tin (lọc theo quyền xem)
       description: |
-        FR-65, FR-68. Chỉ trả về bài viết trong dòng họ hiện tại và đúng phạm vi đối tượng xem (`audience`, `branchId`).
+        FR-65, FR-66. Chỉ trả về bài viết trong dòng họ hiện tại và đúng phạm vi đối tượng xem (`audience`, `branchId`).
         Bài viết đang bị ẩn (`hidden_at != null`) không trả về cho thành viên thường.
       parameters:
         - name: branchId
@@ -82,7 +82,7 @@ paths:
       operationId: createPost
       summary: Đăng bài viết mới trên bảng tin
       description: |
-        FR-65, FR-68, UC13. Cho phép chọn đối tượng được xem và đính kèm `mediaIds` đã tải qua `POST /media`.
+        FR-65, FR-66, UC13. Cho phép chọn đối tượng được xem và đính kèm `mediaIds` đã tải qua `POST /media`.
         Tạo mới thành công trả `201 Created` (SRS-10).
       requestBody:
         required: true
@@ -91,7 +91,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PostRequest'
             example:
-              postType: GENERAL
+              postType: NORMAL
               audience: BRANCH
               branchId: 8a1b2c3d-4e5f-4061-9273-8495a6b7c8d9
               content: Kính mời cô bác chi 1 họp mặt cuối tuần tại nhà thờ họ.
@@ -188,7 +188,7 @@ paths:
     post:
       tags: [Posts]
       operationId: createComment
-      summary: Thêm bình luận vào bài viết (FR-66)
+      summary: Thêm bình luận hoặc trả lời bình luận (FR-67)
       description: Lưu bình luận và gọi `NotificationCommand` để thông báo cho tác giả bài viết (nếu khác người bình luận).
       requestBody:
         required: true
@@ -209,13 +209,27 @@ paths:
         '404': { $ref: './common.yaml#/components/responses/NotFound' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
+  /comments/{id}:
+    parameters:
+      - $ref: './common.yaml#/components/parameters/ResourceId'
+    delete:
+      tags: [Posts]
+      operationId: deleteComment
+      summary: Gỡ / xóa mềm bình luận (tác giả, Trưởng chi, Trưởng họ hoặc QTV – FR-77)
+      responses:
+        '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
   /posts/{id}/reactions:
     parameters:
       - $ref: './common.yaml#/components/parameters/ResourceId'
     put:
       tags: [Posts]
       operationId: upsertReaction
-      summary: Thả hoặc đổi cảm xúc cho bài viết (FR-67)
+      summary: Thả hoặc đổi cảm xúc cho bài viết (FR-68)
       description: Mỗi người chỉ có tối đa 1 cảm xúc còn hiệu lực cho một bài viết.
       requestBody:
         required: true
@@ -248,7 +262,7 @@ paths:
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   # ================================================================
-  # ANNOUNCEMENTS (UC23 phần thông báo, FR-69 – FR-70)
+  # ANNOUNCEMENTS (UC23 phần thông báo, FR-69)
   # ================================================================
   /announcements:
     get:
@@ -273,7 +287,7 @@ paths:
       tags: [Announcements]
       operationId: createAnnouncement
       summary: Đăng thông báo dòng họ (chỉ Trưởng chi / Trưởng họ)
-      description: FR-69, FR-70. Phát thông báo tức thời cho thành viên thuộc phạm vi dòng họ/chi.
+      description: FR-69. Phát thông báo tức thời cho thành viên thuộc phạm vi dòng họ/chi.
       requestBody:
         required: true
         content:
@@ -298,7 +312,7 @@ paths:
     patch:
       tags: [Announcements]
       operationId: togglePinAnnouncement
-      summary: Ghim hoặc bỏ ghim thông báo dòng họ (FR-70)
+      summary: Ghim hoặc bỏ ghim thông báo dòng họ (FR-69)
       requestBody:
         required: true
         content:
@@ -348,6 +362,25 @@ paths:
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
+  /notifications/unread-count:
+    get:
+      tags: [Notifications]
+      operationId: getUnreadNotificationCount
+      summary: Lấy số lượng thông báo chưa đọc cho biểu tượng chuông (FR-71)
+      responses:
+        '200':
+          description: Số lượng thông báo chưa đọc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCountEnvelope'
+              example:
+                success: true
+                data:
+                  unreadCount: 3
+        '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '500': { $ref: './common.yaml#/components/responses/ServerError' }
+
   /notifications/{id}/read:
     parameters:
       - $ref: './common.yaml#/components/parameters/ResourceId'
@@ -372,14 +405,14 @@ paths:
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
-  /notifications/stream-ticket:
+  /notifications/stream-tickets:
     post:
       tags: [Notifications]
       operationId: issueStreamTicket
       summary: Cấp vé kết nối SSE ngắn hạn (60 giây, dùng 1 lần)
       description: |
         FR-73. Tránh truyền JWT trực tiếp trên URL khi mở `EventSource`.
-        Vé chỉ dùng một lần và hết hạn sau 60 giây (TODO: xác nhận thông số theo SRS mục 5.5).
+        Vé là JWT ngắn hạn có thời hạn 60 giây theo SRS mục 5.6 (ý dùng một lần là đề xuất cần chốt thêm).
       responses:
         '201':
           description: Cấp vé thành công
@@ -402,7 +435,7 @@ paths:
       operationId: openNotificationStream
       summary: Mở luồng Server-Sent Events (SSE) nhận thông báo tức thời
       description: |
-        FR-73, FR-74. Xác thực bằng `ticket` (hạn 60s, dùng 1 lần). Không dùng `Authorization` header vì `EventSource` không hỗ trợ.
+        FR-73, FR-74. Xác thực bằng `ticket` (JWT hạn 60s, không truyền access token trên URL). Hỗ trợ sự kiện `notification` và `unread-count` (SRS 5.6).
         - Heartbeat gửi mỗi 25 giây (`: heartbeat`).
         - Hỗ trợ nhận bù sự kiện bị lỡ qua tham số `lastEventId`.
         - Nginx phải tắt đệm (`proxy_buffering off`) và tắt nén (`gzip off`) cho endpoint này.
@@ -411,7 +444,7 @@ paths:
         - name: ticket
           in: query
           required: true
-          description: Vé kết nối lấy từ `POST /notifications/stream-ticket`
+          description: Vé kết nối lấy từ `POST /notifications/stream-tickets`
           schema:
             type: string
         - name: lastEventId
@@ -476,14 +509,14 @@ paths:
         '415': { $ref: './common.yaml#/components/responses/UnsupportedMediaType' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
-  /media/{id}:
+  /media/{id}/content:
     parameters:
       - $ref: './common.yaml#/components/parameters/ResourceId'
     get:
       tags: [Media]
       operationId: downloadMedia
       summary: Đọc / tải tệp có kiểm tra quyền theo dòng họ
-      description: Trả nội dung nhị phân kèm `Content-Type` đã xác minh và header `X-Content-Type-Options: nosniff`.
+      description: 'Trả nội dung nhị phân kèm `Content-Type` đã xác minh và header `X-Content-Type-Options: nosniff`.'
       responses:
         '200':
           description: Nội dung tệp hợp lệ
@@ -498,7 +531,7 @@ paths:
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   # ================================================================
-  # CONTENT REPORTS & MODERATION (UC16, UC25, FR-75 – FR-77, FR-85)
+  # CONTENT REPORTS & MODERATION (UC16, UC25, FR-70, FR-76, FR-77, FR-85)
   # ================================================================
   /content-reports:
     get:
@@ -527,7 +560,7 @@ paths:
     post:
       tags: [Content Reports]
       operationId: createContentReport
-      summary: Thành viên gửi báo cáo nội dung vi phạm (UC16, FR-75)
+      summary: Thành viên gửi báo cáo nội dung vi phạm (UC16, FR-70)
       requestBody:
         required: true
         content:
@@ -553,10 +586,10 @@ paths:
     patch:
       tags: [Content Reports]
       operationId: moderateContentReport
-      summary: Xử lý báo cáo vi phạm (Ẩn hoặc Bỏ qua – FR-76, FR-77)
+      summary: Xử lý báo cáo vi phạm (Ẩn, Bỏ qua hoặc Khôi phục – FR-76)
       description: |
         Trưởng chi (trong chi), Trưởng họ (trong họ) quyết định `HIDDEN` hoặc `DISMISSED`.
-        TODO / NEEDS CONFIRMATION: Bổ sung hành động `RESTORE` sau khi xác nhận với SRS mục UC25.
+        Hỗ trợ 3 quyết định: `HIDDEN` (ẩn), `DISMISSED` (bỏ qua) và `RESTORE` (khôi phục nội dung đã ẩn – FR-76).
       requestBody:
         required: true
         content:
@@ -613,22 +646,23 @@ components:
   schemas:
     PostType:
       type: string
-      description: Loại bài viết (TODO xác nhận enum với SRS)
-      enum: [GENERAL, STORY, QUESTION, MEMORY]
+      description: 'Loại bài viết (đề xuất, thống nhất với Quân): NORMAL = Thường, NEWS = Tin tức (chỉ Trưởng chi/Trưởng họ đăng – FR-65)'
+      enum: [NORMAL, NEWS]
 
     PostAudience:
       type: string
-      description: Đối tượng được xem bài viết (TODO xác nhận enum với SRS)
-      enum: [FAMILY, BRANCH]
+      description: 'Đối tượng được xem bài viết (đề xuất): FAMILY = cả họ, BRANCH = chi, DESCENDANTS = con cháu của tôi (FR-66)'
+      enum: [FAMILY, BRANCH, DESCENDANTS]
 
     ReactionType:
       type: string
-      description: Loại cảm xúc (TODO xác nhận enum với SRS)
-      enum: [LIKE, HEART, RESPECT]
+      description: 'Loại cảm xúc (đề xuất): LIKE = Thích, LOVE = Yêu thích, HAHA = Haha, SAD = Buồn (FR-68)'
+      enum: [LIKE, LOVE, HAHA, SAD]
 
     ReportTargetType:
       type: string
-      enum: [POST, COMMENT]
+      description: 'Đối tượng bị báo cáo (đề xuất): bài đăng, bình luận, sự kiện, thông báo (FR-70)'
+      enum: [POST, COMMENT, EVENT, ANNOUNCEMENT]
 
     ReportStatus:
       type: string
@@ -681,6 +715,11 @@ components:
       type: object
       required: [content]
       properties:
+        parentCommentId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID bình luận cha nếu là trả lời bình luận (FR-67)
         content:
           type: string
           minLength: 1
@@ -693,6 +732,7 @@ components:
         id: { $ref: './common.yaml#/components/schemas/UuidId' }
         postId: { $ref: './common.yaml#/components/schemas/UuidId' }
         authorId: { $ref: './common.yaml#/components/schemas/UuidId' }
+        parentCommentId: { type: string, format: uuid, nullable: true }
         authorName: { type: string }
         content: { type: string }
         createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
@@ -772,7 +812,7 @@ components:
       properties:
         action:
           type: string
-          enum: [HIDDEN, DISMISSED]
+          enum: [HIDDEN, DISMISSED, RESTORE]
         note:
           type: string
           maxLength: 1000
@@ -893,3 +933,16 @@ components:
             data:
               type: array
               items: { $ref: '#/components/schemas/ContentReportResponse' }
+
+    UnreadCountEnvelope:
+      allOf:
+        - $ref: './common.yaml#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [unreadCount]
+              properties:
+                unreadCount:
+                  type: integer
+                  minimum: 0

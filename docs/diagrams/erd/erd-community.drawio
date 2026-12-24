@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-24T12:35:00.000Z" agent="Antigravity" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-24T12:35:00.000Z" version="24.0.0">
   <diagram id="erd-community" name="erd-community">
     <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1020" math="0" shadow="0" background="#FFFFFF">
       <root>
@@ -9,94 +9,25 @@
 <mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Đề xuất gửi Người 2 gộp vào erd-full &amp; V4__community.sql (Nhóm 2 – Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="48" width="1600" height="22" as="geometry"/></mxCell>
 <mxCell id="c4" value="Mã: FR-65 đến FR-77, FR-85 | Cột chuẩn mỗi bảng: id, created_at, updated_at, created_by, updated_by, deleted_at (UTC) | TODO: Đối chiếu độ dài VARCHAR &amp; CHECK với SRS chương 7" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="986" width="1600" height="22" as="geometry"/></mxCell>
 <mxCell id="c5" value="post" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="60" y="110" width="340" height="204.5" as="geometry"/></mxCell>
-<mxCell id="c6" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-L   branch_id CHAR(36) NULL
-L   author_id CHAR(36) NOT NULL
-    post_type VARCHAR(20) NOT NULL
-CK  audience VARCHAR(20) NOT NULL
-    content TEXT NOT NULL
-    hidden_at DATETIME NULL
-    created_at, updated_at DATETIME
-    created_by, updated_by CHAR(36)
-    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="0" y="28" width="340" height="176.5" as="geometry"/></mxCell>
+<mxCell id="c6" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;L   branch_id CHAR(36) NULL&#10;L   author_id CHAR(36) NOT NULL&#10;CK  post_type VARCHAR(20) NOT NULL (NORMAL/NEWS*)&#10;CK  audience VARCHAR(20) NOT NULL (FAMILY/BRANCH/DESCENDANTS*) (FAMILY/BRANCH/DESCENDANTS*)&#10;    parent_comment_id CHAR(36) NULL (FR-67)&#10;    parent_comment_id CHAR(36) NULL (FR-67)&#10;    content TEXT NOT NULL&#10;    hidden_at DATETIME NULL&#10;    created_at, updated_at DATETIME&#10;    created_by, updated_by CHAR(36)&#10;    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="0" y="28" width="340" height="176.5" as="geometry"/></mxCell>
 <mxCell id="c7" value="comment" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="470" y="110" width="330" height="173.5" as="geometry"/></mxCell>
-<mxCell id="c8" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-FK  post_id CHAR(36) NOT NULL
-L   author_id CHAR(36) NOT NULL
-    content TEXT NOT NULL
-    hidden_at DATETIME NULL
-    created_at, updated_at DATETIME
-    created_by, updated_by CHAR(36)
-    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="0" y="28" width="330" height="145.5" as="geometry"/></mxCell>
+<mxCell id="c8" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;FK  post_id CHAR(36) NOT NULL&#10;L   author_id CHAR(36) NOT NULL&#10;    parent_comment_id CHAR(36) NULL (FR-67)&#10;    parent_comment_id CHAR(36) NULL (FR-67)&#10;    content TEXT NOT NULL&#10;    hidden_at DATETIME NULL&#10;    created_at, updated_at DATETIME&#10;    created_by, updated_by CHAR(36)&#10;    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="0" y="28" width="330" height="145.5" as="geometry"/></mxCell>
 <mxCell id="c9" value="reaction" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="470" y="360" width="330" height="173.5" as="geometry"/></mxCell>
-<mxCell id="c10" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-FK  post_id CHAR(36) NOT NULL
-L   user_id CHAR(36) NOT NULL
-CK  reaction_type VARCHAR(20) NOT NULL
-UQ  (post_id, user_id) [khi chưa xóa*]
-    created_at, updated_at DATETIME
-    created_by, updated_by CHAR(36)
-    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c9"><mxGeometry x="0" y="28" width="330" height="145.5" as="geometry"/></mxCell>
+<mxCell id="c10" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;FK  post_id CHAR(36) NOT NULL&#10;L   user_id CHAR(36) NOT NULL&#10;CK  reaction_type VARCHAR(20) NOT NULL (LIKE/LOVE/HAHA/SAD*) (LIKE/LOVE/HAHA/SAD*)&#10;UQ  (post_id, user_id) [khi chưa xóa*]&#10;    created_at, updated_at DATETIME&#10;    created_by, updated_by CHAR(36)&#10;    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c9"><mxGeometry x="0" y="28" width="330" height="145.5" as="geometry"/></mxCell>
 <mxCell id="c11" value="media" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="60" y="420" width="340" height="204.5" as="geometry"/></mxCell>
-<mxCell id="c12" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-    owner_type VARCHAR(30) NOT NULL
-L   owner_id CHAR(36) NULL
-UQ  storage_key VARCHAR(255) NOT NULL
-    original_name VARCHAR(255) NULL
-CK  mime_type VARCHAR(100) NOT NULL
-CK  file_size BIGINT NOT NULL (&gt; 0)
-    created_at, updated_at DATETIME
-    created_by, updated_by CHAR(36)
-    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c11"><mxGeometry x="0" y="28" width="340" height="176.5" as="geometry"/></mxCell>
+<mxCell id="c12" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;    owner_type VARCHAR(30) NOT NULL&#10;L   owner_id CHAR(36) NULL&#10;UQ  storage_key VARCHAR(255) NOT NULL&#10;    original_name VARCHAR(255) NULL&#10;CK  mime_type VARCHAR(100) NOT NULL&#10;CK  file_size BIGINT NOT NULL (&gt; 0)&#10;    created_at, updated_at DATETIME&#10;    created_by, updated_by CHAR(36)&#10;    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c11"><mxGeometry x="0" y="28" width="340" height="176.5" as="geometry"/></mxCell>
 <mxCell id="c13" value="announcement" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="900" y="110" width="340" height="189.0" as="geometry"/></mxCell>
-<mxCell id="c14" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-L   branch_id CHAR(36) NULL
-    title VARCHAR(255) NOT NULL
-    content TEXT NOT NULL
-    is_pinned BOOLEAN DEFAULT FALSE
-    pinned_at DATETIME NULL
-    created_at, updated_at DATETIME
-    created_by, updated_by CHAR(36)
-    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c13"><mxGeometry x="0" y="28" width="340" height="161.0" as="geometry"/></mxCell>
+<mxCell id="c14" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;L   branch_id CHAR(36) NULL&#10;    title VARCHAR(255) NOT NULL&#10;    content TEXT NOT NULL&#10;    is_pinned BOOLEAN DEFAULT FALSE&#10;    pinned_at DATETIME NULL&#10;    created_at, updated_at DATETIME&#10;    created_by, updated_by CHAR(36)&#10;    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c13"><mxGeometry x="0" y="28" width="340" height="161.0" as="geometry"/></mxCell>
 <mxCell id="c15" value="notification" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="900" y="380" width="360" height="204.5" as="geometry"/></mxCell>
-<mxCell id="c16" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-IX  recipient_id CHAR(36) NOT NULL
-    notification_type VARCHAR(40) NOT NULL
-    title VARCHAR(255) NOT NULL
-    body TEXT NULL
-    payload JSON NULL
-    is_read BOOLEAN DEFAULT FALSE
-    read_at DATETIME NULL
-    created_at, updated_at DATETIME
-    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c15"><mxGeometry x="0" y="28" width="360" height="176.5" as="geometry"/></mxCell>
+<mxCell id="c16" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;IX  recipient_user_id CHAR(36) NOT NULL&#10;    notification_type VARCHAR(40) NOT NULL&#10;    title VARCHAR(255) NOT NULL&#10;    body TEXT NULL&#10;    payload JSON NULL&#10;    is_read BOOLEAN DEFAULT FALSE&#10;    read_at DATETIME NULL&#10;    created_at, updated_at DATETIME&#10;    deleted_at DATETIME NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c15"><mxGeometry x="0" y="28" width="360" height="176.5" as="geometry"/></mxCell>
 <mxCell id="c17" value="content_report" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;collapsible=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1290" y="110" width="340" height="204.5" as="geometry"/></mxCell>
-<mxCell id="c18" value="PK  id CHAR(36) NOT NULL
-L   family_id CHAR(36) NOT NULL
-CK  target_type VARCHAR(20) NOT NULL
-L   target_id CHAR(36) NOT NULL
-L   reporter_id CHAR(36) NOT NULL
-    reason TEXT NOT NULL
-CK  status VARCHAR(20) DEFAULT 'PENDING'
-L   resolved_by CHAR(36) NULL
-    resolved_at DATETIME NULL
-    resolution_note TEXT NULL
-    created_at, updated_at, deleted_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c17"><mxGeometry x="0" y="28" width="340" height="176.5" as="geometry"/></mxCell>
+<mxCell id="c18" value="PK  id CHAR(36) NOT NULL&#10;L   family_id CHAR(36) NOT NULL&#10;CK  target_type VARCHAR(20) NOT NULL (POST/COMMENT/EVENT/ANNOUNCEMENT*) (POST/COMMENT/EVENT/ANNOUNCEMENT*)&#10;L   target_id CHAR(36) NOT NULL&#10;L   reporter_id CHAR(36) NOT NULL&#10;    reason TEXT NOT NULL&#10;CK  status VARCHAR(20) DEFAULT 'PENDING'&#10;L   resolved_by CHAR(36) NULL&#10;    resolved_at DATETIME NULL&#10;    resolution_note TEXT NULL&#10;    created_at, updated_at, deleted_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontFamily=Arial;fontSize=10.5;fontColor=#000000;" vertex="1" parent="c17"><mxGeometry x="0" y="28" width="340" height="176.5" as="geometry"/></mxCell>
 <mxCell id="e19" value="1 — 0..*" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c5" target="c7"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell id="e20" value="1 — 0..*" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c5" target="c9"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell id="e21" value="1 — 0..* (logic)" style="endArrow=none;dashed=1;html=1;strokeColor=#333333;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c5" target="c11"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell id="e22" value="tham chiếu logic" style="endArrow=none;dashed=1;html=1;strokeColor=#333333;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c17" target="c5"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell id="e23" value="phát thông báo" style="endArrow=open;dashed=1;html=1;strokeColor=#333333;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c13" target="c15"><mxGeometry relative="1" as="geometry"/></mxCell>
-<mxCell id="c24" value="Chú giải &amp; phối hợp Người 2 (Quân):
-• PK = khóa chính, FK = khóa ngoại trong cùng module, L = tham chiếu logic khác module (kiểm tra qua api/ Query/Command, không đặt FK chéo module).
-• UQ reaction: khuyến nghị dùng cột sinh active_key tương tự event_participant của Người 5 để đảm bảo soft-delete không chặn thả lại.
-• media được tham chiếu logic bởi person.avatar_media_id (Người 3), heritage (Người 3) và event media (Người 5).
-• TODO / NEEDS CONFIRMATION: Đối chiếu toàn bộ tên cột, độ dài VARCHAR, CHECK constraint và index với chương 7 của SRS trước khi viết V4__community.sql." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Arial;fontSize=11;fillColor=#FFFDE7;strokeColor=#666666;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="60" y="720" width="1560" height="145" as="geometry"/></mxCell>
+<mxCell id="c24" value="Chú giải &amp; phối hợp Người 2 (Quân):&#10;• PK = khóa chính, FK = khóa ngoại trong cùng module, L = tham chiếu logic khác module (kiểm tra qua api/ Query/Command, không đặt FK chéo module).&#10;• UQ reaction: khuyến nghị dùng cột sinh active_key tương tự event_participant của Người 5 để đảm bảo soft-delete không chặn thả lại.&#10;• media được tham chiếu logic bởi person.avatar_media_id (Người 3), heritage (Người 3) và event media (Người 5).&#10;• Chỉ mục notification: IX (recipient_user_id, created_at) (SRS 5.5). Đã thêm parent_comment_id vào bảng comment (FR-67).&#10;• Các giá trị enum có dấu * là đề xuất tiếng Anh, cần thống nhất với Quân trước khi viết V4__community.sql." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Arial;fontSize=11;fillColor=#FFFDE7;strokeColor=#666666;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="60" y="720" width="1560" height="145" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-24T12:35:00.000Z" agent="Antigravity" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-24T12:35:00.000Z" version="24.0.0">
   <diagram id="wf-notifications" name="wf-notifications">
     <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="900" math="0" shadow="0" background="#FFFFFF">
       <root>
@@ -10,29 +10,14 @@
 <mxCell id="c4" value="Mã: UC17 | FR-71 đến FR-74 | TODO: Căn chỉnh màu/spacing theo design-tokens.md &amp; layout.js của Người 4 khi hoàn thiện" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="866" width="1360" height="22" as="geometry"/></mxCell>
 <mxCell id="c5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="60" y="88" width="1320" height="756" as="geometry"/></mxCell>
 <mxCell id="c6" value="Cây Gia Phả   |   Tìm kiếm...                                                [Chuông (3)]   [Avatar ▼]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#000000;align=left;spacingLeft=16;" vertex="1" parent="1"><mxGeometry x="60" y="88" width="1320" height="52" as="geometry"/></mxCell>
-<mxCell id="c7" value="Menu chính
-
-• Bảng điều khiển
-• Cây gia phả
-• Thành viên
-• Danh bạ
-• Di sản
-• Sự kiện &amp; Lịch
-• Bảng tin
-• Thông báo dòng họ
-• Thông báo cá nhân
-• Kiểm duyệt (Quản lý)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="60" y="140" width="220" height="704" as="geometry"/></mxCell>
+<mxCell id="c7" value="Menu chính&#10;&#10;• Bảng điều khiển&#10;• Cây gia phả&#10;• Thành viên&#10;• Danh bạ&#10;• Di sản&#10;• Sự kiện &amp; Lịch&#10;• Bảng tin&#10;• Thông báo dòng họ&#10;• Thông báo cá nhân&#10;• Kiểm duyệt (Quản lý)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="60" y="140" width="220" height="704" as="geometry"/></mxCell>
 <mxCell id="c8" value="Thông báo của tôi" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="310" y="170" width="560" height="46" as="geometry"/></mxCell>
 <mxCell id="c9" value="Đánh dấu tất cả đã đọc" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#E5E7EB;strokeColor=#000000;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1120" y="176" width="220" height="36" as="geometry"/></mxCell>
 <mxCell id="c10" value="Bộ lọc:  [Tất cả]  [Chưa đọc (3)]  [Hệ thống]  [Sự kiện]  [Cộng đồng]" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="230" width="1030" height="44" as="geometry"/></mxCell>
-<mxCell id="c11" value="● [CHƯA ĐỌC]  Trần Thị Bình đã bình luận vào bài viết của bạn
-   2 phút trước  •  Bấm để xem bài viết &amp; đánh dấu đã đọc" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="295" width="1030" height="86" as="geometry"/></mxCell>
-<mxCell id="c12" value="● [CHƯA ĐỌC]  Nhắc lịch: Ngày giỗ cụ Nguyễn Văn Tổ (còn 24 giờ)
-   1 giờ trước  •  Từ Scheduler (FR-58)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="398" width="1030" height="86" as="geometry"/></mxCell>
-<mxCell id="c13" value="● [CHƯA ĐỌC]  Trưởng họ đã đăng thông báo đã ghim mới
-   Hôm nay 08:30" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="501" width="1030" height="86" as="geometry"/></mxCell>
-<mxCell id="c14" value="○ [ĐÃ ĐỌC]     Yêu cầu gia nhập dòng họ của bạn đã được duyệt
-   20/12/2026" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="604" width="1030" height="86" as="geometry"/></mxCell>
+<mxCell id="c11" value="● [CHƯA ĐỌC]  Trần Thị Bình đã bình luận vào bài viết của bạn&#10;   2 phút trước  •  Bấm để xem bài viết &amp; đánh dấu đã đọc" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="295" width="1030" height="86" as="geometry"/></mxCell>
+<mxCell id="c12" value="● [CHƯA ĐỌC]  Nhắc lịch: Ngày giỗ cụ Nguyễn Văn Tổ (còn 24 giờ)&#10;   1 giờ trước  •  Từ Scheduler (FR-58)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="398" width="1030" height="86" as="geometry"/></mxCell>
+<mxCell id="c13" value="● [CHƯA ĐỌC]  Trưởng họ đã đăng thông báo đã ghim mới&#10;   Hôm nay 08:30" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="501" width="1030" height="86" as="geometry"/></mxCell>
+<mxCell id="c14" value="○ [ĐÃ ĐỌC]     Yêu cầu gia nhập dòng họ của bạn đã được duyệt&#10;   20/12/2026" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="604" width="1030" height="86" as="geometry"/></mxCell>
 <mxCell id="c15" value="Trạng thái kết nối tức thời (SSE): ● Đang lắng nghe  |  Phân trang: &lt; [0] 1 &gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#666666;fontFamily=Arial;fontSize=11;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;" vertex="1" parent="1"><mxGeometry x="310" y="720" width="1030" height="44" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
