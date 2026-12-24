@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-24T12:30:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="act-report" name="act-report">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+<mxCell id="c2" value="Sơ đồ Activity – Báo cáo vi phạm và xử lý kiểm duyệt nội dung" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="18" width="1520" height="34" as="geometry"/></mxCell>
+<mxCell id="c3" value="Website Cây Gia Phả Tương Tác – Module community &amp; auth (Nhóm 2 – Người 6: Thái Sơn)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="50" width="1520" height="24" as="geometry"/></mxCell>
+<mxCell id="c4" value="Mã: UC16, UC25 | FR-75, FR-76, FR-77, FR-85 | TODO: Xác nhận quyền khôi phục và thông báo sau kiểm duyệt với SRS" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="40" y="962" width="1520" height="24" as="geometry"/></mxCell>
+<mxCell id="c5" value="Thành viên (Báo cáo – UC16)" style="swimlane;horizontal=1;startSize=32;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="90" width="390" height="840" as="geometry"/></mxCell>
+<mxCell id="c6" value="Trưởng chi / Trưởng họ / QTV (UC25)" style="swimlane;horizontal=1;startSize=32;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="430" y="90" width="410" height="840" as="geometry"/></mxCell>
+<mxCell id="c7" value="Backend (ContentReportService) &amp; MySQL" style="swimlane;horizontal=1;startSize=32;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="840" y="90" width="720" height="840" as="geometry"/></mxCell>
+<mxCell id="c8" value="" style="ellipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="c5"><mxGeometry x="180" y="60" width="30" height="30" as="geometry"/></mxCell>
+<mxCell id="c9" value="Chọn 'Báo cáo vi phạm'
+trên bài đăng / bình luận" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="65" y="125" width="260" height="58" as="geometry"/></mxCell>
+<mxCell id="c10" value="Nhập lý do báo cáo,
+gửi POST /content-reports" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="65" y="225" width="260" height="58" as="geometry"/></mxCell>
+<mxCell id="c11" value="Hiển thị lỗi
+(VALID_001 / CONFLICT_001)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="65" y="360" width="260" height="56" as="geometry"/></mxCell>
+<mxCell id="c12" value="Nhận thông báo kết quả
+(nếu hệ thống bật gửi*)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="65" y="690" width="260" height="58" as="geometry"/></mxCell>
+<mxCell id="c13" value="" style="ellipse;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="c5"><mxGeometry x="180" y="780" width="30" height="30" as="geometry"/></mxCell>
+<mxCell id="c14" value="Hợp lệ &amp;
+chưa báo cáo
+trùng?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=11;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="70" y="195" width="150" height="86" as="geometry"/></mxCell>
+<mxCell id="c15" value="Lưu content_report
+trạng thái PENDING,
+ghi AuditLogger" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="290" y="200" width="230" height="72" as="geometry"/></mxCell>
+<mxCell id="c16" value="Gọi NotificationCommand
+báo người kiểm duyệt
+(UC17 / SSE)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="290" y="315" width="230" height="68" as="geometry"/></mxCell>
+<mxCell id="c17" value="Mở hàng đợi kiểm duyệt
+GET /content-reports
+(hoặc /admin/content-reports)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c6"><mxGeometry x="60" y="315" width="290" height="70" as="geometry"/></mxCell>
+<mxCell id="c18" value="Xem nội dung gốc &amp; lý do báo cáo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c6"><mxGeometry x="60" y="425" width="290" height="54" as="geometry"/></mxCell>
+<mxCell id="c19" value="Quyết định
+xử lý?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=11;fontColor=#000000;" vertex="1" parent="c6"><mxGeometry x="130" y="515" width="150" height="80" as="geometry"/></mxCell>
+<mxCell id="c20" value="Chọn Ẩn nội dung
+(kèm ghi chú xử lý)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c6"><mxGeometry x="20" y="635" width="175" height="56" as="geometry"/></mxCell>
+<mxCell id="c21" value="Chọn Bỏ qua báo cáo
+(kèm ghi chú xử lý)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c6"><mxGeometry x="215" y="635" width="175" height="56" as="geometry"/></mxCell>
+<mxCell id="c22" value="Kiểm tra quyền FR-08 &amp;
+phạm vi chi / dòng họ" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="70" y="465" width="220" height="60" as="geometry"/></mxCell>
+<mxCell id="c23" value="Đặt status = HIDDEN,
+ẩn bài đăng / bình luận,
+ghi AuditLogger" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="370" y="460" width="270" height="72" as="geometry"/></mxCell>
+<mxCell id="c24" value="Đặt status = DISMISSED,
+giữ nguyên nội dung gốc,
+ghi AuditLogger" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="370" y="575" width="270" height="72" as="geometry"/></mxCell>
+<mxCell id="c25" value="Commit @Transactional
+Trả 200 OK cho giao diện
+&amp; gửi thông báo (nếu bật*)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" vertex="1" parent="c7"><mxGeometry x="370" y="690" width="270" height="72" as="geometry"/></mxCell>
+<mxCell id="c26" value="" style="ellipse;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="c7"><mxGeometry x="665" y="711" width="30" height="30" as="geometry"/></mxCell>
+<mxCell id="e27" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c5" source="c8" target="c9"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e28" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c5" source="c9" target="c10"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e29" value="POST" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c10" target="c14"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e30" value="Không" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c14" target="c11"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e31" value="Có" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c14" target="c15"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e32" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c15" target="c16"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e33" value="Thông báo" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c16" target="c17"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e34" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c6" source="c17" target="c18"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e35" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c6" source="c18" target="c19"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e36" value="Vi phạm" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c6" source="c19" target="c20"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e37" value="Không vi phạm" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c6" source="c19" target="c21"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e38" value="PATCH / hide" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c20" target="c22"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e39" value="PATCH / dismiss" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c21" target="c22"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e40" value="HIDDEN" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c22" target="c23"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e41" value="DISMISSED" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c22" target="c24"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e42" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c23" target="c25"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e43" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c24" target="c25"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e44" value="SSE" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="c25" target="c12"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e45" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c5" source="c12" target="c13"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e46" value="" style="endArrow=open;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="c7" source="c25" target="c26"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="c47" value="* TODO / NEEDS CONFIRMATION:
+- Endpoint cụ thể của hide/dismiss/restore chờ chốt trong community-events.yaml.
+- Xác nhận có gửi thông báo lại cho người báo cáo/tác giả hay không theo SRS." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Arial;fontSize=11;fillColor=#FFFDE7;strokeColor=#666666;fontColor=#000000;" vertex="1" parent="c5"><mxGeometry x="60" y="470" width="310" height="110" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
