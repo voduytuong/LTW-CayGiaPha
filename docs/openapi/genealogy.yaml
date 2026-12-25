@@ -13,12 +13,6 @@ servers:
 - url: /api/v1
 security:
 - bearerAuth: []
-x-cho-ban-giao:
-- 11 thao tác dòng họ và chi họ từ c3a1b26, đối chiếu 34fc1dc của Người 2. GET /families dùng phân trang phẳng theo
-  SRS mục 5.6 và common.yaml.
-- Chờ Khôi cung cấp /families/{id}/tree, /persons/{id}/relatives và /relationships.
-- Đồng bộ với common.yaml của Người 6 (06ae5a8). Khai báo schema nội bộ để kiểm tra độc lập trước khi gộp. SRS-06
-  quy định trả 403 PERM_001 nếu ID thuộc họ khác, 404 NOT_FOUND_001 nếu không tồn tại.
 paths:
   /families:
     get:
@@ -75,10 +69,15 @@ paths:
                 size: 20
                 totalElements: 1
                 totalPages: 1
+        '400':
+          $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: listFamilies
-      x-source: Người 2, c3a1b26 và 34fc1dc
     post:
       tags:
       - Families
@@ -122,6 +121,8 @@ paths:
           $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
         '409':
           description: Người tạo đã thuộc một dòng họ
           content:
@@ -134,8 +135,9 @@ paths:
                   code: CONFLICT_001
                   message: Người tạo đã thuộc một dòng họ
                   details: null
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: createFamily
-      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}:
     get:
       tags:
@@ -165,14 +167,17 @@ paths:
                 data:
                   id: 11111111-2222-4333-8444-000000000101
                   name: Họ Lâm
+        '400':
+          $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: getFamily
-      x-source: Người 2, c3a1b26 và 34fc1dc
     patch:
       tags:
       - Families
@@ -217,8 +222,9 @@ paths:
           $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: updateFamily
-      x-source: Người 2, c3a1b26 và 34fc1dc
     delete:
       tags:
       - Families
@@ -253,6 +259,8 @@ paths:
               example:
                 success: true
                 data: null
+        '400':
+          $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -271,8 +279,9 @@ paths:
                   code: CONFLICT_001
                   message: Dòng họ vẫn còn thành viên
                   details: null
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: deleteFamily
-      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}/branches:
     get:
       tags:
@@ -305,14 +314,17 @@ paths:
                 - id: 11111111-2222-4333-8444-000000000102
                   familyId: 11111111-2222-4333-8444-000000000101
                   name: Chi 1
+        '400':
+          $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: listFamilyBranches
-      x-source: Người 2, c3a1b26 và 34fc1dc
     post:
       tags:
       - Branches
@@ -356,6 +368,8 @@ paths:
           $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
         '409':
           description: Xung đột dữ liệu hoặc trạng thái
           content:
@@ -368,8 +382,9 @@ paths:
                   code: CONFLICT_001
                   message: Xung đột dữ liệu hoặc trạng thái
                   details: null
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: createBranch
-      x-source: Người 2, c3a1b26 và 34fc1dc
   /branches/{id}:
     get:
       tags:
@@ -400,14 +415,17 @@ paths:
                   id: 11111111-2222-4333-8444-000000000102
                   familyId: 11111111-2222-4333-8444-000000000101
                   name: Chi 1
+        '400':
+          $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: getBranch
-      x-source: Người 2, c3a1b26 và 34fc1dc
     patch:
       tags:
       - Branches
@@ -466,8 +484,9 @@ paths:
                   code: CONFLICT_001
                   message: Xung đột dữ liệu hoặc trạng thái
                   details: null
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: updateBranch
-      x-source: Người 2, c3a1b26 và 34fc1dc
     delete:
       tags:
       - Branches
@@ -498,6 +517,8 @@ paths:
               example:
                 success: true
                 data: null
+        '400':
+          $ref: '#/components/responses/Gen400'
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -516,8 +537,9 @@ paths:
                   code: CONFLICT_001
                   message: Chi họ còn thành viên hoặc chi con
                   details: null
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: deleteBranch
-      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}/branch-heads:
     patch:
       tags:
@@ -582,8 +604,9 @@ paths:
           $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
       operationId: assignBranchHead
-      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}/persons:
     get:
       tags:
@@ -2685,3 +2708,9 @@ tags:
   description: Quản lý dòng họ
 - name: Branches
   description: Quản lý chi họ
+- name: Thành viên
+  description: 'Hồ sơ thành viên: danh sách, thêm, sửa, xóa mềm (FR-22 đến FR-26)'
+- name: Quan hệ
+  description: Cha mẹ - con và hôn nhân (FR-27, FR-28, FR-31)
+- name: Báo mất
+  description: Đánh dấu đã mất, báo mất và xác nhận (FR-29, FR-30)
