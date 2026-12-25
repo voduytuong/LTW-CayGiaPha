@@ -1,2 +1,307 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net"><diagram name="Trang 1"><mxGraphModel page="1" pageWidth="1200" pageHeight="800" grid="1" gridSize="10"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="2" value="Tra cứu xưng hô" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=22;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="1160" height="40" as="geometry" /></mxCell><mxCell id="3" value="FR-40–FR-43 | UC08" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=14;" vertex="1" parent="1"><mxGeometry x="20" y="760" width="1160" height="30" as="geometry" /></mxCell><mxCell id="4" value="GIA PHẢ     |     Menu chính     |     Tìm thành viên: __________     |     Chuông (3)     |     Hồ sơ ▼" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=16;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="25" y="65" width="1150" height="60" as="geometry" /></mxCell><mxCell id="5" value="DÒNG HỌ NGUYỄN&#10;&#10;Tổng quan&#10;Cây gia phả&#10;Tra cứu xưng hô&#10;Thành viên&#10;Danh bạ&#10;Di sản&#10;Sự kiện&#10;Lịch giỗ&#10;Bảng tin&#10;Thống kê&#10;Quản lý (theo quyền)" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=18;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="25" y="140" width="220" height="610" as="geometry" /></mxCell><mxCell id="6" value="Trang chủ / Tra cứu xưng hô                                      Thao tác chính" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=17;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="260" y="140" width="915" height="55" as="geometry" /></mxCell><mxCell id="7" value="Chọn thành viên A: Nguyễn Văn An (tìm theo tên)" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=16;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="345" y="240" width="735" height="65" as="geometry" /></mxCell><mxCell id="8" value="Chọn thành viên B: Tôi (mặc định)" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=16;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="345" y="330" width="735" height="65" as="geometry" /></mxCell><mxCell id="9" value="Tra cứu       |       Đổi chiều" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=16;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="490" y="420" width="445" height="55" as="geometry" /></mxCell><mxCell id="10" value="KẾT QUẢ&#10;A là ông nội của B&#10;Xem đường quan hệ trên cây" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=16;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="345" y="505" width="735" height="125" as="geometry" /></mxCell><mxCell id="11" value="Trạng thái khác: Chưa xác định được quan hệ" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Arial;fontSize=16;fontColor=#000000;strokeColor=#555555;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="345" y="655" width="735" height="65" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="relationship" name="relationship">
+    <mxGraphModel page="1" pageWidth="1169" pageHeight="827" pageScale="1" grid="1" gridSize="10" guides="1" connect="1" arrows="1" fold="1" background="#FFFFFF" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page" value="" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1169" height="827" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Wireframe: Tra cứu quan hệ, xưng hô (relationship.html)" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="20" y="8" width="1129" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Mã: UC08 – FR-40 đến FR-43. SRS mục 2.8, 4.8, Bảng 2.9, 6.7, NFR-08. Nhóm 2 – Người 4 – Sprint 1." style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=2;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="795" width="1129" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="trang" value="" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="13" y="46" width="1141" height="594" as="geometry" />
+        </mxCell>
+        <mxCell id="thanh_tren" value="" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="13" y="46" width="1141" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="GIA PHẢ Nhóm 2" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="28" y="60" width="150" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="Trang chủ" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="210" y="60" width="80" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="Cây gia phả" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="60" width="90" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="Tìm thành viên trong họ…" style="rounded=1;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="400" y="54" width="330" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="Thông báo (2)" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="790" y="60" width="110" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" value="A" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="931" y="55" width="34" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="Tài khoản ▼" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="60" width="110" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="thanh_ben" value="" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="13" y="98" width="186" height="542" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" value="Họ Nguyễn" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="28" y="106" width="165" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" value="Tổng quan" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="138" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" value="Cây gia phả" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="178" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" value="Tra cứu xưng hô" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;spacingLeft=10;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="21" y="218" width="170" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" value="Thành viên" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="258" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" value="Danh bạ" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="298" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" value="Di sản" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="338" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" value="Sự kiện" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="378" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" value="Lịch giỗ" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="418" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" value="Bảng tin" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="458" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" value="Thống kê" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="498" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n25" value="Quản lý" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="31" y="538" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" value="Trang chủ / Tra cứu xưng hô" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="215" y="104" width="760" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n27" value="Tra cứu xưng hô" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=21;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="215" y="126" width="640" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n28" value="" style="rounded=1;arcSize=2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="215" y="170" width="923" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="n29" value="Chọn hai người trong dòng họ" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="178" width="895" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="n30" value="Người A" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="206" width="330" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="n31" value="Nguyễn Văn Dũng · 1973 · Chi 2" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=10;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="226" width="330" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n32" value="Đổi chiều" style="rounded=1;arcSize=18;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="571" y="226" width="116" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n33" value="Người B (mặc định là tôi)" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="699" y="206" width="290" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="n34" value="Nguyễn Minh An · 2001 · Chi 1" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=10;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="699" y="226" width="290" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n35" value="Tra cứu" style="rounded=1;arcSize=18;fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1003" y="226" width="121" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n36" value="" style="rounded=1;arcSize=2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="215" y="286" width="923" height="262" as="geometry" />
+        </mxCell>
+        <mxCell id="n37" value="Kết quả" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="294" width="895" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="n38" value="Nguyễn Văn Dũng là chú của Nguyễn Minh An" style="rounded=1;arcSize=8;fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="229" y="322" width="420" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n39" value="Bên nội. Dũng là em trai của Bình, cha của Minh An.&lt;br&gt;Tổ tiên chung gần nhất: Nguyễn Văn An và Lê Thị Hoa.&lt;br&gt;Số đời đến tổ tiên chung: Dũng 1 đời, Minh An 2 đời.&lt;br&gt;Chiều ngược lại: Minh An là cháu của Dũng." style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="390" width="420" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="n40" value="Xem đường trên cây" style="rounded=1;arcSize=18;fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="229" y="500" width="170" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n41" value="Mở hồ sơ Nguyễn Văn Dũng" style="rounded=1;arcSize=18;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="409" y="500" width="200" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n42" value="Đường quan hệ" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="685" y="294" width="300" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="ln43" value="" style="html=1;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="895" y="347" as="sourcePoint" /><mxPoint x="923" y="347" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ln44" value="" style="html=1;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=3;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="909" y="347" as="sourcePoint" /><mxPoint x="909" y="388" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ln45" value="" style="html=1;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=3;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="795" y="402" as="sourcePoint" /><mxPoint x="1025" y="402" as="targetPoint" /><Array as="points"><mxPoint x="795" y="388" /><mxPoint x="1025" y="388" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ln46" value="" style="html=1;rounded=0;endArrow=none;strokeColor=#000000;strokeWidth=3;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="795" y="452" as="sourcePoint" /><mxPoint x="795" y="482" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="n47" value="" style="rounded=1;arcSize=8;strokeWidth=1.4;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="755" y="322" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n48" value="♂" style="ellipse;strokeWidth=0.8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="761" y="334" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n49" value="Nguyễn Văn An" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="790" y="327" width="102" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="n50" value="1945 · Đời 2" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="790" y="353" width="102" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n51" value="Tôi" style="rounded=1;strokeWidth=2;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="861" y="311" width="34" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="n52" value="" style="rounded=1;arcSize=34;strokeWidth=0.6;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="923" y="322" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n53" value="♀" style="ellipse;strokeWidth=0.8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="929" y="334" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n54" value="Lê Thị Hoa" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="958" y="327" width="102" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="n55" value="1948 · Đời 2" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="958" y="353" width="102" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n56" value="" style="rounded=1;arcSize=8;strokeWidth=1.4;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="725" y="402" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n57" value="♂" style="ellipse;strokeWidth=0.8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="731" y="414" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n58" value="Nguyễn Văn Bình" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="407" width="102" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="n59" value="1970 · Đời 3" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="433" width="102" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n60" value="" style="rounded=1;arcSize=8;strokeWidth=3;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="955" y="402" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n61" value="♂" style="ellipse;strokeWidth=0.8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="961" y="414" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n62" value="Nguyễn Văn Dũng" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="990" y="407" width="102" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="n63" value="1973 · Đời 3" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="990" y="433" width="102" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n64" value="" style="rounded=1;arcSize=8;strokeWidth=3;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="725" y="482" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n65" value="♂" style="ellipse;strokeWidth=0.8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="731" y="494" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n66" value="Nguyễn Minh An" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="487" width="102" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="n67" value="2001 · Đời 4" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="513" width="102" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n68" value="A" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1101" y="417" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n69" value="B" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="871" y="497" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n70" value="Trên cây, đường này nổi bật, các thẻ khác mờ đi." style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=2;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="911" y="486" width="216" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="n71" value="" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="215" y="560" width="455" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="n72" value="Khi không có quan hệ trong dữ liệu" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="566" width="420" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n73" value="Chưa xác định được quan hệ.&lt;br&gt;Hãy nhờ người quản lý bổ sung cha mẹ hoặc hôn nhân trên cây." style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="229" y="588" width="420" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n74" value="" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="683" y="560" width="455" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="n75" value="Khi thiếu tuổi hoặc giới tính" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="697" y="566" width="420" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n76" value="Nguyễn Văn Dũng là bác hoặc chú của Nguyễn Minh An.&lt;br&gt;Bổ sung năm sinh để biết chính xác." style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="697" y="588" width="420" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n77" value="Gõ có dấu hoặc không dấu; gợi ý hiện dưới 300 ms kèm năm sinh, chi để phân biệt người trùng tên (NFR-05).&lt;br&gt;Mở từ bảng thông tin trên cây thì A điền sẵn người đang chọn. Tài khoản chưa gắn hồ sơ thì ô B để trống.&lt;br&gt;Chỉ chọn được người cùng dòng họ; gọi API với người khác họ trả PERM_001.&lt;br&gt;Quan hệ nuôi, kế, hôn nhân ghi kèm nhãn, ví dụ &quot;cha (nuôi)&quot;, &quot;chú (họ)&quot;. Cách gọi theo kinship-table.md.&lt;br&gt;Điện thoại: hai ô chọn xếp dọc, kết quả ở dưới, nút cao từ 44 px." style="shape=note;size=12;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=6;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="13" y="652" width="640" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n78" value="" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="668" y="652" width="486" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="n79" value="Danh sách gợi ý khi gõ &quot;nguyen van&quot;" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="682" y="658" width="460" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n80" value="" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="682" y="682" width="458" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="n81" value="" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="682" y="682" width="458" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n82" value="Họ tên" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="690" y="682" width="190" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n83" value="Năm sinh" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="890" y="682" width="80" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n84" value="Đời" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="980" y="682" width="70" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n85" value="Chi" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="682" width="78" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n86" value="Nguyễn Văn Bình" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="690" y="706" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n87" value="1970" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="890" y="706" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n88" value="3" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="980" y="706" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n89" value="Chi 1" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="706" width="78" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n90" value="" style="strokeColor=#BBBBBB;strokeWidth=0.5;fillColor=#BBBBBB;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="682" y="732" width="458" height="0.5" as="geometry" />
+        </mxCell>
+        <mxCell id="n91" value="Nguyễn Văn Dũng" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="690" y="732" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n92" value="1973" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="890" y="732" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n93" value="3" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="980" y="732" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n94" value="Chi 2" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="732" width="78" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n95" value="" style="strokeColor=#BBBBBB;strokeWidth=0.5;fillColor=#BBBBBB;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="682" y="758" width="458" height="0.5" as="geometry" />
+        </mxCell>
+        <mxCell id="n96" value="Nguyễn Văn Phúc" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="690" y="758" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n97" value="1999" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="890" y="758" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n98" value="4" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="980" y="758" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n99" value="Chi 2" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="758" width="78" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
