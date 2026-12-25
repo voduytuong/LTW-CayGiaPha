@@ -36,10 +36,10 @@ Tài liệu tham chiếu:
 | Dòng họ, chi họ, gia nhập, thống kê | FR-10–21, FR-80–83 | Quân | 19 | [test-cases-family.md](test-cases-family.md) |
 | Thành viên, quan hệ, báo mất, danh bạ, di sản | FR-22–31, FR-44–53 | Minh Hiếu | 10 | [test-cases-persons.md](test-cases-persons.md) |
 | Cây gia phả tương tác, tra cứu xưng hô | FR-32–43 | Khôi | 10 | [test-cases-tree.md](test-cases-tree.md) |
-| Sự kiện, lịch âm, ngày giỗ, sao lưu | FR-54–64, FR-86 | Thùy Dương | 10 | [test-cases-nguoi5.xlsx](test-cases-nguoi5.xlsx) |
+| Sự kiện, lịch âm, ngày giỗ, sao lưu | FR-54–64, FR-86 | Thùy Dương | 17 | [test-cases-nguoi5.xlsx](test-cases-nguoi5.xlsx) |
 | Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | FR-65–77, FR-85 | Thái Sơn | 13 | [test-cases-community.md](test-cases-community.md) |
 
-Tổng: **90 test case** (28 + 19 + 10 + 10 + 10 + 13), gộp tại [test-cases.xlsx](test-cases.xlsx) và [test-cases.csv](test-cases.csv). Đã phủ 84/88 FR, trong đó đủ 41/41 FR ưu tiên Cao. Còn 4 FR chưa có test case (FR-57, FR-58, FR-60, FR-63), Thùy Dương bổ sung khi làm module sự kiện; xem [traceability-matrix.md](traceability-matrix.md).
+Tổng: **97 test case** (28 + 19 + 10 + 10 + 17 + 13), gộp tại [test-cases.xlsx](test-cases.xlsx) và [test-cases.csv](test-cases.csv). Đã phủ đủ 88/88 FR; xem [traceability-matrix.md](traceability-matrix.md).
 
 ### 3.2 Ngoài phạm vi (Out of Scope)
 
@@ -110,7 +110,7 @@ Theo `README.md` mục 3:
 
 1. `docs/testing/test-plan.md` (tài liệu này).
 2. Các tệp test case theo module: `test-cases-auth.md`, `test-cases-family.md`, `test-cases-persons.md`, `test-cases-tree.md`, `test-cases-nguoi5.xlsx`, `test-cases-community.md`.
-3. `docs/testing/test-cases.xlsx` và `test-cases.csv` (bản tổng hợp 90 ca của cả 6 thành viên).
+3. `docs/testing/test-cases.xlsx` và `test-cases.csv` (bản tổng hợp 97 ca của cả 6 thành viên).
 4. `docs/testing/traceability-matrix.md` (ma trận truy vết FR ↔ Test Case).
 5. Test Report tổng kết (Sprint 5, hạn Thứ 7 23/01/2027).
 
@@ -145,4 +145,3 @@ Tham chiếu [plan.md](../project/plan.md) mục 7:
 | R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Minh Hiếu và Thùy Dương test phần không ảnh trước | Thái Sơn |
 | R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 2 tuần 5 chỉ kiểm thử, Thứ 3 mới sửa lỗi (trừ Critical) | Thái Sơn |
 | R-23 | Phát hiện nhiều lỗi phân quyền cuối tuần 4 | Chạy kiểm thử IDOR ngay từ tuần 2–3 khi xong `PermissionGuard` | Tường |
-| R-TC | 4 FR của module sự kiện chưa có test case (FR-57, FR-58, FR-60, FR-63) | Bổ sung trước khi module sự kiện mở PR; ma trận truy vết ghi rõ phần thiếu | Thái Sơn |

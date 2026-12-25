@@ -95,5 +95,5 @@ Wireframe chỉ vẽ đen trắng; màu áp dụng ở tuần 2 bằng CSS.
 | Quân: family, join-requests, family-roles, statistics, join-family, pending | Đúng khung chung. |
 | Minh Hiếu: person, persons, directory, heritage | Đúng khung chung. |
 | Khôi: tree, tree-mobile, relationship, index, index-member, terms, privacy, 403, 404, 500 | Đúng khung chung. |
-| Thùy Dương: dashboard, events, event, calendar, admin-backups | Đủ khối nội dung nhưng vẽ trước khi có khung chung: thanh trên, thanh bên còn để trống. Khi viết HTML, đặt nội dung vào khung layout. |
+| Thùy Dương: dashboard, events, event, calendar, admin-backups | Đã vẽ lại theo khung chung. |
 | Thái Sơn: feed, announcements, notifications, reports, admin-moderation | Đúng khung chung. |

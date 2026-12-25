@@ -1,10 +1,10 @@
 # Ma trận truy vết yêu cầu (FR ↔ Test Case)
 
-- **Phiên bản:** 0.3, ngày 25/12/2026
+- **Phiên bản:** 0.4, ngày 25/12/2026
 - **Người tổng hợp:** Thái Sơn (Người 6)
-- **Nguồn:** [test-cases-auth.md](test-cases-auth.md) (Duy Tường, 28 ca), [test-cases-family.md](test-cases-family.md) (Quân, 19 ca), [test-cases-persons.md](test-cases-persons.md) (Minh Hiếu, 10 ca), [test-cases-tree.md](test-cases-tree.md) (Khôi, 10 ca), [test-cases-nguoi5.xlsx](test-cases-nguoi5.xlsx) (Thùy Dương, 10 ca), [test-cases-community.md](test-cases-community.md) (Thái Sơn, 13 ca). Tên chức năng và mức ưu tiên lấy theo SRS chương 2.
+- **Nguồn:** [test-cases-auth.md](test-cases-auth.md) (Duy Tường, 28 ca), [test-cases-family.md](test-cases-family.md) (Quân, 19 ca), [test-cases-persons.md](test-cases-persons.md) (Minh Hiếu, 10 ca), [test-cases-tree.md](test-cases-tree.md) (Khôi, 10 ca), [test-cases-nguoi5.xlsx](test-cases-nguoi5.xlsx) (Thùy Dương, 17 ca), [test-cases-community.md](test-cases-community.md) (Thái Sơn, 13 ca). Tên chức năng và mức ưu tiên lấy theo SRS chương 2.
 
-**Kết quả:** 90 test case phủ 84/88 FR (95.5%). Đủ 41/41 FR ưu tiên Cao. Chưa có test case: FR-57 (Ảnh sự kiện, ưu tiên Thấp), FR-58 (Nhắc lịch tự động, ưu tiên Trung bình), FR-60 (Nhập ngày theo âm lịch, ưu tiên Trung bình), FR-63 (Lịch tháng âm dương, ưu tiên Trung bình); Thùy Dương bổ sung khi làm module sự kiện.
+**Kết quả:** 97 test case phủ đủ 88/88 FR, trong đó có 41/41 FR ưu tiên Cao.
 
 ## 1. Độ phủ theo nhóm chức năng
 
@@ -14,9 +14,9 @@
 | Dòng họ, chi họ, gia nhập, thống kê | Quân | FR-10–21, FR-80–83 | 16 | 19 | 16 | Không |
 | Thành viên, quan hệ, báo mất, danh bạ, di sản | Minh Hiếu | FR-22–31, FR-44–53 | 20 | 10 | 20 | Không |
 | Cây gia phả tương tác, tra cứu xưng hô | Khôi | FR-32–43 | 12 | 10 | 12 | Không |
-| Sự kiện, lịch âm, ngày giỗ, sao lưu | Thùy Dương | FR-54–64, FR-86 | 12 | 10 | 8 | FR-57, FR-58, FR-60, FR-63 |
+| Sự kiện, lịch âm, ngày giỗ, sao lưu | Thùy Dương | FR-54–64, FR-86 | 12 | 17 | 12 | Không |
 | Bảng tin, thông báo tức thời, kiểm duyệt, tải tệp | Thái Sơn | FR-65–77, FR-85 | 14 | 13 | 14 | Không |
-| **Tổng cộng** | | FR-01 đến FR-88 | **88** | **90** | **84** | **4** |
+| **Tổng cộng** | | FR-01 đến FR-88 | **88** | **97** | **88** | **0** |
 
 ## 2. Chi tiết từng FR
 
@@ -109,13 +109,13 @@
 | FR-54 | Tạo, sửa, xóa sự kiện | Trung bình | TC-EVT-01, TC-EVT-02, TC-EVT-04 |
 | FR-55 | Đăng ký tham dự | Trung bình | TC-EVT-03 |
 | FR-56 | Người tham dự, điểm danh | Trung bình | TC-EVT-05 |
-| FR-57 | Ảnh sự kiện | Thấp | **Chưa có** |
-| FR-58 | Nhắc lịch tự động | Trung bình | **Chưa có** |
+| FR-57 | Ảnh sự kiện | Thấp | TC-EVT-11, TC-EVT-12 |
+| FR-58 | Nhắc lịch tự động | Trung bình | TC-EVT-13, TC-EVT-14 |
 | FR-59 | Quy đổi âm - dương lịch | Cao | TC-CAL-06 |
-| FR-60 | Nhập ngày theo âm lịch | Trung bình | **Chưa có** |
+| FR-60 | Nhập ngày theo âm lịch | Trung bình | TC-CAL-15, TC-CAL-16 |
 | FR-61 | Ngày giỗ âm lịch | Cao | TC-CAL-07, TC-CAL-08 |
 | FR-62 | Lịch giỗ dòng họ | Cao | TC-CAL-07, TC-CAL-08 |
-| FR-63 | Lịch tháng âm dương | Trung bình | **Chưa có** |
+| FR-63 | Lịch tháng âm dương | Trung bình | TC-CAL-17 |
 | FR-64 | Tự tạo sự kiện giỗ | Trung bình | TC-CAL-09 |
 | FR-86 | Sao lưu, khôi phục | Trung bình | TC-BAK-10 |
 
