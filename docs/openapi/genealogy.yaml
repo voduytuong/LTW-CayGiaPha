@@ -1,14 +1,14 @@
 openapi: 3.0.3
 info:
-  title: Gia phả | Dòng họ, chi họ, hồ sơ và quan hệ
-  version: 0.2.0
-  description: Sprint 1. Dòng họ và chi họ của Người 2. Hồ sơ và quan hệ của Người 3. Quy ước cho phần hồ sơ và
-    quan hệ bên dưới. SRS Java 5.4–5.6, Bảng 5.3–5.4. Tuyến quan hệ và báo mất theo SRS-28. Tạo mới trả 201, đọc,
-    sửa hoặc xóa trả 200. Xóa trả data null. Kiểm tra JWT, tư cách và phạm vi quản lý theo FR-08, SRS-07. Ghi nhật
-    ký cùng giao dịch. Lọc tại máy chủ trước khi trả dữ liệu. NFR-25 đến NFR-27 áp dụng cho cả danh sách và chi
-    tiết. Thành viên xem nghề, học vấn và tỉnh/thành của người còn sống từ 16 tuổi, ẩn nơi sinh, ghi chú, ngày sinh
-    đầy đủ và thông tin liên hệ. Với trẻ dưới 16 tuổi, kể cả đã mất, chỉ hiện tên, quan hệ và năm sinh. Không thu
-    nguyên nhân mất. Trưởng chi và Trưởng họ xem đủ thông tin trong phạm vi quản lý.
+  title: 'Gia phả: dòng họ, chi họ, hồ sơ, quan hệ, cây và xưng hô'
+  version: 0.3.0
+  description: Sprint 1. Dòng họ và chi họ của Người 2. Hồ sơ và quan hệ của Người 3. Cây và xưng hô của Người 4.
+    Quy ước cho phần hồ sơ và quan hệ bên dưới. SRS Java 5.4–5.6, Bảng 5.3–5.4. Tuyến quan hệ và báo mất theo SRS-28.
+    Tạo mới trả 201, đọc, sửa hoặc xóa trả 200. Xóa trả data null. Kiểm tra JWT, tư cách và phạm vi quản lý theo
+    FR-08, SRS-07. Ghi nhật ký cùng giao dịch. Lọc tại máy chủ trước khi trả dữ liệu. NFR-25 đến NFR-27 áp dụng
+    cho cả danh sách và chi tiết. Thành viên xem nghề, học vấn và tỉnh/thành của người còn sống từ 16 tuổi, ẩn nơi
+    sinh, ghi chú, ngày sinh đầy đủ và thông tin liên hệ. Với trẻ dưới 16 tuổi, kể cả đã mất, chỉ hiện tên, quan
+    hệ và năm sinh. Không thu nguyên nhân mất. Trưởng chi và Trưởng họ xem đủ thông tin trong phạm vi quản lý.
 servers:
 - url: /api/v1
 security:
@@ -1699,6 +1699,294 @@ paths:
                   details: null
         '500':
           $ref: '#/components/responses/Gen500'
+  /families/{id}/tree:
+    get:
+      tags:
+      - Cây gia phả
+      operationId: loadTree
+      summary: Tải cây gia phả theo người gốc và số đời (FR-32 đến FR-36, FR-38, FR-39)
+      description: Lọc riêng tư ở máy chủ và chỉ lấy dữ liệu trong dòng họ của người gọi. rootId phải cùng dòng
+        họ; bỏ trống thì lấy tổ tiên đời đầu. depth là số đời tải mỗi lần, mặc định 3.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: rootId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: depth
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 3
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/TreeResponse'
+                required:
+                - success
+                - data
+              example:
+                success: true
+                data:
+                  nodes:
+                  - id: 00000000-0000-0000-0000-000000000001
+                    fullName: Nguyễn Văn An
+                    gender: MALE
+                    birthYear: 1940
+                    generation: 1
+                    isDeceased: true
+                    deathYear: 2010
+                    hasMoreChildren: false
+                  - id: 00000000-0000-0000-0000-000000000002
+                    fullName: Trần Thị Mai
+                    gender: FEMALE
+                    birthYear: 1945
+                    generation: 1
+                    isDeceased: false
+                    deathYear: null
+                    hasMoreChildren: false
+                  - id: 00000000-0000-0000-0000-000000000003
+                    fullName: Nguyễn Văn Bình
+                    gender: MALE
+                    birthYear: 1970
+                    generation: 2
+                    isDeceased: false
+                    deathYear: null
+                    hasMoreChildren: false
+                  - id: 00000000-0000-0000-0000-000000000004
+                    fullName: Lê Thị Hoa
+                    gender: FEMALE
+                    birthYear: 1972
+                    generation: 2
+                    isDeceased: false
+                    deathYear: null
+                    hasMoreChildren: false
+                  - id: 00000000-0000-0000-0000-000000000005
+                    fullName: Phạm Thị Hạnh
+                    gender: FEMALE
+                    birthYear: 1975
+                    generation: 2
+                    isDeceased: false
+                    deathYear: null
+                    hasMoreChildren: false
+                  - id: 00000000-0000-0000-0000-000000000006
+                    fullName: Nguyễn Văn Nam
+                    gender: MALE
+                    birthYear: 2000
+                    generation: 3
+                    isDeceased: false
+                    deathYear: null
+                    hasMoreChildren: false
+                  - id: 00000000-0000-0000-0000-000000000007
+                    fullName: Nguyễn Thị Lan
+                    gender: FEMALE
+                    birthYear: 2005
+                    generation: 3
+                    isDeceased: false
+                    deathYear: null
+                    hasMoreChildren: false
+                  edges:
+                  - source: 00000000-0000-0000-0000-000000000001
+                    target: 00000000-0000-0000-0000-000000000002
+                    type: MARRIED
+                  - source: 00000000-0000-0000-0000-000000000001
+                    target: 00000000-0000-0000-0000-000000000003
+                    type: BIOLOGICAL
+                  - source: 00000000-0000-0000-0000-000000000002
+                    target: 00000000-0000-0000-0000-000000000003
+                    type: BIOLOGICAL
+                  - source: 00000000-0000-0000-0000-000000000003
+                    target: 00000000-0000-0000-0000-000000000004
+                    type: DIVORCED
+                  - source: 00000000-0000-0000-0000-000000000003
+                    target: 00000000-0000-0000-0000-000000000005
+                    type: MARRIED
+                  - source: 00000000-0000-0000-0000-000000000003
+                    target: 00000000-0000-0000-0000-000000000006
+                    type: BIOLOGICAL
+                  - source: 00000000-0000-0000-0000-000000000004
+                    target: 00000000-0000-0000-0000-000000000006
+                    type: BIOLOGICAL
+                  - source: 00000000-0000-0000-0000-000000000003
+                    target: 00000000-0000-0000-0000-000000000007
+                    type: ADOPTED
+                  - source: 00000000-0000-0000-0000-000000000005
+                    target: 00000000-0000-0000-0000-000000000007
+                    type: ADOPTED
+        '400':
+          $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
+  /persons/{id}/relatives:
+    post:
+      tags:
+      - Cây gia phả
+      operationId: addRelative
+      summary: Thêm người thân ngay trên cây (FR-20, FR-37)
+      description: Trưởng chi trong phạm vi chi hoặc Trưởng họ. Tạo hồ sơ và quan hệ trong một giao dịch; kiểm tra
+        tuổi, vòng lặp, cha mẹ ruột và hôn nhân.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRelativeRequest'
+            example:
+              type: CHILD
+              fullName: Nguyễn Thị Lan
+              gender: FEMALE
+              birthDate: '2005-01-01'
+              isDeceased: false
+              kind: ADOPTED
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/TreeNode'
+                required:
+                - success
+                - data
+              example:
+                success: true
+                data:
+                  id: 00000000-0000-0000-0000-000000000007
+                  fullName: Nguyễn Thị Lan
+                  gender: FEMALE
+                  birthYear: 2005
+                  generation: 3
+                  isDeceased: false
+                  deathYear: null
+                  hasMoreChildren: false
+        '400':
+          $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
+        '409':
+          description: Đã có cha hoặc mẹ ruột cùng vai trò; tạo vòng lặp; hoặc hôn nhân xung đột
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenError'
+              examples:
+                GEN_001:
+                  value:
+                    success: false
+                    error:
+                      code: GEN_001
+                      message: Người này đã có cha hoặc mẹ ruột cùng vai trò
+                      details: null
+                GEN_002:
+                  value:
+                    success: false
+                    error:
+                      code: GEN_002
+                      message: Quan hệ này tạo vòng lặp tổ tiên
+                      details: null
+                CONFLICT_001:
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Người này đang có hôn nhân hiện tại
+                      details: null
+        '500':
+          $ref: '#/components/responses/Gen500'
+  /relationships:
+    get:
+      tags:
+      - Xưng hô
+      operationId: resolveRelationship
+      summary: Tra cứu A là gì của B (FR-40 đến FR-43)
+      description: 'Tìm tổ tiên chung gần nhất tối đa 30 đời, sau đó xét hôn nhân. Không xác định được thì trả 200
+        với supported = false, label = "Chưa xác định được quan hệ", path = []. Thiếu tuổi hoặc giới tính thì label
+        ghi đủ các khả năng, ví dụ "Bác hoặc chú". Bảng cách gọi: docs/requirements/kinship-table.md.'
+      parameters:
+      - name: personA
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: personB
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/RelationshipResult'
+                required:
+                - success
+                - data
+              example:
+                success: true
+                data:
+                  supported: true
+                  label: Ông nội
+                  path:
+                  - 00000000-0000-0000-0000-000000000001
+                  - 00000000-0000-0000-0000-000000000003
+                  - 00000000-0000-0000-0000-000000000006
+                  a: 0
+                  b: 2
+        '400':
+          $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
+        '500':
+          $ref: '#/components/responses/Gen500'
 components:
   securitySchemes:
     bearerAuth:
@@ -2703,6 +2991,144 @@ components:
         description:
           type: string
           nullable: true
+    TreeNode:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        birthYear:
+          type: integer
+        deathYear:
+          type: integer
+          nullable: true
+        generation:
+          type: integer
+        isDeceased:
+          type: boolean
+        hasMoreChildren:
+          type: boolean
+      required:
+      - id
+      - fullName
+      - generation
+      - hasMoreChildren
+    TreeEdge:
+      type: object
+      properties:
+        source:
+          type: string
+          format: uuid
+        target:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BIOLOGICAL
+          - ADOPTED
+          - STEP
+          - MARRIED
+          - DIVORCED
+          - WIDOWED
+      required:
+      - source
+      - target
+      - type
+    TreeResponse:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreeNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreeEdge'
+      required:
+      - nodes
+      - edges
+    AddRelativeRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - CHILD
+          - PARENT
+          - SPOUSE
+        fullName:
+          type: string
+          maxLength: 150
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        birthDate:
+          type: string
+          format: date
+        birthYear:
+          type: integer
+        isDeceased:
+          type: boolean
+        parentRole:
+          type: string
+          enum:
+          - FATHER
+          - MOTHER
+        kind:
+          type: string
+          enum:
+          - BIOLOGICAL
+          - ADOPTED
+          - STEP
+        otherParentId:
+          type: string
+          format: uuid
+        createBranch:
+          type: boolean
+        divorceExisting:
+          type: boolean
+        confirmAgeWarning:
+          type: boolean
+      required:
+      - type
+      - fullName
+      - gender
+      - isDeceased
+    RelationshipResult:
+      type: object
+      properties:
+        supported:
+          type: boolean
+        label:
+          type: string
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+        a:
+          type: integer
+          nullable: true
+        b:
+          type: integer
+          nullable: true
+      required:
+      - supported
+      - label
+      - path
 tags:
 - name: Families
   description: Quản lý dòng họ
@@ -2714,3 +3140,7 @@ tags:
   description: Cha mẹ - con và hôn nhân (FR-27, FR-28, FR-31)
 - name: Báo mất
   description: Đánh dấu đã mất, báo mất và xác nhận (FR-29, FR-30)
+- name: Cây gia phả
+  description: Tải cây và thêm người thân trên cây (FR-20, FR-32 đến FR-39)
+- name: Xưng hô
+  description: Tra cứu quan hệ giữa hai người (FR-40 đến FR-43)
