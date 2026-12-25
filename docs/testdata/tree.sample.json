@@ -1,0 +1,121 @@
+{
+  "nodes": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "fullName": "Nguyễn Văn An",
+      "gender": "MALE",
+      "birthYear": 1940,
+      "generation": 1,
+      "isDeceased": true,
+      "deathYear": 2010,
+      "hasMoreChildren": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000002",
+      "fullName": "Trần Thị Mai",
+      "gender": "FEMALE",
+      "birthYear": 1945,
+      "generation": 1,
+      "isDeceased": false,
+      "deathYear": null,
+      "hasMoreChildren": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000003",
+      "fullName": "Nguyễn Văn Bình",
+      "gender": "MALE",
+      "birthYear": 1970,
+      "generation": 2,
+      "isDeceased": false,
+      "deathYear": null,
+      "hasMoreChildren": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000004",
+      "fullName": "Lê Thị Hoa",
+      "gender": "FEMALE",
+      "birthYear": 1972,
+      "generation": 2,
+      "isDeceased": false,
+      "deathYear": null,
+      "hasMoreChildren": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000005",
+      "fullName": "Phạm Thị Hạnh",
+      "gender": "FEMALE",
+      "birthYear": 1975,
+      "generation": 2,
+      "isDeceased": false,
+      "deathYear": null,
+      "hasMoreChildren": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000006",
+      "fullName": "Nguyễn Văn Nam",
+      "gender": "MALE",
+      "birthYear": 2000,
+      "generation": 3,
+      "isDeceased": false,
+      "deathYear": null,
+      "hasMoreChildren": false
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000007",
+      "fullName": "Nguyễn Thị Lan",
+      "gender": "FEMALE",
+      "birthYear": 2005,
+      "generation": 3,
+      "isDeceased": false,
+      "deathYear": null,
+      "hasMoreChildren": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "00000000-0000-0000-0000-000000000001",
+      "target": "00000000-0000-0000-0000-000000000002",
+      "type": "MARRIED"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000001",
+      "target": "00000000-0000-0000-0000-000000000003",
+      "type": "BIOLOGICAL"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000002",
+      "target": "00000000-0000-0000-0000-000000000003",
+      "type": "BIOLOGICAL"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000003",
+      "target": "00000000-0000-0000-0000-000000000004",
+      "type": "DIVORCED"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000003",
+      "target": "00000000-0000-0000-0000-000000000005",
+      "type": "MARRIED"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000003",
+      "target": "00000000-0000-0000-0000-000000000006",
+      "type": "BIOLOGICAL"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000004",
+      "target": "00000000-0000-0000-0000-000000000006",
+      "type": "BIOLOGICAL"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000003",
+      "target": "00000000-0000-0000-0000-000000000007",
+      "type": "ADOPTED"
+    },
+    {
+      "source": "00000000-0000-0000-0000-000000000005",
+      "target": "00000000-0000-0000-0000-000000000007",
+      "type": "ADOPTED"
+    }
+  ]
+}
