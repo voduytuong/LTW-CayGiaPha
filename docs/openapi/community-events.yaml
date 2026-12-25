@@ -1069,6 +1069,9 @@ paths:
                     attending: 0
                     notAttending: 0
                     maybe: 0
+                  checkedInCount: 0
+                  createdBy: 22222222-2222-4222-8222-000000000001
+                  createdByName: Nguyễn Văn Bình
         '400':
           description: VALID_001
           content:
@@ -2650,6 +2653,22 @@ components:
             attending: 24
             notAttending: 3
             maybe: 6
+        checkedInCount:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Số người đăng ký Tham dự đã được ghi nhận có mặt; tỷ lệ điểm danh bằng checkedInCount chia rsvpCounts.attending (FR-56)
+        createdBy:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Người tạo sự kiện, dùng để hiện nút Sửa, Xóa (FR-54); null khi hệ thống tự tạo sự kiện giỗ (FR-64)
+        createdByName:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Họ tên người tạo; null khi hệ thống tự tạo
     RsvpRequest:
       type: object
       properties:
@@ -2671,6 +2690,14 @@ components:
           format: uuid
         fullName:
           type: string
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+        branchName:
+          type: string
+          nullable: true
+          description: Tên chi của người tham dự; null khi không thuộc chi nào
         status:
           type: string
           enum:
