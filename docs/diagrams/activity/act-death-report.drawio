@@ -22,7 +22,7 @@
         <mxCell id="start" value="" style="ellipse;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#000000;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="97" y="94" width="16" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="report" value="Chọn cha hoặc mẹ.&lt;br&gt;Gửi báo mất bằng&lt;br&gt;tài khoản của mình." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="report" value="Chọn cha hoặc mẹ.&lt;br&gt;Nhập ngày mất, gửi báo&lt;br&gt;bằng tài khoản của mình." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="30.5" y="134.0" width="149" height="74" as="geometry" />
         </mxCell>
         <mxCell id="check" value="Xác thực tài khoản đang hoạt động,&lt;br&gt;đã duyệt, cùng họ. Đối chiếu hồ sơ&lt;br&gt;đã gắn và cạnh BIOLOGICAL." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
@@ -62,7 +62,9 @@
           <mxGeometry x="666" y="391" width="32" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e21" value="[đủ điều kiện]" edge="1" source="eligible" target="pending" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="49" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="e22" value="" edge="1" source="pending" target="dup" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
@@ -82,11 +84,13 @@
         <mxCell id="e27" value="" edge="1" source="errdup" target="enddup" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
-        <mxCell id="store" value="Tạo PENDING, ghi nhật ký và gọi&lt;br&gt;NotificationCommand. Sau khi lưu,&lt;br&gt;báo cho người thân, cập nhật số chờ." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="store" value="Lưu ngày mất và PENDING, ghi&lt;br&gt;nhật ký, gọi NotificationCommand.&lt;br&gt;Báo người thân, cập nhật số chờ." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="572.0" y="441.5" width="220" height="59" as="geometry" />
         </mxCell>
         <mxCell id="e29" value="[chưa có]" edge="1" source="dup" target="store" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="40" y="-1" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="wait" value="Đọc lại báo đúng người và họ.&lt;br&gt;Kiểm tra PENDING và thời hạn&lt;br&gt;trong cùng giao dịch." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="573.0" y="605.5" width="218" height="49" as="geometry" />
@@ -132,7 +136,7 @@
         <mxCell id="e40" value="" edge="1" source="wait" target="time" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
-        <mxCell id="expire" value="Hết hạn sau 7 ngày.&lt;br&gt;Bộ lập lịch ghi nhật ký,&lt;br&gt;cập nhật số chờ.&lt;br&gt;Hồ sơ không đổi." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="expire" value="Ghi EXPIRED và&lt;br&gt;nhật ký sau 7 ngày.&lt;br&gt;Cập nhật số chờ.&lt;br&gt;Hồ sơ không đổi." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="427.0" y="709.5" width="142" height="73" as="geometry" />
         </mxCell>
         <mxCell id="e42" value="[PENDING đủ 7 ngày]" edge="1" source="time" target="expire" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
@@ -157,6 +161,7 @@
         <mxCell id="e47" value="[còn lại]" edge="1" source="time" target="verify" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry">
             <mxPoint x="42" y="0" as="offset" />
+            <mxPoint x="38" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="accepted" value="" style="rhombus;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
@@ -180,11 +185,13 @@
         <mxCell id="e54" value="" edge="1" source="deny" target="err" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
-        <mxCell id="confirm" value="Ghi đã xác nhận và nhật ký.&lt;br&gt;Đề xuất xử lý theo FR-29 trong&lt;br&gt;cùng giao dịch, lưu giỗ âm, chuyển&lt;br&gt;sang góa và khóa tài khoản nếu có." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="confirm" value="Ghi CONFIRMED và nhật ký.&lt;br&gt;Áp dụng FR-29 với ngày đã báo:&lt;br&gt;lưu giỗ âm, chuyển sang góa,&lt;br&gt;khóa tài khoản nếu có." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="572.0" y="919.5" width="220" height="79" as="geometry" />
         </mxCell>
         <mxCell id="e56" value="[đủ quyền, còn chờ, trước hạn]" edge="1" source="accepted" target="confirm" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
-          <mxGeometry relative="1" x="0" as="geometry" />
+          <mxGeometry relative="1" x="0" as="geometry">
+            <mxPoint x="-91" y="0" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="finish" value="Xác nhận giao dịch và cập nhật&lt;br&gt;số báo chờ." style="rounded=1;arcSize=24;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="572.0" y="1034.0" width="220" height="54" as="geometry" />
@@ -201,10 +208,10 @@
         <mxCell id="e61" value="" edge="1" source="finish" target="end" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
-        <mxCell id="v62" value="FR-30 yêu cầu một người thân khác xác nhận. Người báo&lt;br&gt;không thể tự xác nhận. Nếu không ai phản hồi, bộ lập lịch&lt;br&gt;xử lý khi đủ 7 ngày kể từ lúc gửi.&lt;br&gt;&lt;br&gt;Chỉ PENDING có mã trạng thái được nêu ở mục 7.4." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v62" value="FR-30 yêu cầu một người thân khác xác nhận. Người báo&lt;br&gt;không thể tự xác nhận. Sau 7 ngày chưa có xác nhận,&lt;br&gt;bộ lập lịch xử lý hết hạn.&lt;br&gt;&lt;br&gt;Khóa duy nhất pending_key ngăn hai báo chờ trùng&lt;br&gt;người. Kiểm tra lại trạng thái trước khi ghi kết quả." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="36" y="630" width="357" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="v63" value="Trưởng chi, Trưởng họ hoặc Quản trị viên có thể đánh dấu&lt;br&gt;trực tiếp theo FR-29, không qua báo chờ. Không thu thập&lt;br&gt;nguyên nhân mất. Cần chốt dữ liệu ngày mất lúc báo&lt;br&gt;và lúc xác nhận." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v63" value="Trưởng chi, Trưởng họ hoặc Quản trị viên có thể đánh dấu&lt;br&gt;trực tiếp theo FR-29, không qua báo chờ. Khi báo mất,&lt;br&gt;lưu ngày vào death_report, chưa sửa hồ sơ person.&lt;br&gt;Không thu nguyên nhân mất." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="36" y="918" width="357" height="91" as="geometry" />
         </mxCell>
       </root>

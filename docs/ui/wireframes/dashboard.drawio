@@ -1,0 +1,20 @@
+<mxfile type="device">
+  <diagram id="dashboard" name="dashboard">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Bảng điều khiển" style="text;align=center;fontStyle=1;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="8" width="1129" height="28" as="geometry"/></mxCell>
+        <mxCell id="nav" value="Thanh điều hướng" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="45" width="1129" height="46" as="geometry"/></mxCell>
+        <mxCell id="side" value="Thanh bên" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="101" width="180" height="680" as="geometry"/></mxCell>
+        <mxCell id="h" value="Bảng điều khiển" style="text;align=left;fontStyle=1;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="220" y="101" width="500" height="30" as="geometry"/></mxCell>
+        <mxCell id="b0" value="Dòng họ của tôi: tên, mã, số thành viên" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="220" y="140" width="929" height="80" as="geometry"/></mxCell>
+        <mxCell id="b1" value="Sự kiện sắp tới&lt;br&gt;tên, thời gian, trạng thái đăng ký" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="220" y="235" width="455" height="230" as="geometry"/></mxCell>
+        <mxCell id="b2" value="Ngày giỗ trong 30 ngày&lt;br&gt;âm lịch, dương lịch, họ tên" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="694" y="235" width="455" height="230" as="geometry"/></mxCell>
+        <mxCell id="b3" value="Thông báo mới" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="220" y="480" width="455" height="220" as="geometry"/></mxCell>
+        <mxCell id="b4" value="Bài đăng mới" style="rounded=0;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="694" y="480" width="455" height="220" as="geometry"/></mxCell>
+        <mxCell id="foot" value="dashboard.html. FR-62. Chờ khung chung của Người 4." style="text;align=left;fontStyle=2;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="793" width="1129" height="24" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

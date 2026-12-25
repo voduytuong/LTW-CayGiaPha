@@ -125,7 +125,7 @@ paths:
 
         - Refresh token chỉ dùng một lần: trả cặp token mới và thu hồi token cũ trong cùng giao dịch.
         - Token không tồn tại, đã thu hồi hoặc quá hạn 7 ngày đều trả `AUTH_002`; giao diện xóa token và mở trang đăng nhập.
-        - Giới hạn tần suất tính theo địa chỉ IP.
+        - Giới hạn 30 lần mỗi phút cho mỗi địa chỉ IP (SRS-03).
       security: []
       requestBody:
         required: true
@@ -740,6 +740,7 @@ paths:
 
         - `role` là `MEMBER` hoặc `BRANCH_ADMIN`.
         - `BRANCH_ADMIN` không kèm `branchId` nghĩa là Trưởng họ (SRS mục 2.10, SRS-17).
+        - Mỗi dòng họ chỉ có một Trưởng họ. Gán người mới thì Trưởng họ cũ chuyển về `MEMBER` trong cùng giao dịch (SRS-17).
       requestBody:
         required: true
         content:
