@@ -1,28 +1,24 @@
 openapi: 3.0.3
 info:
   title: Gia phả | Dòng họ, chi họ, hồ sơ và quan hệ
-  version: 0.1.0
+  version: 0.2.0
   description: Sprint 1. Dòng họ và chi họ của Người 2. Hồ sơ và quan hệ của Người 3. Quy ước cho phần hồ sơ và
-    quan hệ bên dưới. SRS Java 5.4–5.6, Bảng 5.3–5.4. SRS chốt đường dẫn chính. Phương thức cụ thể, tên tham số
-    ngoài phân trang, DTO và cách ánh xạ ví dụ là đề xuất để rà soát. Dùng 201 khi tạo theo SRS-10, 200 khi đọc,
-    cập nhật hoặc xóa. Xóa trả data null. FR-08, Bảng 2.11, NFR-17, NFR-28. Kiểm tra JWT, tài khoản hoạt động, tư
-    cách đã duyệt, họ, vai trò và phạm vi chi. Quản trị viên theo Bảng 2.11 có nhật ký, bỏ qua kiểm tra tư cách
-    và phạm vi họ theo SRS-07. Repository nhận family_id, không tin phạm vi do client khai. Mọi thao tác ghi và
-    AuditLogger trong một giao dịch. Lọc tại máy chủ trước khi trả dữ liệu theo NFR-25–27 cho mọi danh sách, chi
-    tiết và quan hệ. Thành viên xem người khác chỉ được thấy tên, năm sinh, quan hệ, nghề nghiệp và tỉnh/thành.
-    Trẻ dưới 16 chỉ tên, quan hệ, năm sinh. Người mất hiện tên, năm sinh, ngày mất, nơi an táng. Không thu nguyên
-    nhân mất. Trưởng chi được xem đủ trong chi và chi con, Trưởng họ trong họ. Dữ liệu bổ sung cho người mất và
-    quyền quản lý với trẻ cần nhóm chốt.
+    quan hệ bên dưới. SRS Java 5.4–5.6, Bảng 5.3–5.4. Tuyến quan hệ và báo mất theo SRS-28. Tạo mới trả 201, đọc,
+    sửa hoặc xóa trả 200. Xóa trả data null. Kiểm tra JWT, tư cách và phạm vi quản lý theo FR-08, SRS-07. Ghi nhật
+    ký cùng giao dịch. Lọc tại máy chủ trước khi trả dữ liệu. NFR-25 đến NFR-27 áp dụng cho cả danh sách và chi
+    tiết. Thành viên xem nghề, học vấn và tỉnh/thành của người còn sống từ 16 tuổi, ẩn nơi sinh, ghi chú, ngày sinh
+    đầy đủ và thông tin liên hệ. Với trẻ dưới 16 tuổi, kể cả đã mất, chỉ hiện tên, quan hệ và năm sinh. Không thu
+    nguyên nhân mất. Trưởng chi và Trưởng họ xem đủ thông tin trong phạm vi quản lý.
 servers:
 - url: /api/v1
 security:
 - bearerAuth: []
 x-cho-ban-giao:
-- Đã gộp phần dòng họ và chi họ của Quân từ e160dcd. Giữ dạng phản hồi của nguồn, cần thống nhất lớp bao phản hồi
-  với common.yaml khi bàn giao.
+- 11 thao tác dòng họ và chi họ từ c3a1b26, đối chiếu 34fc1dc của Người 2. GET /families dùng phân trang phẳng theo
+  SRS mục 5.6 và common.yaml.
 - Chờ Khôi cung cấp /families/{id}/tree, /persons/{id}/relatives và /relationships.
-- common.yaml của Người 6 còn trống. Dùng thành phần nội bộ. Theo SRS-06, nếu không có kết quả trong họ, chỉ kiểm
-  tra tồn tại bằng existsById để phân biệt khác họ (403 PERM_001) và không tồn tại (404 NOT_FOUND_001).
+- Đồng bộ với common.yaml của Người 6 (06ae5a8). Khai báo schema nội bộ để kiểm tra độc lập trước khi gộp. SRS-06
+  quy định trả 403 PERM_001 nếu ID thuộc họ khác, 404 NOT_FOUND_001 nếu không tồn tại.
 paths:
   /families:
     get:
@@ -40,45 +36,106 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
                 properties:
-                  items:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
                     type: array
                     items:
                       $ref: '#/components/schemas/Family'
                   page:
                     type: integer
+                    minimum: 0
                   size:
                     type: integer
+                    minimum: 1
+                    maximum: 100
                   totalElements:
                     type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - id: 11111111-2222-4333-8444-000000000101
+                  name: Họ Lâm
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: '#/components/responses/Gen401'
       operationId: listFamilies
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
     post:
       tags:
       - Families
       summary: Tạo dòng họ mới
-      description: Người dùng tạo dòng họ và trở thành Trưởng họ.
+      description: 'Người tạo trở thành Trưởng họ với role BRANCH_ADMIN,
+
+        status APPROVED và branchId null.
+
+        '
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateFamilyRequest'
+            example:
+              name: Họ Lâm
       responses:
         '201':
           description: Tạo dòng họ thành công
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Family'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Family'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000101
+                  name: Họ Lâm
         '400':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/Gen400'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: '#/components/responses/Gen401'
+        '409':
+          description: Người tạo đã thuộc một dòng họ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gen409Payload'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Người tạo đã thuộc một dòng họ
+                  details: null
       operationId: createFamily
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}:
     get:
       tags:
@@ -92,13 +149,28 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Family'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Family'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000101
+                  name: Họ Lâm
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
       operationId: getFamily
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
     patch:
       tags:
       - Families
@@ -111,19 +183,88 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateFamilyRequest'
+            example:
+              name: Họ Lâm
       responses:
         '200':
           description: Cập nhật thành công
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Family'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Family'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000101
+                  name: Họ Lâm
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Gen403'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Gen404'
       operationId: updateFamily
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
+    delete:
+      tags:
+      - Families
+      summary: Xóa dòng họ
+      description: 'Chỉ Quản trị viên được thực hiện.
+
+        Không thể xóa khi dòng họ còn thành viên.
+
+        '
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Xóa dữ liệu thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+                    enum:
+                    - null
+              example:
+                success: true
+                data: null
+        '403':
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
+        '409':
+          description: Dòng họ vẫn còn thành viên
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gen409Payload'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Dòng họ vẫn còn thành viên
+                  details: null
+      operationId: deleteFamily
+      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}/branches:
     get:
       tags:
@@ -137,13 +278,29 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Branch'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Branch'
+              example:
+                success: true
+                data:
+                - id: 11111111-2222-4333-8444-000000000102
+                  familyId: 11111111-2222-4333-8444-000000000101
+                  name: Chi 1
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Gen404'
       operationId: listFamilyBranches
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
     post:
       tags:
       - Branches
@@ -156,19 +313,49 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateBranchRequest'
+            example:
+              name: Chi 1
       responses:
         '201':
           description: Tạo chi họ thành công
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Branch'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000102
+                  familyId: 11111111-2222-4333-8444-000000000101
+                  name: Chi 1
         '400':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/Gen400'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Gen403'
+        '409':
+          description: Xung đột dữ liệu hoặc trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gen409Payload'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Xung đột dữ liệu hoặc trạng thái
+                  details: null
       operationId: createBranch
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
   /branches/{id}:
     get:
       tags:
@@ -182,15 +369,32 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Branch'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000102
+                  familyId: 11111111-2222-4333-8444-000000000101
+                  name: Chi 1
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Gen404'
       operationId: getBranch
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
     patch:
       tags:
       - Branches
       summary: Cập nhật chi họ
+      description: Trả 409 nếu thay đổi chi cha tạo thành chu trình.
       parameters:
       - $ref: '#/components/parameters/Id'
       requestBody:
@@ -199,24 +403,107 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateBranchRequest'
+            example:
+              name: Chi 1
       responses:
         '200':
           description: Cập nhật thành công
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Branch'
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Branch'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000102
+                  familyId: 11111111-2222-4333-8444-000000000101
+                  name: Chi 1
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Gen403'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Gen404'
+        '409':
+          description: Xung đột dữ liệu hoặc trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gen409Payload'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Xung đột dữ liệu hoặc trạng thái
+                  details: null
       operationId: updateBranch
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
+    delete:
+      tags:
+      - Branches
+      summary: Xóa chi họ
+      description: Không thể xóa khi chi còn thành viên hoặc còn chi con.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Xóa dữ liệu thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+                    enum:
+                    - null
+              example:
+                success: true
+                data: null
+        '403':
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
+        '409':
+          description: Chi họ còn thành viên hoặc chi con
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gen409Payload'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Chi họ còn thành viên hoặc chi con
+                  details: null
+      operationId: deleteBranch
+      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}/branch-heads:
     patch:
       tags:
       - Branches
-      summary: Bổ nhiệm hoặc thay đổi trưởng chi
+      summary: Bổ nhiệm hoặc thay đổi trưởng chi, trưởng họ
+      description: 'headPersonId có thể null để bỏ bổ nhiệm và quay về trưởng chi tính theo dòng.
+
+        BRANCH_ADMIN không gắn chi không tự động trở thành Trưởng họ.
+
+        '
       parameters:
       - $ref: '#/components/parameters/Id'
       requestBody:
@@ -227,30 +514,61 @@ paths:
               type: object
               required:
               - branchId
-              - headPersonId
               properties:
                 branchId:
                   type: string
                   format: uuid
+                  nullable: true
                 headPersonId:
                   type: string
                   format: uuid
+                  nullable: true
+            examples:
+              assign:
+                value:
+                  branchId: 11111111-2222-4333-8444-000000000102
+                  headPersonId: 11111111-2222-4333-8444-000000000103
+              unassign:
+                value:
+                  branchId: 11111111-2222-4333-8444-000000000102
+                  headPersonId: null
       responses:
         '200':
-          description: Bổ nhiệm trưởng chi thành công
+          description: Cập nhật người đứng đầu thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+              example:
+                success: true
+                data: null
         '400':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/Gen400'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Gen403'
+        '404':
+          $ref: '#/components/responses/Gen404'
       operationId: assignBranchHead
-      x-source: Người 2, e160dcd
+      x-source: Người 2, c3a1b26 và 34fc1dc
   /families/{id}/persons:
     get:
       tags:
       - Thành viên
       operationId: listPersons
       summary: FR-26, FR-44 · Tìm thành viên
-      description: UC09. Trong họ, lọc theo quyền. LIKE trên search_name viết thường bỏ dấu.
+      description: UC09. Trong họ, lọc theo quyền. LIKE trên search_name viết thường bỏ dấu. FR-44. Chuẩn hóa cả
+        đ thành d khi tìm kiếm.
       parameters:
       - name: id
         in: path
@@ -431,8 +749,7 @@ paths:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: birthDate
-                    message: Người còn sống cần ngày sinh đầy đủ theo một trong hai lịch.
+                    birthDate: Người còn sống cần ngày sinh đầy đủ theo một trong hai lịch.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -513,7 +830,9 @@ paths:
         Quản trị viên. Không cấp quyền sửa thay các trường khác. Kiểm tra hồ sơ có ngày sinh đầy đủ để trở lại trạng
         thái còn sống. Trong cùng giao dịch, đặt isDeceased về false, xóa ngày và giờ mất, nơi an táng, ngày tháng
         giỗ âm, đặt death_lunar_leap và hold_anniversary về false và ghi AuditLogger. Không tự mở khóa tài khoản.
-        Quản trị viên mở riêng ở trang quản trị. Chờ nhóm chốt việc khôi phục hôn nhân WIDOWED, hiện không tự đổi.
+        Quản trị viên mở riêng ở trang quản trị. SRS-19, SRS-20. Trong cùng giao dịch, chỉ khôi phục hôn nhân chuyển
+        sang WIDOWED do chính lần báo nhầm này nếu người kia còn sống và chưa tái hôn. Khi đó đặt MARRIED và xóa
+        ngày kết thúc. Nếu không đủ điều kiện, giữ nguyên hôn nhân.
       parameters:
       - name: id
         in: path
@@ -594,8 +913,7 @@ paths:
                       code: VALID_001
                       message: Dữ liệu không hợp lệ
                       details:
-                      - field: birthDate
-                        message: Người còn sống cần ngày sinh đầy đủ theo một trong hai lịch.
+                        birthDate: Người còn sống cần ngày sinh đầy đủ theo một trong hai lịch.
                 thieuCapTruong:
                   value:
                     success: false
@@ -603,8 +921,7 @@ paths:
                       code: VALID_001
                       message: Thiếu dữ liệu khi gỡ báo nhầm.
                       details:
-                      - field: deathDate
-                        message: Gửi deathDate bằng null cùng isDeceased bằng false.
+                        deathDate: Gửi deathDate bằng null cùng isDeceased bằng false.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -671,7 +988,7 @@ paths:
                 error:
                   code: CONFLICT_001
                   message: Còn quan hệ cha mẹ – con hoặc hôn nhân.
-                  details: []
+                  details: null
         '500':
           $ref: '#/components/responses/Gen500'
   /persons/{id}/parents:
@@ -685,7 +1002,9 @@ paths:
         trả lỗi vì riêng chênh lệch. Truy vấn tổ tiên của cha/mẹ dự kiến trước lưu, tối đa 30 đời. Con chưa có chi
         nhận chi cha/mẹ, ưu tiên cha. Tính lại đời và ghi nhật ký trong giao dịch. Nếu lỗi, hoàn tác cả quan hệ,
         chi và nhật ký. Khi thành công, trang tải lại hồ sơ theo quyền để cập nhật chi và đời. Kiểm tra trùng cặp
-        trước khi kiểm tra vì sao vai trò ruột không còn trống (QT-15 đến QT-17).
+        trước khi kiểm tra vì sao vai trò ruột không còn trống (QT-15 đến QT-17). SRS-21 đến SRS-24. Giữ chi hiện
+        có nếu nối thêm cha hoặc mẹ khác chi, nhắc quản lý đổi sang chi cha nếu muốn. Khi cha mẹ khác đời, ưu tiên
+        cha ruột trong họ, rồi mẹ ruột, cha mẹ nuôi, cha mẹ kế. Lọc theo dòng họ qua hai đầu quan hệ.
       parameters:
       - name: id
         in: path
@@ -743,8 +1062,7 @@ paths:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: parentId
-                    message: Cha hoặc mẹ phải khác người con và sinh trước con.
+                    parentId: Cha hoặc mẹ phải khác người con và sinh trước con.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -765,30 +1083,31 @@ paths:
                     error:
                       code: CONFLICT_001
                       message: Cặp cha mẹ và con đã tồn tại.
-                      details: []
+                      details: null
                 trungVaiRuot:
                   value:
                     success: false
                     error:
                       code: GEN_001
                       message: Người con đã có cha ruột hoặc mẹ ruột cùng vai trò.
-                      details: []
+                      details: null
                 vongToTien:
                   value:
                     success: false
                     error:
                       code: GEN_002
                       message: Người con là tổ tiên của cha hoặc mẹ dự kiến.
-                      details: []
+                      details: null
         '500':
           $ref: '#/components/responses/Gen500'
+  /persons/{id}/parents/{parentId}:
     delete:
       tags:
       - Quan hệ
       operationId: unlinkParent
       summary: FR-24, FR-27, FR-31 · Gỡ liên kết
-      description: Đề xuất để gỡ trước khi xóa hồ sơ. Quản lý trong phạm vi hai đầu. Xóa mềm cặp, cập nhật chi,
-        đời và nhật ký trong giao dịch.
+      description: Gỡ liên kết trước khi xóa hồ sơ. Quản lý trong phạm vi hai đầu. Xóa mềm cặp, cập nhật chi, đời
+        và nhật ký trong giao dịch.
       parameters:
       - name: id
         in: path
@@ -799,14 +1118,12 @@ paths:
           format: uuid
         example: 11111111-2222-4333-8444-000000000001
       - name: parentId
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Đầu cha/mẹ của cặp chưa xóa.
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       responses:
         '200':
           description: Đã xóa mềm
@@ -898,8 +1215,7 @@ paths:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: person2Id
-                    message: Hai bên phải là hai người khác nhau, không trực hệ và không là anh chị em ruột.
+                    person2Id: Hai bên phải là hai người khác nhau, không trực hệ và không là anh chị em ruột.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -918,9 +1234,10 @@ paths:
                 error:
                   code: CONFLICT_001
                   message: Một trong hai người đang có hôn nhân MARRIED.
-                  details: []
+                  details: null
         '500':
           $ref: '#/components/responses/Gen500'
+  /marriages/{id}:
     patch:
       tags:
       - Quan hệ
@@ -928,8 +1245,6 @@ paths:
       summary: FR-28 · Ghi ly hôn
       description: Một bên vợ/chồng hoặc người quản lý đúng phạm vi. Chỉ từ MARRIED. WIDOWED do FR-29. Tính lại
         đời, xử lý chi và nhật ký trong giao dịch.
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -937,7 +1252,6 @@ paths:
             schema:
               $ref: '#/components/schemas/DivorceRequest'
             example:
-              id: 11111111-2222-4333-8444-000000000010
               status: DIVORCED
               endDate: '2024-01-25'
       responses:
@@ -986,26 +1300,34 @@ paths:
                 error:
                   code: CONFLICT_001
                   message: Hôn nhân không còn hiệu lực.
-                  details: []
+                  details: null
         '500':
           $ref: '#/components/responses/Gen500'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: UUID của bản ghi hôn nhân.
+        example: 11111111-2222-4333-8444-000000000010
     delete:
       tags:
       - Quan hệ
       operationId: unlinkMarriage
       summary: FR-24 · Gỡ hôn nhân
-      description: Đề xuất gỡ liên kết khi quản lý cần xóa hồ sơ. Phân biệt với lưu lịch sử ly hôn. Cập nhật quan
-        hệ, chi, đời và nhật ký cùng giao dịch.
+      description: Gỡ liên kết khi quản lý cần xóa hồ sơ. Phân biệt với lưu lịch sử ly hôn. Cập nhật quan hệ, chi,
+        đời và nhật ký cùng giao dịch.
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
-        description: Mã bản ghi hôn nhân cần gỡ.
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
+        description: UUID của bản ghi hôn nhân.
+        example: 11111111-2222-4333-8444-000000000010
       responses:
         '200':
           description: Đã xóa mềm
@@ -1059,8 +1381,6 @@ paths:
           type: string
           format: uuid
         example: 11111111-2222-4333-8444-000000000007
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -1122,8 +1442,7 @@ paths:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: deathDate
-                    message: Ngày mất không được trước ngày sinh.
+                    deathDate: Ngày mất không được trước ngày sinh.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -1141,7 +1460,7 @@ paths:
                 error:
                   code: CONFLICT_001
                   message: Hồ sơ đã được đánh dấu mất.
-                  details: []
+                  details: null
         '500':
           $ref: '#/components/responses/Gen500'
   /persons/{id}/death-reports:
@@ -1153,7 +1472,7 @@ paths:
       description: UC11. Người báo lấy từ tài khoản đã duyệt, liên kết con ruột của người được báo. Một PENDING
         mỗi người được báo, hết hạn sau 7 ngày. Gọi NotificationCommand, cập nhật số chờ. Lưu death_date khi gửi,
         chưa cập nhật person. Cột sinh pending_key CHAR(36) có UNIQUE, bằng person_id khi PENDING và chưa xóa, còn
-        lại NULL. Hết hạn chuyển EXPIRED.
+        lại NULL. Hết hạn chuyển EXPIRED. Khi số báo chờ thay đổi, cập nhật pending-count theo SRS-36.
       parameters:
       - name: id
         in: path
@@ -1163,8 +1482,6 @@ paths:
           type: string
           format: uuid
         example: 11111111-2222-4333-8444-000000000002
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -1218,8 +1535,7 @@ paths:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: deathDate
-                    message: Ngày mất không hợp lệ.
+                    deathDate: Ngày mất không hợp lệ.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -1237,9 +1553,10 @@ paths:
                 error:
                   code: CONFLICT_001
                   message: Đã có báo mất đang chờ cho người này.
-                  details: []
+                  details: null
         '500':
           $ref: '#/components/responses/Gen500'
+  /persons/{id}/death-reports/{reportId}:
     patch:
       tags:
       - Báo mất
@@ -1249,7 +1566,8 @@ paths:
         báo. Kiểm tra lại PENDING và chưa đủ 7 ngày trong giao dịch. Ghi CONFIRMED và áp dụng FR-29 với ngày đã
         báo khi xác nhận, ghi nhật ký, cập nhật số chờ. Kiểm tra reportId thuộc đúng hồ sơ trên đường dẫn và đúng
         họ. Không cho phép xác nhận lại hoặc tự xác nhận. Đủ 7 ngày, tác vụ chỉ đổi báo còn chờ sang EXPIRED, không
-        cập nhật hồ sơ người đã mất nếu báo chỉ hết hạn.
+        cập nhật hồ sơ người đã mất nếu báo chỉ hết hạn. Khi báo mất được xác nhận, phát pending-count cho quản
+        lý theo phạm vi (SRS-36).
       parameters:
       - name: id
         in: path
@@ -1259,16 +1577,14 @@ paths:
           type: string
           format: uuid
         example: 11111111-2222-4333-8444-000000000002
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
-      requestBody:
+      - name: reportId
+        in: path
         required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConfirmReportRequest'
-            example:
-              reportId: 11111111-2222-4333-8444-000000000011
+        schema:
+          type: string
+          format: uuid
+        description: UUID của báo mất thuộc hồ sơ trên đường dẫn.
+        example: 11111111-2222-4333-8444-000000000011
       responses:
         '200':
           description: Thành công
@@ -1313,8 +1629,7 @@ paths:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: reportId
-                    message: Mã báo mất phải là UUID hợp lệ.
+                    reportId: Mã báo mất phải là UUID hợp lệ.
         '401':
           $ref: '#/components/responses/Gen401'
         '403':
@@ -1332,7 +1647,7 @@ paths:
                 error:
                   code: CONFLICT_001
                   message: Báo đã xác nhận hoặc hết hạn.
-                  details: []
+                  details: null
         '500':
           $ref: '#/components/responses/Gen500'
 components:
@@ -1409,8 +1724,7 @@ components:
                   code: VALID_001
                   message: Dữ liệu không hợp lệ
                   details:
-                  - field: id
-                    message: Cần UUID hợp lệ
+                    id: Cần UUID hợp lệ
     Gen401:
       description: Token không hợp lệ hoặc hết hạn
       content:
@@ -1434,7 +1748,7 @@ components:
                 error:
                   code: AUTH_002
                   message: Token không hợp lệ hoặc hết hạn
-                  details: []
+                  details: null
     Gen403:
       description: Tài khoản bị khóa. Không đủ quyền hoặc khác dòng họ. Tài khoản chưa được xác minh thuộc dòng
         họ
@@ -1461,21 +1775,21 @@ components:
                 error:
                   code: AUTH_003
                   message: Tài khoản bị khóa
-                  details: []
+                  details: null
             PERM_001:
               value:
                 success: false
                 error:
                   code: PERM_001
                   message: Không đủ quyền hoặc khác dòng họ
-                  details: []
+                  details: null
             PERM_002:
               value:
                 success: false
                 error:
                   code: PERM_002
                   message: Tài khoản chưa được xác minh thuộc dòng họ
-                  details: []
+                  details: null
     Gen404:
       description: Không tìm thấy dữ liệu
       content:
@@ -1499,7 +1813,7 @@ components:
                 error:
                   code: NOT_FOUND_001
                   message: Không tìm thấy dữ liệu
-                  details: []
+                  details: null
     Gen500:
       description: Lỗi hệ thống
       content:
@@ -1523,31 +1837,7 @@ components:
                 error:
                   code: SERVER_001
                   message: Lỗi hệ thống
-                  details: []
-    Forbidden:
-      description: Không đủ quyền truy cập
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    NotFound:
-      description: Không tìm thấy dữ liệu
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    Unauthorized:
-      description: Chưa đăng nhập hoặc token không hợp lệ
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-    ValidationError:
-      description: Dữ liệu đầu vào không hợp lệ
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
+                  details: null
   schemas:
     GenError:
       type: object
@@ -1584,9 +1874,11 @@ components:
             message:
               type: string
             details:
-              type: array
-              items:
-                description: Chi tiết lỗi theo trường, cấu trúc chờ common.yaml.
+              type: object
+              nullable: true
+              additionalProperties:
+                type: string
+              description: Tên trường và thông báo lỗi tương ứng. Trả null khi lỗi không gắn với trường cụ thể.
     RelatedPerson:
       type: object
       additionalProperties: false
@@ -1617,7 +1909,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RelatedPerson'
-      description: Thành viên xem trẻ dưới 16. Không trả ID, địa chỉ, liên hệ, nghề hoặc ảnh.
+      description: Thành viên xem trẻ dưới 16 tuổi, kể cả trẻ đã mất (NFR-26).
     DeceasedView:
       type: object
       additionalProperties: false
@@ -1637,7 +1929,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RelatedPerson'
-      description: Chỉ trả ngày mất nếu biết. Không dựng ngày giả cho tổ tiên.
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        avatarMediaId:
+          type: string
+          format: uuid
+      description: Hồ sơ người mất từ 16 tuổi. Không dựng ngày mất nếu chưa biết. Quan hệ chỉ hiển thị trên cây,
+        ngày giỗ trên lịch giỗ. Trẻ đã mất dùng ChildView.
     MemberView:
       type: object
       additionalProperties: false
@@ -1666,6 +1968,21 @@ components:
           type: string
         currentProvince:
           type: string
+        jobTitle:
+          type: string
+          description: Chức danh, ánh xạ từ profession_profile.position.
+        workplace:
+          type: string
+        field:
+          type: string
+        school:
+          type: string
+        major:
+          type: string
+        degree:
+          type: string
+        graduationYear:
+          type: integer
       description: Thành viên xem người khác đã đủ 16 tuổi, còn sống. ID kỹ thuật để mở hồ sơ.
     PublicProfile:
       anyOf:
@@ -1896,17 +2213,30 @@ components:
           $ref: '#/components/schemas/LunarDate'
         deathLunarDate:
           $ref: '#/components/schemas/LunarDate'
+        jobTitle:
+          type: string
+          description: Chức danh, ánh xạ từ profession_profile.position.
+        workplace:
+          type: string
+        field:
+          type: string
+        school:
+          type: string
+        major:
+          type: string
+        degree:
+          type: string
+        graduationYear:
+          type: integer
       description: Chính chủ hoặc người quản lý trong phạm vi được phép. Thông tin liên hệ khi có phải qua API module
         auth. Chỉ trả trường phù hợp. Nghề và học vấn chi tiết qua Directory.
     PersonResponse:
       anyOf:
       - $ref: '#/components/schemas/ManagedProfile'
       - $ref: '#/components/schemas/PublicProfile'
-      description: Lọc tại máy chủ trước khi trả dữ liệu theo NFR-25–27 cho mọi danh sách, chi tiết và quan hệ.
-        Thành viên xem người khác chỉ được thấy tên, năm sinh, quan hệ, nghề nghiệp và tỉnh/thành. Trẻ dưới 16 chỉ
-        tên, quan hệ, năm sinh. Người mất hiện tên, năm sinh, ngày mất, nơi an táng. Không thu nguyên nhân mất.
-        Trưởng chi được xem đủ trong chi và chi con, Trưởng họ trong họ. Dữ liệu bổ sung cho người mất và quyền
-        quản lý với trẻ cần nhóm chốt.
+      description: Máy chủ chọn ManagedProfile cho chính chủ hoặc quản lý theo phạm vi. Với thành viên khác, áp
+        dụng NFR-26 trước cho trẻ dưới 16 tuổi, sau đó NFR-27 cho người đã mất, NFR-25 cho người còn sống. Không
+        để lộ trường bị ẩn qua tìm kiếm hoặc bộ lọc.
     LinkParentRequest:
       type: object
       additionalProperties: false
@@ -1922,7 +2252,8 @@ components:
           enum:
           - FATHER
           - MOTHER
-          description: Gợi ý theo giới tính. Chốt vai trò khi không suy ra được.
+          description: Giao diện mặc định theo giới tính. Với OTHER, người nhập bắt buộc chọn FATHER hoặc MOTHER.
+            Thiếu vai trò trả 400 VALID_001.
         kind:
           type: string
           enum:
@@ -2011,12 +2342,8 @@ components:
       type: object
       additionalProperties: false
       required:
-      - id
       - status
       properties:
-        id:
-          type: string
-          format: uuid
         status:
           type: string
           enum:
@@ -2069,15 +2396,6 @@ components:
         - deathLunarDate
       description: Nhập ngày mất ngay khi báo, theo một trong hai lịch. Quy đổi ngày âm thành ngày dương UTC+7 trước
         khi ghi death_report.death_date. Kiểm tra không trước ngày sinh.
-    ConfirmReportRequest:
-      type: object
-      additionalProperties: false
-      required:
-      - reportId
-      properties:
-        reportId:
-          type: string
-          format: uuid
     Gen400Payload:
       allOf:
       - $ref: '#/components/schemas/GenError'
@@ -2257,17 +2575,6 @@ components:
         description:
           type: string
           nullable: true
-    Error:
-      type: object
-      properties:
-        code:
-          type: string
-          example: VALID_001
-        message:
-          type: string
-        details:
-          type: object
-          additionalProperties: true
     Family:
       type: object
       properties:
@@ -2280,6 +2587,13 @@ components:
         description:
           type: string
           nullable: true
+        approvalMode:
+          type: string
+          enum:
+          - MANUAL
+          - FAMILY_HEAD_ONLY
+          default: MANUAL
+          description: Chế độ duyệt yêu cầu gia nhập của dòng họ.
         createdAt:
           type: string
           format: date-time
