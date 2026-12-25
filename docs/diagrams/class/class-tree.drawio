@@ -1,0 +1,317 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="class-tree" name="class-tree">
+    <mxGraphModel page="1" pageWidth="1169" pageHeight="827" pageScale="1" grid="1" gridSize="10" guides="1" connect="1" arrows="1" fold="1" background="#FFFFFF" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page" value="" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1169" height="827" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Class: Cây gia phả tương tác và tra cứu xưng hô" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="20" y="8" width="1129" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Mã: UC07, UC08, UC19 – FR-20, FR-32 đến FR-43. SRS mục 5.3, 5.6, Bảng 2.7 đến 2.9, 4.3, 5.2. Nhóm 2 – Người 4 – Sprint 1." style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=2;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="795" width="1129" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" value="" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="12" y="40" width="1145" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="Trình duyệt: frontend/assets/js/" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="44" width="400" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="be" value="" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="12" y="282" width="1145" height="448" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="Máy chủ: com.giapha.modules.genealogy" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="285" width="400" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="pages/" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="22" y="66" width="60" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="tree/" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="66" width="60" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="core/" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="912" y="66" width="60" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="Pg_h" value="«module»&lt;br&gt;tree.js, relationship.js" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="22" y="82" width="216" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="Pg_o" value="+ openTree(rootId, depth)&lt;br&gt;+ openBranch(personId)&lt;br&gt;+ showPersonPanel(personId)&lt;br&gt;+ submitRelative(personId, form)&lt;br&gt;+ lookUp(personA, personB)&lt;br&gt;+ swap()" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="22" y="119" width="216" height="87.4" as="geometry" />
+        </mxCell>
+        <mxCell id="Pg" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="22" y="82" width="216" height="124.4" as="geometry" />
+        </mxCell>
+        <mxCell id="Ly_h" value="«module» layout.js&lt;br&gt;TreeLayout" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="82" width="196" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="Ly_o" value="+ layout(nodes, edges): Position[]&lt;br&gt;- runDagre(graph)&lt;br&gt;- placeSpouses(positions, edges)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="119" width="196" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="Ly" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="82" width="196" height="84.2" as="geometry" />
+        </mxCell>
+        <mxCell id="Rd_h" value="«module» render.js&lt;br&gt;TreeRender" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="472" y="82" width="212" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="Rd_o" value="+ render(nodes, edges, positions)&lt;br&gt;+ removeBranch(personId)&lt;br&gt;- drawCard(node): thẻ HTML&lt;br&gt;- drawEdge(edge): đường SVG&lt;br&gt;- markMe(personId)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="472" y="119" width="212" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="Rd" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="472" y="82" width="212" height="111" as="geometry" />
+        </mxCell>
+        <mxCell id="Vp_h" value="«module» viewport.js&lt;br&gt;TreeViewport" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="698" y="82" width="190" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="Vp_o" value="+ zoomIn(), zoomOut()&lt;br&gt;+ panBy(dx, dy)&lt;br&gt;+ fitScreen(), backToRoot()&lt;br&gt;+ focusPerson(personId)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="698" y="119" width="190" height="60.6" as="geometry" />
+        </mxCell>
+        <mxCell id="Vp" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="698" y="82" width="190" height="97.6" as="geometry" />
+        </mxCell>
+        <mxCell id="Ap_h" value="«module»&lt;br&gt;api.js" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="82" width="234" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="Ap_o" value="+ get(path, query), post(path, body)&lt;br&gt;Gắn token, tự làm mới token,&lt;br&gt;đọc phản hồi success / error" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="912" y="119" width="234" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="Ap" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="82" width="234" height="84.2" as="geometry" />
+        </mxCell>
+        <mxCell id="Pa_h" value="«module» path.js&lt;br&gt;RelationshipPath" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="698" y="192" width="190" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="Pa_o" value="+ highlight(path: UUID[])&lt;br&gt;+ clear()" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="698" y="229" width="190" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="Pa" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="698" y="192" width="190" height="70.8" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" value="controller" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="22" y="305" width="90" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" value="service" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="305" width="90" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="n25" value="dto" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="912" y="305" width="90" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="TC_h" value="«RestController»&lt;br&gt;TreeController" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="22" y="322" width="216" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="TC_o" value="+ loadTree(familyId, rootId, depth)&lt;br&gt;+ addRelative(personId, input)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="22" y="359" width="216" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="TC" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="22" y="322" width="216" height="70.8" as="geometry" />
+        </mxCell>
+        <mxCell id="RC_h" value="«RestController»&lt;br&gt;RelationshipController" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="22" y="534" width="216" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="RC_o" value="+ resolveRelationship(personA,&lt;br&gt;   personB)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="22" y="571" width="216" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="RC" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="22" y="534" width="216" height="70.8" as="geometry" />
+        </mxCell>
+        <mxCell id="TS_h" value="«Service»&lt;br&gt;TreeService" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="322" width="300" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="TS_a" value="- personRepository, parentChildRepository&lt;br&gt;- marriageRepository, permissionGuard" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="359" width="300" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="TS_o" value="+ loadTree(actor, familyId, rootId, depth): TreeResponse&lt;br&gt;- computeGenerations(persons, edges): Map&lt;br&gt;- applyPrivacy(actor, person): TreeNode" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="392.8" width="300" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="TS" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="322" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="RS_h" value="«Service»&lt;br&gt;RelativeService" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="456" width="300" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="RS_a" value="- personService, relationService&lt;br&gt;- marriageService, branchService, auditLogger" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="493" width="300" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="RS_o" value="+ add(actor, personId, input): TreeNode&lt;br&gt;- validate(actor, person, input): void" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="526.8" width="300" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="RS" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="456" width="300" height="104.6" as="geometry" />
+        </mxCell>
+        <mxCell id="KS_h" value="«Service»&lt;br&gt;KinshipService" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="578" width="300" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="KS_a" value="- MAX_GENERATIONS: int = 30&lt;br&gt;- personRepository, parentChildRepository, ..." style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="615" width="300" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="KS_o" value="+ resolve(actor, personA, personB): RelationshipResult&lt;br&gt;- findAncestors(personId): Map&amp;lt;UUID, AncestorPath&amp;gt;&lt;br&gt;- findLca(ancestorsA, ancestorsB): LcaResult [0..1]&lt;br&gt;- findMarriageLink(a, b): MarriageLink [0..1]&lt;br&gt;- toLabel(lca, a, b): String" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="262" y="648.8" width="300" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="KS" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="262" y="578" width="300" height="144.8" as="geometry" />
+        </mxCell>
+        <mxCell id="n39" value="service (dùng chung module)" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="592" y="305" width="220" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="SV_h" value="«Service»&lt;br&gt;PersonService, RelationService,&lt;br&gt;MarriageService, BranchService" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="592" y="456" width="290" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="SV_o" value="create(...); linkParent(...), checkCycle(...)&lt;br&gt;create(...), divorce(...); createForSon(...)&lt;br&gt;Chi tiết: class-genealogy, class-family" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="592" y="506" width="290" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="SV" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="592" y="456" width="290" height="97.2" as="geometry" />
+        </mxCell>
+        <mxCell id="RP_h" value="«Repository»&lt;br&gt;PersonRepository, ParentChildRepository,&lt;br&gt;MarriageRepository" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="592" y="598" width="290" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="RP_o" value="+ findTreePersons(familyId, rootId, depth)&lt;br&gt;+ findAncestorPaths(personId, max): truy vấn đệ quy&lt;br&gt;+ findByFamilyIdAndPersonIds(familyId, ids)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="592" y="648" width="290" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="RP" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="592" y="598" width="290" height="97.2" as="geometry" />
+        </mxCell>
+        <mxCell id="PG_h" value="«Component»&lt;br&gt;PermissionGuard, AuditLogger (common)" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="592" y="322" width="290" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="PG_o" value="+ requireMember(actor, familyId)&lt;br&gt;+ requireBranchManager(actor, branchId)&lt;br&gt;+ log(action, entity, old, new)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="592" y="359" width="290" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="PG" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="592" y="322" width="290" height="84.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T1_h" value="TreeResponse" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="322" width="116" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="T1_a" value="+ nodes: List&lt;br&gt;+ edges: List" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="912" y="345" width="116" height="33.8" as="geometry" />
+        </mxCell>
+        <mxCell id="T1" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="322" width="116" height="56.8" as="geometry" />
+        </mxCell>
+        <mxCell id="T3_h" value="TreeEdge" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="322" width="110" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="T3_a" value="+ source: UUID&lt;br&gt;+ target: UUID&lt;br&gt;+ type: EdgeType" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="345" width="110" height="47.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T3" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="322" width="110" height="70.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T2_h" value="TreeNode" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="412" width="116" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="T2_a" value="+ id: UUID&lt;br&gt;+ fullName&lt;br&gt;+ gender&lt;br&gt;+ birthYear&lt;br&gt;+ deathYear&lt;br&gt;+ generation: int&lt;br&gt;+ isDeceased&lt;br&gt;+ hasMoreChildren" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="912" y="435" width="116" height="114.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T2" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="412" width="116" height="137.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T4_h" value="«enumeration»&lt;br&gt;EdgeType" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="412" width="110" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="T4_a" value="BIOLOGICAL&lt;br&gt;ADOPTED, STEP&lt;br&gt;MARRIED&lt;br&gt;DIVORCED&lt;br&gt;WIDOWED" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="449" width="110" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="T4" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="412" width="110" height="111" as="geometry" />
+        </mxCell>
+        <mxCell id="T5_h" value="RelativeInput" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="572" width="116" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="T5_a" value="+ type&lt;br&gt;+ fullName, gender&lt;br&gt;+ birthDate&lt;br&gt;+ birthYear&lt;br&gt;+ parentRole, kind&lt;br&gt;+ otherParentId&lt;br&gt;+ createBranch&lt;br&gt;+ divorceExisting" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="912" y="595" width="116" height="114.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T5" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="912" y="572" width="116" height="137.2" as="geometry" />
+        </mxCell>
+        <mxCell id="T6_h" value="RelationshipResult" style="fillColor=#F2F2F2;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="572" width="110" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="T6_a" value="+ supported&lt;br&gt;+ label: String&lt;br&gt;+ a, b: int [0..1]&lt;br&gt;+ path: List&amp;lt;UUID&amp;gt;" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=5;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="595" width="110" height="60.6" as="geometry" />
+        </mxCell>
+        <mxCell id="T6" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1036" y="572" width="110" height="83.6" as="geometry" />
+        </mxCell>
+        <mxCell id="e58" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.34565916398713825;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5106888361045131;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Pg" target="Ly">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e59" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.6;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Pg" target="Rd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="151.6" y="222" /><mxPoint x="556.8" y="222" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e60" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.3;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6214689265536723;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Pg" target="Pa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="86.8" y="236" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e61" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.8;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Pg" target="Ap">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="194.8" y="60" /><mxPoint x="1029" y="60" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e62" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.45;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Pg" target="Vp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="119.2" y="229" /><mxPoint x="691" y="229" /><mxPoint x="691" y="130.8" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e63" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=1;exitX=0.9;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="Ap" target="TC">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1122.6" y="277" /><mxPoint x="130" y="277" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n64" value="HTTPS, JSON (/api/v1)" style="text;strokeColor=none;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="717.6" y="269.7" width="115.1" height="14.6" as="geometry" />
+        </mxCell>
+        <mxCell id="e65" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.42372881355932196;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.2542372881355932;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="TC" target="TS">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e66" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.8;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="TC" target="RS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="194.8" y="508.3" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e67" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.8;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="RC" target="KS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="194.8" y="650.4" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e68" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.2542372881355932;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.35629453681710216;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="TS" target="PG">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e69" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.4206500956022948;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.45267489711934134;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="RS" target="SV">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e70" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.4281767955801106;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.4320987654320986;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="KS" target="RP">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e71" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.8305084745762712;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.24691358024691346;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="TS" target="RP">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="577" y="420" /><mxPoint x="577" y="622" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e72" value="" style="endArrow=none;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="T1" target="T2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e73" value="" style="endArrow=none;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=1;exitY=0.6;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.4854700854700853;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="T1" target="T3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e74" value="" style="endArrow=open;endFill=1;startArrow=none;startFill=1;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=11;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="T3" target="T4">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="n75" value="0..*" style="text;fillColor=none;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;spacingLeft=0;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="975" y="396" width="24" height="13" as="geometry" />
+        </mxCell>
+        <mxCell id="n76" value="Tên phương thức controller trùng operationId trong đặc tả OpenAPI (loadTree, addRelative, resolveRelationship).&lt;br&gt;Controller không gọi Repository; Service đổi entity sang DTO rồi mới trả về. [0..1]: có thể không có." style="shape=note;size=12;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=6;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="12" y="738" width="566" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="n77" value="computeGenerations theo FR-31 (SRS-23). applyPrivacy theo NFR-25 đến NFR-27. add chạy trong một giao dịch: hồ&lt;br&gt;sơ, quan hệ, chi, nhật ký. toLabel tra bảng cách gọi trong kinship-table.md." style="shape=note;size=12;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;spacingLeft=6;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="738" width="567" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
