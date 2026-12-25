@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: |
     Tài liệu thành phần OpenAPI 3.0 dùng chung cho toàn bộ các module trong dự án **Website Cây Gia Phả Tương Tác** (Nhóm 2).
-    Do **Sơn** quản lý theo `CONTRIBUTING.md`.
+    Do **Thái Sơn** quản lý theo `CONTRIBUTING.md`.
 
     **Quy ước phản hồi thống nhất**
     - Thành công (đối tượng đơn): `{ "success": true, "data": { ... } }`
@@ -34,9 +34,9 @@ info:
     - Định danh: UUID (`CHAR(36)` trong MySQL).
     - Trường JSON dùng `camelCase`.
 
-    **Lưu ý đồng bộ**
-    - Các mã `FILE_001`, `FILE_002` và `GEN_001`, `GEN_002` đã được đưa vào enum `ErrorCode` để thống nhất toàn nhóm.
-    - Cách tham chiếu chéo tệp (`$ref: './common.yaml#/components/...'`) phối hợp với Tường theo cấu hình Swagger UI / springdoc.
+    **Cách dùng**
+    - Tham chiếu chéo tệp bằng `$ref: './common.yaml#/components/...'`; Swagger UI đọc được vì các tệp nằm cùng thư mục.
+    - Mã lỗi lấy theo Bảng 5.4 của SRS.
 
 servers:
   - url: /api/v1
@@ -208,7 +208,7 @@ components:
         # Mã lỗi tải tệp (NFR-20)
         - FILE_001       # 413 - Dung lượng tệp vượt giới hạn cho phép
         - FILE_002       # 415 - Định dạng hoặc MIME type tệp không được hỗ trợ
-        # Mã lỗi nghiệp vụ gia phả (PR #3/#9/#10)
+        # Mã lỗi nghiệp vụ gia phả
         - GEN_001        # 409 - Đã đủ cha hoặc mẹ ruột cùng vai trò
         - GEN_002        # 409 - Liên kết cha mẹ - con tạo vòng lặp tổ tiên
 

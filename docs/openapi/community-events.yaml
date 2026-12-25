@@ -3,9 +3,9 @@ info:
   version: 0.2.0
   description: |
     Hợp đồng OpenAPI 3.0 gộp hai mảng chức năng:
-    - **Cộng đồng, Thông báo tức thời (SSE), Tải tệp và Kiểm duyệt** do **Sơn** phụ trách
+    - **Cộng đồng, Thông báo tức thời (SSE), Tải tệp và Kiểm duyệt** do **Thái Sơn** phụ trách
       (FR-65 đến FR-77, FR-85; UC13, UC16, UC17, UC23 phần thông báo, UC25).
-    - **Sự kiện, Lịch âm, Ngày giỗ và Sao lưu** do **Thùy Dương** phụ trách (đã ghép từ `events-paths.yaml` sau PR #5; FR-54 đến FR-64, FR-86).
+    - **Sự kiện, Lịch âm, Ngày giỗ và Sao lưu** do **Thùy Dương** phụ trách (FR-54 đến FR-64, FR-86).
 
     **Quy ước đã chốt theo `srs-issues.md`:**
     - **SRS-29:** Loại bài `NORMAL`/`NEWS`; đối tượng xem `FAMILY`/`BRANCH`/`DESCENDANTS`; cảm xúc `LIKE`/`LOVE`/`HAHA`/`SAD`; đối tượng báo cáo `POST`/`COMMENT`/`EVENT`/`ANNOUNCEMENT`.
@@ -75,6 +75,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostPage'
+              example:
+                success: true
+                data:
+                - id: 55555555-5555-4555-8555-000000000001
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  authorId: 22222222-2222-4222-8222-000000000001
+                  authorName: Nguyễn Văn Bình
+                  postType: NORMAL
+                  audience: BRANCH
+                  content: Chi 1 họp mặt chiều chủ nhật, mời cả nhà.
+                  media:
+                  - id: 55555555-5555-4555-8555-000000000021
+                    url: /api/v1/media/55555555-5555-4555-8555-000000000021/content
+                    mimeType: image/jpeg
+                    originalName: hop-chi-1.jpg
+                    fileSize: 245760
+                    createdAt: '2026-12-24T01:00:00Z'
+                  commentCount: 2
+                  reactionCount: 12
+                  createdAt: '2026-12-24T01:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/MembershipRequired' }
@@ -107,6 +132,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000001
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  authorId: 22222222-2222-4222-8222-000000000001
+                  authorName: Nguyễn Văn Bình
+                  postType: NORMAL
+                  audience: BRANCH
+                  content: Chi 1 họp mặt chiều chủ nhật, mời cả nhà.
+                  media:
+                  - id: 55555555-5555-4555-8555-000000000021
+                    url: /api/v1/media/55555555-5555-4555-8555-000000000021/content
+                    mimeType: image/jpeg
+                    originalName: hop-chi-1.jpg
+                    fileSize: 245760
+                    createdAt: '2026-12-24T01:00:00Z'
+                  commentCount: 2
+                  reactionCount: 12
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -127,6 +173,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000001
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  authorId: 22222222-2222-4222-8222-000000000001
+                  authorName: Nguyễn Văn Bình
+                  postType: NORMAL
+                  audience: BRANCH
+                  content: Chi 1 họp mặt chiều chủ nhật, mời cả nhà.
+                  media:
+                  - id: 55555555-5555-4555-8555-000000000021
+                    url: /api/v1/media/55555555-5555-4555-8555-000000000021/content
+                    mimeType: image/jpeg
+                    originalName: hop-chi-1.jpg
+                    fileSize: 245760
+                    createdAt: '2026-12-24T01:00:00Z'
+                  commentCount: 2
+                  reactionCount: 12
+                  createdAt: '2026-12-24T01:00:00Z'
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '404': { $ref: './common.yaml#/components/responses/NotFound' }
@@ -142,6 +209,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PostRequest'
+            example:
+              postType: NORMAL
+              audience: BRANCH
+              branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+              content: Chi 1 họp mặt chiều chủ nhật, mời cả nhà.
+              mediaIds:
+              - 55555555-5555-4555-8555-000000000021
       responses:
         '200':
           description: Cập nhật thành công
@@ -149,6 +223,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000001
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  authorId: 22222222-2222-4222-8222-000000000001
+                  authorName: Nguyễn Văn Bình
+                  postType: NORMAL
+                  audience: BRANCH
+                  content: Chi 1 họp mặt chiều chủ nhật, mời cả nhà.
+                  media:
+                  - id: 55555555-5555-4555-8555-000000000021
+                    url: /api/v1/media/55555555-5555-4555-8555-000000000021/content
+                    mimeType: image/jpeg
+                    originalName: hop-chi-1.jpg
+                    fileSize: 245760
+                    createdAt: '2026-12-24T01:00:00Z'
+                  commentCount: 2
+                  reactionCount: 12
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -183,6 +278,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommentPage'
+              example:
+                success: true
+                data:
+                - id: 55555555-5555-4555-8555-000000000011
+                  postId: 55555555-5555-4555-8555-000000000001
+                  parentCommentId: null
+                  authorId: 22222222-2222-4222-8222-000000000002
+                  authorName: Nguyễn Thị Cúc
+                  content: Ảnh đẹp quá, năm sau con về sớm.
+                  createdAt: '2026-12-24T01:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '404': { $ref: './common.yaml#/components/responses/NotFound' }
@@ -199,6 +309,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CommentRequest'
+            example:
+              parentCommentId: null
+              content: Ảnh đẹp quá, năm sau con về sớm.
       responses:
         '201':
           description: Bình luận thành công
@@ -206,6 +319,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommentEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000011
+                  postId: 55555555-5555-4555-8555-000000000001
+                  parentCommentId: null
+                  authorId: 22222222-2222-4222-8222-000000000002
+                  authorName: Nguyễn Thị Cúc
+                  content: Ảnh đẹp quá, năm sau con về sớm.
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -240,6 +363,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReactionRequest'
+            example:
+              reactionType: LOVE
       responses:
         '200':
           description: Cập nhật cảm xúc thành công
@@ -247,6 +372,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReactionSummaryEnvelope'
+              example:
+                success: true
+                data:
+                  postId: 55555555-5555-4555-8555-000000000001
+                  total: 12
+                  myReaction: LOVE
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -282,6 +413,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementPage'
+              example:
+                success: true
+                data:
+                - id: 55555555-5555-4555-8555-000000000031
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: null
+                  title: Họp họ đầu năm 2027
+                  content: Mời bà con về nhà thờ họ lúc 8 giờ ngày 03/01/2027.
+                  isPinned: true
+                  pinnedAt: '2026-12-24T01:00:00Z'
+                  createdAt: '2026-12-24T01:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/MembershipRequired' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
@@ -297,6 +444,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AnnouncementRequest'
+            example:
+              branchId: null
+              title: Họp họ đầu năm 2027
+              content: Mời bà con về nhà thờ họ lúc 8 giờ ngày 03/01/2027.
+              isPinned: true
       responses:
         '201':
           description: Đăng thông báo thành công
@@ -304,6 +456,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000031
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: null
+                  title: Họp họ đầu năm 2027
+                  content: Mời bà con về nhà thờ họ lúc 8 giờ ngày 03/01/2027.
+                  isPinned: true
+                  pinnedAt: '2026-12-24T01:00:00Z'
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -326,6 +489,8 @@ paths:
               properties:
                 isPinned:
                   type: boolean
+            example:
+              isPinned: true
       responses:
         '200':
           description: Cập nhật trạng thái ghim thành công
@@ -333,6 +498,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000031
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: null
+                  title: Họp họ đầu năm 2027
+                  content: Mời bà con về nhà thờ họ lúc 8 giờ ngày 03/01/2027.
+                  isPinned: true
+                  pinnedAt: '2026-12-24T01:00:00Z'
+                  createdAt: '2026-12-24T01:00:00Z'
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '404': { $ref: './common.yaml#/components/responses/NotFound' }
@@ -362,7 +539,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationPage'
+              example:
+                success: true
+                data:
+                - id: 55555555-5555-4555-8555-000000000041
+                  notificationType: POST_COMMENTED
+                  title: Bình luận mới
+                  body: Nguyễn Thị Cúc đã bình luận bài viết của bạn.
+                  payload:
+                    postId: 55555555-5555-4555-8555-000000000001
+                    commentId: 55555555-5555-4555-8555-000000000011
+                  isRead: false
+                  readAt: null
+                  createdAt: '2026-12-24T01:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/AccountLocked' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   /notifications/unread-count:
@@ -382,6 +578,7 @@ paths:
                 data:
                   unreadCount: 3
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/AccountLocked' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   /notifications/{id}/read:
@@ -393,6 +590,7 @@ paths:
       summary: Đánh dấu một thông báo là đã đọc (FR-71)
       responses:
         '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '404': { $ref: './common.yaml#/components/responses/NotFound' }
@@ -406,16 +604,17 @@ paths:
       responses:
         '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: './common.yaml#/components/responses/AccountLocked' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   /notifications/stream-tickets:
     post:
       tags: [Notifications]
       operationId: issueStreamTicket
-      summary: Cấp vé kết nối SSE ngắn hạn (60 giây, dùng 1 lần)
+      summary: Cấp vé kết nối SSE ngắn hạn (hạn 60 giây, FR-73)
       description: |
         FR-73. Tránh truyền JWT trực tiếp trên URL khi mở `EventSource`.
-        Vé là JWT ngắn hạn có thời hạn 60 giây theo SRS mục 5.6 (ý dùng một lần là đề xuất cần chốt thêm).
+        Vé là JWT ngắn hạn có thời hạn 60 giây (SRS mục 5.6).
       responses:
         '201':
           description: Cấp vé thành công
@@ -517,6 +716,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MediaEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000021
+                  url: /api/v1/media/55555555-5555-4555-8555-000000000021/content
+                  mimeType: image/jpeg
+                  originalName: hop-chi-1.jpg
+                  fileSize: 245760
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -568,6 +776,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContentReportPage'
+              example:
+                success: true
+                data:
+                - id: 55555555-5555-4555-8555-000000000051
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  targetType: POST
+                  targetId: 55555555-5555-4555-8555-000000000001
+                  reporterId: 22222222-2222-4222-8222-000000000002
+                  reason: Quảng cáo bán hàng, không liên quan dòng họ.
+                  status: PENDING
+                  resolvedBy: null
+                  resolvedAt: null
+                  resolutionNote: null
+                  createdAt: '2026-12-24T01:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
@@ -582,6 +809,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ContentReportRequest'
+            example:
+              targetType: POST
+              targetId: 55555555-5555-4555-8555-000000000001
+              reason: Quảng cáo bán hàng, không liên quan dòng họ.
       responses:
         '201':
           description: Tạo báo cáo thành công (trạng thái `PENDING`)
@@ -589,6 +820,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContentReportEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000051
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  targetType: POST
+                  targetId: 55555555-5555-4555-8555-000000000001
+                  reporterId: 22222222-2222-4222-8222-000000000002
+                  reason: Quảng cáo bán hàng, không liên quan dòng họ.
+                  status: PENDING
+                  resolvedBy: null
+                  resolvedAt: null
+                  resolutionNote: null
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -614,6 +859,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ModerationDecisionRequest'
+            example:
+              action: HIDDEN
+              note: Nội dung quảng cáo.
       responses:
         '200':
           description: Xử lý báo cáo thành công
@@ -621,6 +869,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContentReportEnvelope'
+              example:
+                success: true
+                data:
+                  id: 55555555-5555-4555-8555-000000000051
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  targetType: POST
+                  targetId: 55555555-5555-4555-8555-000000000001
+                  reporterId: 22222222-2222-4222-8222-000000000002
+                  reason: Quảng cáo bán hàng, không liên quan dòng họ.
+                  status: HIDDEN
+                  resolvedBy: 22222222-2222-4222-8222-000000000001
+                  resolvedAt: '2026-12-24T03:20:00Z'
+                  resolutionNote: Nội dung quảng cáo.
+                  createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -649,17 +911,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContentReportPage'
+              example:
+                success: true
+                data:
+                - id: 55555555-5555-4555-8555-000000000051
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  targetType: POST
+                  targetId: 55555555-5555-4555-8555-000000000001
+                  reporterId: 22222222-2222-4222-8222-000000000002
+                  reason: Quảng cáo bán hàng, không liên quan dòng họ.
+                  status: PENDING
+                  resolvedBy: null
+                  resolvedAt: null
+                  resolutionNote: null
+                  createdAt: '2026-12-24T01:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
   # ================================================================
   # EVENTS, LUNAR CALENDAR & BACKUPS (FR-54 – FR-64, FR-86; Thùy Dương)
-  # Ghép từ docs/openapi/events-paths.yaml sau khi PR #5 đã gộp vào main
   # ================================================================
   /events:
     get:
-      summary: Danh sách sự kiện
+      operationId: listEvents
+      summary: Danh sách sự kiện (FR-54)
       tags:
       - Events
       parameters:
@@ -745,7 +1026,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     post:
-      summary: Tạo sự kiện
+      operationId: createEvent
+      summary: Tạo sự kiện (FR-54)
       tags:
       - Events
       requestBody:
@@ -814,7 +1096,8 @@ paths:
                 $ref: '#/components/schemas/Error'
   /events/{id}:
     get:
-      summary: Chi tiết sự kiện
+      operationId: getEvent
+      summary: Chi tiết sự kiện (FR-54)
       tags:
       - Events
       parameters:
@@ -865,7 +1148,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     put:
-      summary: Sửa sự kiện
+      operationId: updateEvent
+      summary: Sửa sự kiện (FR-54, FR-64)
       tags:
       - Events
       parameters:
@@ -928,7 +1212,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     delete:
-      summary: Xóa mềm sự kiện
+      operationId: deleteEvent
+      summary: Xóa mềm sự kiện (FR-54, FR-77)
       tags:
       - Events
       parameters:
@@ -982,7 +1267,8 @@ paths:
                 $ref: '#/components/schemas/Error'
   /events/{id}/rsvp:
     put:
-      summary: Đăng ký tham dự
+      operationId: rsvpEvent
+      summary: Đăng ký tham dự (FR-55)
       tags:
       - Events
       parameters:
@@ -1046,7 +1332,8 @@ paths:
                 $ref: '#/components/schemas/Error'
   /events/{id}/participants:
     get:
-      summary: Người tham dự
+      operationId: listParticipants
+      summary: Người tham dự (FR-55, FR-56)
       tags:
       - Events
       parameters:
@@ -1134,7 +1421,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     post:
-      summary: Thêm người tham dự
+      operationId: addParticipant
+      summary: Thêm người tham dự (FR-56)
       tags:
       - Events
       parameters:
@@ -1204,7 +1492,8 @@ paths:
                 $ref: '#/components/schemas/Error'
   /events/{id}/participants/{userId}:
     put:
-      summary: Điểm danh (đề xuất)
+      operationId: checkInParticipant
+      summary: Điểm danh (FR-56)
       tags:
       - Events
       parameters:
@@ -1273,7 +1562,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     delete:
-      summary: Gỡ người tham dự
+      operationId: removeParticipant
+      summary: Gỡ người tham dự (FR-56)
       tags:
       - Events
       parameters:
@@ -1333,7 +1623,8 @@ paths:
                 $ref: '#/components/schemas/Error'
   /events/{id}/media:
     get:
-      summary: Album ảnh sự kiện
+      operationId: listEventMedia
+      summary: Album ảnh sự kiện (FR-57)
       tags:
       - Events
       parameters:
@@ -1421,7 +1712,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     post:
-      summary: Tải ảnh sự kiện
+      operationId: uploadEventMedia
+      summary: Tải ảnh sự kiện (FR-57)
       tags:
       - Events
       parameters:
@@ -1504,9 +1796,10 @@ paths:
                 $ref: '#/components/schemas/Error'
   /families/{id}/calendar:
     get:
-      summary: Lịch tháng âm dương
+      operationId: getFamilyCalendar
+      summary: Lịch tháng âm dương (FR-63)
       tags:
-      - Events
+      - Calendar
       parameters:
       - name: id
         in: path
@@ -1571,9 +1864,10 @@ paths:
                 $ref: '#/components/schemas/Error'
   /families/{id}/death-anniversaries:
     get:
-      summary: Danh sách ngày giỗ, mặc định 12 tháng tới
+      operationId: listDeathAnniversaries
+      summary: Danh sách ngày giỗ, mặc định 12 tháng tới (FR-61, FR-62)
       tags:
-      - Events
+      - Calendar
       parameters:
       - name: id
         in: path
@@ -1655,9 +1949,10 @@ paths:
                 $ref: '#/components/schemas/Error'
   /calendar/convert:
     get:
-      summary: 'Đổi ngày: gửi solarDate HOẶC đủ lunarDay, lunarMonth, lunarYear'
+      operationId: convertCalendarDate
+      summary: 'Đổi ngày: gửi solarDate hoặc đủ lunarDay, lunarMonth, lunarYear (FR-59, FR-60)'
       tags:
-      - Events
+      - Calendar
       parameters:
       - name: solarDate
         in: query
@@ -1728,9 +2023,10 @@ paths:
                 $ref: '#/components/schemas/Error'
   /admin/backups:
     get:
-      summary: Danh sách bản sao lưu
+      operationId: listBackups
+      summary: Danh sách bản sao lưu (FR-86)
       tags:
-      - Events
+      - Backups
       responses:
         '200':
           description: Thành công
@@ -1768,9 +2064,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     post:
-      summary: Tạo bản sao lưu
+      operationId: createBackup
+      summary: Tạo bản sao lưu (FR-86)
       tags:
-      - Events
+      - Backups
       responses:
         '201':
           description: Thành công
@@ -1813,9 +2110,10 @@ paths:
                 $ref: '#/components/schemas/Error'
   /admin/restores:
     post:
-      summary: Khôi phục từ bản sao lưu
+      operationId: restoreBackup
+      summary: Khôi phục từ bản sao lưu (FR-86)
       tags:
-      - Events
+      - Backups
       requestBody:
         required: true
         content:
@@ -2028,10 +2326,10 @@ components:
 
     NotificationResponse:
       type: object
-      required: [id, type, title, isRead, createdAt]
+      required: [id, notificationType, title, isRead, createdAt]
       properties:
         id: { $ref: './common.yaml#/components/schemas/UuidId' }
-        type: { type: string, description: Xem docs/requirements/notification-types.md }
+        notificationType: { type: string, description: Xem docs/requirements/notification-types.md }
         title: { type: string }
         body: { type: string, nullable: true }
         payload:
@@ -2198,7 +2496,7 @@ components:
                   type: integer
                   minimum: 0
 
-    # --- Schemas Sự kiện, Lịch âm & Sao lưu (ghép từ events-paths.yaml)
+    # --- Schemas Sự kiện, Lịch âm & Sao lưu
     LunarDate:
       type: object
       properties:
