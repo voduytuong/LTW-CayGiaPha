@@ -1,460 +1,1061 @@
 openapi: 3.0.3
-
 info:
-  title: Heritage Directory and Dashboard API
-  version: 1.1.0
+  title: Cây gia phả tương tác – API Gia nhập, Danh bạ, Di sản và Thống kê
+  version: 1.2.0
   description: |
-    API tài khoản thành viên, yêu cầu gia nhập, danh bạ, di sản
-    và thống kê.
+    Tài khoản dòng họ, gia nhập và thống kê: Người 2 (FR-10 đến FR-15, FR-80 đến FR-83; UC06, UC18, UC22, UC26). Danh bạ và di sản: Người 3 (FR-44 đến FR-53; UC09, UC10, UC12, UC23).
 
+    Theo SRS mục 5.4 đến 5.6, Bảng 5.3 và 5.4. Tạo mới trả 201, đọc, sửa hoặc xóa trả 200; xóa trả data null. Danh sách phân trang có thêm page, size, totalElements, totalPages cạnh data. Dòng họ, chi họ nằm ở genealogy.yaml; tệp tải lên ở community-events.yaml.
+
+    Kiểm tra JWT, tư cách và phạm vi quản lý theo FR-08, SRS-07. ID thuộc dòng họ khác trả 403 PERM_001, ID không tồn tại trả 404 NOT_FOUND_001 (SRS-06). Thao tác ghi đi cùng nhật ký kiểm toán trong một giao dịch.
+
+    Lọc tại máy chủ trước khi trả dữ liệu. NFR-25 đến NFR-27 áp dụng cho cả danh sách và chi tiết. Thành viên xem nghề, học vấn và tỉnh/thành của người còn sống từ 16 tuổi, ẩn nơi sinh, ghi chú, ngày sinh đầy đủ và thông tin liên hệ. Với trẻ dưới 16 tuổi, kể cả đã mất, chỉ hiện tên, quan hệ và năm sinh. Không thu nguyên nhân mất. Trưởng chi và Trưởng họ xem đủ thông tin trong phạm vi quản lý.
 servers:
-  - url: /api/v1
-    description: API version 1
-
+- url: /api/v1
+  description: Qua Nginx, cùng địa chỉ với giao diện
 tags:
-- name: Family Accounts
-  description: Tài khoản và vai trò trong dòng họ
-- name: Join Requests
-  description: Xin gia nhập và duyệt thành viên
-- name: Dashboard
-  description: Thống kê và báo cáo
+- name: Tài khoản dòng họ
+  description: Tài khoản và vai trò trong dòng họ (FR-13 đến FR-15)
+- name: Gia nhập
+  description: Xin gia nhập và duyệt thành viên (FR-10 đến FR-13)
+- name: Thống kê
+  description: Thống kê và báo cáo (FR-80 đến FR-83)
 - name: Danh bạ
+  description: Danh bạ, nghề nghiệp, học vấn (FR-44 đến FR-48)
 - name: Di sản
-
+  description: Tài liệu, câu chuyện, ảnh, người tiêu biểu (FR-49 đến FR-53)
 security:
-  - bearerAuth: []
-
+- bearerAuth: []
 paths:
   /families/{id}/accounts:
     get:
-      tags: [Family Accounts]
-      summary: Danh sách tài khoản thuộc dòng họ
+      tags:
+      - Tài khoản dòng họ
+      operationId: listFamilyAccounts
+      summary: FR-15, FR-13 · Danh sách tài khoản thuộc dòng họ
+      description: UC22, UC18. Trưởng họ và Quản trị viên xem cả dòng họ. Trưởng chi chỉ xem tài khoản trong chi
+        được gán và các chi con, để gắn hồ sơ (FR-13). Chỉ trả tài khoản đang ở trạng thái `APPROVED`.
       parameters:
-        - $ref: '#/components/parameters/Id'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Size'
+      - name: id
+        in: path
+        required: true
+        description: UUID của dòng họ.
+        schema:
+          type: string
+          format: uuid
+        example: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+      - name: q
+        in: query
+        required: false
+        description: Họ tên không dấu hoặc email.
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        description: Lọc theo vai trò trong dòng họ.
+        schema:
+          type: string
+          enum:
+          - MEMBER
+          - BRANCH_ADMIN
+      - name: branchId
+        in: query
+        required: false
+        description: Lọc theo chi quản lý.
+        schema:
+          type: string
+          format: uuid
+      - name: linked
+        in: query
+        required: false
+        description: 'true: đã gắn hồ sơ; false: chưa gắn.'
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
       responses:
         '200':
-          description: Danh sách tài khoản và vai trò trong dòng họ
+          description: Danh sách tài khoản và vai trò
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        type: object
-                        properties:
-                          items:
-                            type: array
-                            items:
-                              $ref: '#/components/schemas/FamilyAccount'
-                          page:
-                            type: integer
-                          size:
-                            type: integer
-                          totalElements:
-                            type: integer
-                          totalPages:
-                            type: integer
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FamilyAccount'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - userId: 22222222-2222-4222-8222-000000000001
+                  fullName: Nguyễn Văn Bình
+                  email: binh.nv@example.com
+                  role: BRANCH_ADMIN
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  branchName: Chi 1
+                  isFamilyHead: false
+                  personId: 11111111-2222-4333-8444-000000000011
+                  personName: Nguyễn Văn Bình
+                  accountStatus: ACTIVE
+                - userId: 22222222-2222-4222-8222-000000000002
+                  fullName: Trần Gia Bảo
+                  email: bao.tg@example.com
+                  role: MEMBER
+                  branchId: null
+                  branchName: null
+                  isFamilyHead: false
+                  personId: null
+                  personName: null
+                  accountStatus: ACTIVE
+                page: 0
+                size: 20
+                totalElements: 2
+                totalPages: 1
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
-
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
   /families/{id}/accounts/{userId}/role:
     patch:
-      tags: [Family Accounts]
-      summary: Thay đổi vai trò tài khoản trong dòng họ
+      tags:
+      - Tài khoản dòng họ
+      operationId: changeAccountRole
+      summary: FR-14 · Bổ nhiệm, thu quyền trưởng chi
+      description: UC22. Chỉ Trưởng họ và Quản trị viên. Chọn `BRANCH_ADMIN` thì bắt buộc có `branchId`; chọn `MEMBER`
+        thì `branchId` là null. Bổ nhiệm Trưởng họ làm ở `PUT /admin/users/{id}/membership` (SRS-17). Có hiệu lực
+        ngay ở yêu cầu kế tiếp, ghi nhật ký `ROLE_CHANGED`, gửi thông báo cho người được đổi (FR-72).
       parameters:
-        - $ref: '#/components/parameters/Id'
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: id
+        in: path
+        required: true
+        description: UUID của dòng họ.
+        schema:
+          type: string
+          format: uuid
+        example: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+      - name: userId
+        in: path
+        required: true
+        description: UUID của tài khoản cần đổi vai trò.
+        schema:
+          type: string
+          format: uuid
+        example: 22222222-2222-4222-8222-000000000002
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [role]
-              properties:
-                role:
-                  type: string
-                  enum: [MEMBER, BRANCH_ADMIN]
-                branchId:
-                  type: string
-                  format: uuid
-                  nullable: true
+              $ref: '#/components/schemas/ChangeAccountRoleRequest'
+            examples:
+              appoint:
+                summary: Bổ nhiệm Trưởng chi
+                value:
+                  role: BRANCH_ADMIN
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+              revoke:
+                summary: Thu quyền Trưởng chi
+                value:
+                  role: MEMBER
+                  branchId: null
       responses:
         '200':
-          description: Cập nhật vai trò thành công
+          description: Đã đổi vai trò
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/FamilyAccount'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/FamilyAccount'
+              example:
+                success: true
+                data:
+                  userId: 22222222-2222-4222-8222-000000000002
+                  fullName: Trần Gia Bảo
+                  email: bao.tg@example.com
+                  role: BRANCH_ADMIN
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  branchName: Chi 1
+                  isFamilyHead: false
+                  personId: null
+                  personName: null
+                  accountStatus: ACTIVE
         '400':
-          $ref: '#/components/responses/ValidationError'
+          description: Vai trò không hợp lệ hoặc thiếu chi quản lý.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              examples:
+                VALID_001:
+                  summary: Dữ liệu không hợp lệ
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        branchId: Bắt buộc chọn chi khi bổ nhiệm Trưởng chi
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Hd404'
         '409':
-          $ref: '#/components/responses/Conflict'
-
+          description: Không đổi được vai trò.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd409Payload'
+              examples:
+                FAMILY_HEAD:
+                  summary: Không thu quyền của Trưởng họ ở trang này
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Không thu quyền của Trưởng họ ở trang này
+                      details: null
+        '500':
+          $ref: '#/components/responses/Hd500'
   /persons/{id}/account:
     put:
-      tags: [Family Accounts]
-      summary: Gắn hoặc thay thế tài khoản liên kết với hồ sơ
-      description: |
-        API được thống nhất bổ sung theo góp ý nhóm.
-        Khi thay tài khoản cũ, hệ thống phải khóa tài khoản cũ
-        và lưu lock_reason theo FR-13.
+      tags:
+      - Tài khoản dòng họ
+      operationId: linkPersonAccount
+      summary: FR-13 · Gắn hoặc thay tài khoản cho hồ sơ
+      description: UC18. Trưởng chi trong phạm vi chi, Trưởng họ, Quản trị viên. Tài khoản mới phải ở trạng thái
+        `APPROVED` cùng dòng họ và chưa gắn hồ sơ nào. Hồ sơ đang gắn tài khoản khác thì bắt buộc có `reason`; tài
+        khoản cũ bị khóa với lý do đó và mọi phiên bị thu hồi. Tất cả nằm trong một giao dịch, có ghi nhật ký.
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: id
+        in: path
+        required: true
+        description: UUID của hồ sơ thành viên (person).
+        schema:
+          type: string
+          format: uuid
+        example: 11111111-2222-4333-8444-000000000011
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReplacePersonAccountRequest'
+              $ref: '#/components/schemas/LinkPersonAccountRequest'
+            examples:
+              link:
+                summary: Gắn lần đầu
+                value:
+                  userId: 22222222-2222-4222-8222-000000000002
+              replace:
+                summary: Thay tài khoản đã mất
+                value:
+                  userId: 22222222-2222-4222-8222-000000000002
+                  reason: Người dùng mất quyền vào tài khoản cũ
       responses:
         '200':
-          description: Gắn hoặc thay tài khoản thành công
+          description: Đã gắn tài khoản
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/PersonAccountLink'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/PersonAccountLink'
+              example:
+                success: true
+                data:
+                  personId: 11111111-2222-4333-8444-000000000011
+                  userId: 22222222-2222-4222-8222-000000000002
+                  previousUserId: 22222222-2222-4222-8222-000000000001
+                  previousUserLocked: true
         '400':
-          $ref: '#/components/responses/ValidationError'
+          description: Thiếu lý do khi thay tài khoản, hoặc hồ sơ dưới 16 tuổi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              examples:
+                REASON_REQUIRED:
+                  summary: Thiếu lý do
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        reason: Bắt buộc nhập lý do khi thay tài khoản
+                UNDER_16:
+                  summary: Hồ sơ dưới 16 tuổi
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        id: Không gắn tài khoản cho người dưới 16 tuổi
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Hd404'
         '409':
-          $ref: '#/components/responses/Conflict'
-
+          description: Tài khoản không đủ điều kiện gắn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd409Payload'
+              examples:
+                ACCOUNT_LINKED:
+                  summary: Tài khoản này đã gắn với hồ sơ khác
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Tài khoản này đã gắn với hồ sơ khác
+                      details: null
+                NOT_APPROVED:
+                  summary: Tài khoản này chưa được duyệt vào dòng họ
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Tài khoản này chưa được duyệt vào dòng họ
+                      details: null
+        '500':
+          $ref: '#/components/responses/Hd500'
   /join-requests:
     get:
-      tags: [Join Requests]
-      summary: Danh sách yêu cầu gia nhập
-      description: |
-        Chính sách duyệt theo khóa cấu hình membership.approval_mode:
-        - MANUAL (mặc định): Trưởng họ được duyệt yêu cầu trong toàn dòng họ;
-          Trưởng chi được duyệt yêu cầu thuộc chi họ mình quản lý.
-        - FAMILY_HEAD_ONLY: chỉ Trưởng họ được duyệt; Trưởng chi nhận
-          403 với mã lỗi PERM_001.
-        Không có tự động duyệt.
+      tags:
+      - Gia nhập
+      operationId: listJoinRequests
+      summary: FR-11 · Danh sách yêu cầu gia nhập
+      description: 'UC18. Trả yêu cầu trong phạm vi của người gọi. Theo khóa cấu hình `membership.approval_mode`
+        (FR-87, SRS-09): `MANUAL` (mặc định) thì Trưởng họ duyệt cả dòng họ, Trưởng chi duyệt yêu cầu gửi vào chi
+        được gán và các chi con; `FAMILY_HEAD_ONLY` thì chỉ Trưởng họ được duyệt, Trưởng chi nhận 403 `PERM_001`.
+        Không có tự động duyệt.'
       parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [PENDING, APPROVED, REJECTED, CANCELLED, REMOVED]
-        - name: familyId
-          in: query
-          schema:
-            type: string
-            format: uuid
-        - name: branchId
-          in: query
-          schema:
-            type: string
-            format: uuid
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Size'
+      - name: status
+        in: query
+        required: false
+        description: Trạng thái yêu cầu.
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - CANCELLED
+          - REMOVED
+          default: PENDING
+      - name: branchId
+        in: query
+        required: false
+        description: Lọc theo chi được gửi vào.
+        schema:
+          type: string
+          format: uuid
+      - name: familyId
+        in: query
+        required: false
+        description: Chỉ Quản trị viên dùng. Người khác luôn xem dòng họ của mình.
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
       responses:
         '200':
-          description: Danh sách yêu cầu gia nhập có thông tin phân trang
+          description: Danh sách yêu cầu kèm thông tin người xin
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        type: object
-                        properties:
-                          items:
-                            type: array
-                            items:
-                              $ref: '#/components/schemas/JoinRequest'
-                          page:
-                            type: integer
-                          size:
-                            type: integer
-                          totalElements:
-                            type: integer
-                          totalPages:
-                            type: integer
-        '403':
-          description: |
-            Không đủ quyền xem yêu cầu. Ở chế độ FAMILY_HEAD_ONLY,
-            Trưởng chi nhận mã lỗi PERM_001.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JoinRequestSummary'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
               example:
-                success: false
-                error:
-                  code: PERM_001
-                  message: Bạn không có quyền thực hiện thao tác này.
-                  details: null
-
+                success: true
+                data:
+                - id: 33333333-3333-4333-8333-000000000018
+                  userId: 22222222-2222-4222-8222-000000000003
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  familyName: Dòng họ Nguyễn
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  branchName: Chi 1
+                  role: MEMBER
+                  status: PENDING
+                  message: Cháu là con chú Bình ở Chi 1, xin vào dòng họ.
+                  rejectReason: null
+                  reviewedBy: null
+                  reviewedAt: null
+                  createdAt: '2026-12-22T02:15:00Z'
+                  applicant:
+                    fullName: Nguyễn Minh An
+                    email: an@example.com
+                    dateOfBirth: '2001-05-01'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
     post:
-      tags: [Join Requests]
-      summary: Gửi yêu cầu gia nhập dòng họ hoặc chi họ
-      description: Người xin gia nhập chưa thuộc dòng họ nào và không phải Quản trị viên.
+      tags:
+      - Gia nhập
+      operationId: createJoinRequest
+      summary: FR-10, FR-12 · Gửi yêu cầu gia nhập
+      description: UC06. Người gửi chưa thuộc dòng họ nào và không phải Quản trị viên (SRS-14). `joinCode` là mã
+        dòng họ hoặc mã chi; mã chi thì yêu cầu vào phạm vi duyệt của trưởng chi đó. Hệ thống báo cho Trưởng chi
+        của chi đó và Trưởng họ. API này không yêu cầu đã thuộc dòng họ nên không trả `PERM_002`; Quản trị viên
+        nhận `PERM_001`.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateJoinRequest'
+            examples:
+              branch:
+                summary: Xin vào Chi 1
+                value:
+                  joinCode: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  message: Cháu là con chú Bình ở Chi 1, xin vào dòng họ.
       responses:
         '201':
-          description: Gửi yêu cầu thành công
+          description: Đã gửi yêu cầu, trạng thái PENDING
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/JoinRequest'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/JoinRequest'
+              example:
+                success: true
+                data:
+                  id: 33333333-3333-4333-8333-000000000018
+                  userId: 22222222-2222-4222-8222-000000000003
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  familyName: Dòng họ Nguyễn
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  branchName: Chi 1
+                  role: MEMBER
+                  status: PENDING
+                  message: Cháu là con chú Bình ở Chi 1, xin vào dòng họ.
+                  rejectReason: null
+                  reviewedBy: null
+                  reviewedAt: null
+                  createdAt: '2026-12-22T02:15:00Z'
         '400':
-          $ref: '#/components/responses/ValidationError'
+          description: Mã không phải UUID hoặc lời nhắn quá dài.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              examples:
+                VALID_001:
+                  summary: Dữ liệu không hợp lệ
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        joinCode: Mã dòng họ hoặc mã chi không đúng định dạng
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Hd404'
         '409':
-          $ref: '#/components/responses/Conflict'
-
+          description: Đã thuộc dòng họ hoặc đang có yêu cầu chờ (FR-12).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd409Payload'
+              examples:
+                PENDING_EXISTS:
+                  summary: Bạn đang có một yêu cầu chờ duyệt
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Bạn đang có một yêu cầu chờ duyệt
+                      details: null
+                ALREADY_MEMBER:
+                  summary: Bạn đã thuộc một dòng họ
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Bạn đã thuộc một dòng họ
+                      details: null
+        '500':
+          $ref: '#/components/responses/Hd500'
   /join-requests/{id}:
     get:
-      tags: [Join Requests]
-      summary: Chi tiết yêu cầu gia nhập và hồ sơ trùng khớp
+      tags:
+      - Gia nhập
+      operationId: getJoinRequest
+      summary: FR-11, FR-13 · Chi tiết yêu cầu và hồ sơ gợi ý
+      description: 'UC18. `matchingPersons` là các hồ sơ trong dòng họ trùng họ tên (không phân biệt dấu) và ngày
+        sinh, đã bỏ người dưới 16 tuổi và hồ sơ đã gắn tài khoản. Người xin xem được yêu cầu của mình nhưng `matchingPersons`
+        luôn rỗng. Theo khóa cấu hình `membership.approval_mode` (FR-87, SRS-09): `MANUAL` (mặc định) thì Trưởng
+        họ duyệt cả dòng họ, Trưởng chi duyệt yêu cầu gửi vào chi được gán và các chi con; `FAMILY_HEAD_ONLY` thì
+        chỉ Trưởng họ được duyệt, Trưởng chi nhận 403 `PERM_001`. Không có tự động duyệt.'
       parameters:
-        - $ref: '#/components/parameters/Id'
+      - name: id
+        in: path
+        required: true
+        description: UUID của yêu cầu gia nhập.
+        schema:
+          type: string
+          format: uuid
+        example: 33333333-3333-4333-8333-000000000018
       responses:
         '200':
-          description: Chi tiết yêu cầu và danh sách hồ sơ gợi ý
+          description: Chi tiết yêu cầu
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/JoinRequestDetail'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/JoinRequestDetail'
+              example:
+                success: true
+                data:
+                  id: 33333333-3333-4333-8333-000000000018
+                  userId: 22222222-2222-4222-8222-000000000003
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  familyName: Dòng họ Nguyễn
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  branchName: Chi 1
+                  role: MEMBER
+                  status: PENDING
+                  message: Cháu là con chú Bình ở Chi 1, xin vào dòng họ.
+                  rejectReason: null
+                  reviewedBy: null
+                  reviewedAt: null
+                  createdAt: '2026-12-22T02:15:00Z'
+                  applicant:
+                    fullName: Nguyễn Minh An
+                    email: an@example.com
+                    dateOfBirth: '2001-05-01'
+                  matchingPersons:
+                  - personId: 11111111-2222-4333-8444-000000000012
+                    fullName: Nguyễn Minh An
+                    dateOfBirth: '2001-05-01'
+                    branchName: Chi 1
+                    generation: 4
+                    parentNames:
+                    - Nguyễn Văn Bình
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
-
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
     patch:
-      tags: [Join Requests]
-      summary: Duyệt, từ chối hoặc người gửi hủy yêu cầu gia nhập
-      description: |
-        Quyền duyệt theo khóa cấu hình membership.approval_mode:
-        - MANUAL (mặc định): Trưởng họ được duyệt hoặc từ chối yêu cầu
-          trong toàn dòng họ; Trưởng chi được duyệt hoặc từ chối yêu cầu
-          thuộc chi họ mình quản lý.
-        - FAMILY_HEAD_ONLY: chỉ Trưởng họ được duyệt hoặc từ chối;
-          Trưởng chi nhận 403 với mã lỗi PERM_001.
-        Khi APPROVED có thể chọn personId để gắn hồ sơ.
-        Khi REJECTED bắt buộc rejectReason.
-        Người gửi có thể gửi status CANCELLED.
-        Không thể gắn hồ sơ của người dưới 16 tuổi hoặc hồ sơ
-        đã liên kết tài khoản khác.
+      tags:
+      - Gia nhập
+      operationId: reviewJoinRequest
+      summary: FR-10, FR-11, FR-13 · Duyệt, từ chối hoặc hủy yêu cầu
+      description: 'UC18, UC06. `APPROVED`, `REJECTED` dành cho người quản lý; `CANCELLED` chỉ dành cho người gửi
+        khi yêu cầu còn `PENDING`. Khi duyệt có thể chọn `personId` để gắn hồ sơ. Khi từ chối bắt buộc có `rejectReason`.
+        Có hiệu lực ngay ở yêu cầu kế tiếp, không cần đăng nhập lại; đẩy sự kiện `membership-changed` cho người
+        xin và `pending-count` cho người quản lý. Theo khóa cấu hình `membership.approval_mode` (FR-87, SRS-09):
+        `MANUAL` (mặc định) thì Trưởng họ duyệt cả dòng họ, Trưởng chi duyệt yêu cầu gửi vào chi được gán và các
+        chi con; `FAMILY_HEAD_ONLY` thì chỉ Trưởng họ được duyệt, Trưởng chi nhận 403 `PERM_001`. Không có tự động
+        duyệt.'
       parameters:
-        - $ref: '#/components/parameters/Id'
+      - name: id
+        in: path
+        required: true
+        description: UUID của yêu cầu gia nhập.
+        schema:
+          type: string
+          format: uuid
+        example: 33333333-3333-4333-8333-000000000018
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ReviewJoinRequest'
+            examples:
+              approve:
+                summary: Duyệt và gắn hồ sơ
+                value:
+                  status: APPROVED
+                  personId: 11111111-2222-4333-8444-000000000012
+              reject:
+                summary: Từ chối
+                value:
+                  status: REJECTED
+                  rejectReason: Chưa xác nhận được quan hệ, mời liên hệ Trưởng chi.
+              cancel:
+                summary: Người gửi hủy
+                value:
+                  status: CANCELLED
       responses:
         '200':
-          description: Xử lý yêu cầu thành công
+          description: Yêu cầu sau khi xử lý
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/JoinRequest'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '403':
-          description: |
-            Không đủ quyền duyệt hoặc từ chối yêu cầu. Ở chế độ
-            FAMILY_HEAD_ONLY, Trưởng chi nhận mã lỗi PERM_001.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/JoinRequest'
               example:
-                success: false
-                error:
-                  code: PERM_001
-                  message: Bạn không có quyền thực hiện thao tác này.
-                  details: null
+                success: true
+                data:
+                  id: 33333333-3333-4333-8333-000000000018
+                  userId: 22222222-2222-4222-8222-000000000003
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  familyName: Dòng họ Nguyễn
+                  branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                  branchName: Chi 1
+                  role: MEMBER
+                  status: APPROVED
+                  message: Cháu là con chú Bình ở Chi 1, xin vào dòng họ.
+                  rejectReason: null
+                  reviewedBy: 22222222-2222-4222-8222-000000000001
+                  reviewedAt: '2026-12-22T08:30:00Z'
+                  createdAt: '2026-12-22T02:15:00Z'
+        '400':
+          description: Thiếu lý do từ chối, hoặc hồ sơ được chọn dưới 16 tuổi. Yêu cầu vẫn PENDING.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              examples:
+                REASON_REQUIRED:
+                  summary: Thiếu lý do từ chối
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        rejectReason: Bắt buộc nhập lý do từ chối
+                UNDER_16:
+                  summary: Hồ sơ dưới 16 tuổi
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        personId: Không gắn tài khoản cho người dưới 16 tuổi
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/Hd404'
         '409':
-          $ref: '#/components/responses/Conflict'
-
+          description: Yêu cầu đã được xử lý, hoặc hồ sơ đã gắn tài khoản khác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd409Payload'
+              examples:
+                ALREADY_REVIEWED:
+                  summary: Yêu cầu này đã được xử lý
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Yêu cầu này đã được xử lý
+                      details: null
+                PERSON_LINKED:
+                  summary: Hồ sơ này đã gắn với tài khoản khác
+                  value:
+                    success: false
+                    error:
+                      code: CONFLICT_001
+                      message: Hồ sơ này đã gắn với tài khoản khác
+                      details: null
+        '500':
+          $ref: '#/components/responses/Hd500'
   /dashboard/statistics:
     get:
-      tags: [Dashboard]
-      summary: Xem thống kê dòng họ
+      tags:
+      - Thống kê
+      operationId: getStatistics
+      summary: FR-80, FR-81 · Thống kê dòng họ
+      description: UC26. Trưởng họ và Quản trị viên xem cả dòng họ hoặc một chi. Trưởng chi chỉ xem chi được gán
+        và các chi con; bỏ `branchId` thì trả số liệu của chi mình. Nghề nghiệp và nơi ở chỉ tính người còn sống
+        từ 16 tuổi (NFR-26).
       parameters:
-        - name: familyId
-          in: query
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: branchId
-          in: query
-          schema:
-            type: string
-            format: uuid
+      - name: familyId
+        in: query
+        required: true
+        description: Dòng họ cần xem.
+        schema:
+          type: string
+          format: uuid
+      - name: branchId
+        in: query
+        required: false
+        description: Chi cần xem, gồm cả chi con.
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
-          description: Dữ liệu thống kê thành viên, chi họ và hoạt động
+          description: Số liệu thống kê
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/DashboardStatistics'
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/DashboardStatistics'
+              example:
+                success: true
+                data:
+                  familyId: 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64
+                  branchId: null
+                  totalMembers: 128
+                  livingMembers: 97
+                  deceasedMembers: 31
+                  totalGenerations: 5
+                  totalBranches: 3
+                  membersByGender:
+                  - gender: MALE
+                    memberCount: 66
+                  - gender: FEMALE
+                    memberCount: 61
+                  - gender: OTHER
+                    memberCount: 1
+                  membersByGeneration:
+                  - generation: 1
+                    memberCount: 2
+                  - generation: 2
+                    memberCount: 9
+                  - generation: 3
+                    memberCount: 34
+                  - generation: 4
+                    memberCount: 52
+                  - generation: 5
+                    memberCount: 31
+                  membersByBranch:
+                  - branchId: a1b2c3d4-e5f6-4789-8abc-123456789001
+                    branchName: Chi 1
+                    memberCount: 60
+                  - branchId: null
+                    branchName: Chưa có chi
+                    memberCount: 68
+                  membersByProfession:
+                  - profession: Nông nghiệp
+                    memberCount: 21
+                  - profession: Giáo viên
+                    memberCount: 14
+                  membersByProvince:
+                  - province: Đồng Tháp
+                    memberCount: 38
+                  - province: Cần Thơ
+                    memberCount: 9
+                  activities:
+                    postsByWeek:
+                    - weekStart: '2026-11-02'
+                      postCount: 3
+                    - weekStart: '2026-11-09'
+                      postCount: 5
+                    - weekStart: '2026-11-16'
+                      postCount: 2
+                    - weekStart: '2026-11-23'
+                      postCount: 6
+                    - weekStart: '2026-11-30'
+                      postCount: 4
+                    - weekStart: '2026-12-07'
+                      postCount: 8
+                    - weekStart: '2026-12-14'
+                      postCount: 5
+                    - weekStart: '2026-12-21'
+                      postCount: 7
+                    upcomingEvents:
+                    - eventId: 44444444-4444-4444-8444-000000000001
+                      title: Họp họ đầu năm
+                      startAt: '2027-01-03T01:00:00Z'
+                      attendingCount: 42
+                    attendanceRate: 81.0
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
-
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
   /dashboard/reports/members:
     get:
-      tags: [Dashboard]
-      summary: Xuất danh sách thành viên dạng CSV
-      description: |
-        Xuất dữ liệu thành viên theo FR-82. Tệp CSV được mã hóa UTF-8
-        và có BOM để hỗ trợ hiển thị tiếng Việt. Không bao gồm thông tin
-        liên hệ cá nhân như email hoặc số điện thoại.
+      tags:
+      - Thống kê
+      operationId: exportMembersCsv
+      summary: FR-82 · Xuất danh sách thành viên dạng CSV
+      description: UC26. CSV mã hóa UTF-8 có BOM để mở đúng tiếng Việt trong Excel. Không có email, số điện thoại,
+        địa chỉ chi tiết (NFR-29). Phạm vi như `GET /dashboard/statistics`. Có ghi nhật ký.
       parameters:
-        - name: familyId
-          in: query
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: branchId
-          in: query
-          schema:
-            type: string
-            format: uuid
+      - name: familyId
+        in: query
+        required: true
+        description: Dòng họ cần xuất.
+        schema:
+          type: string
+          format: uuid
+      - name: branchId
+        in: query
+        required: false
+        description: Chi cần xuất, gồm cả chi con.
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
-          description: Tệp CSV UTF-8 có BOM, không chứa thông tin liên hệ cá nhân
+          description: Tệp CSV UTF-8 có BOM
           headers:
             Content-Disposition:
-              description: Tên tệp CSV được tải xuống
+              description: Tên tệp tải xuống.
               schema:
                 type: string
+              example: attachment; filename="thanh-vien.csv"
           content:
             text/csv:
               schema:
                 type: string
-                format: binary
+              example: |
+                Họ tên,Giới tính,Năm sinh,Năm mất,Đời,Chi
+                Nguyễn Văn Bình,Nam,1970,,3,Chi 1
         '400':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/Hd403'
         '404':
-          $ref: '#/components/responses/NotFound'
-
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
   /dashboard/reports/{type}/pdf:
     get:
-      tags: [Dashboard]
-      summary: Xuất báo cáo PDF
-      description: Chỉ hỗ trợ ba loại báo cáo Gia phả, Cộng đồng và Sự kiện.
+      tags:
+      - Thống kê
+      operationId: exportReportPdf
+      summary: FR-83 · Xuất báo cáo PDF
+      description: 'UC26. Ba loại báo cáo: `genealogy` (Gia phả), `community` (Cộng đồng), `events` (Sự kiện). PDF
+        nhúng phông có dấu tiếng Việt, không in thông tin liên hệ và địa chỉ chi tiết (NFR-29). Phạm vi như `GET
+        /dashboard/statistics`. Có ghi nhật ký.'
       parameters:
-        - name: type
-          in: path
-          required: true
-          schema:
-            type: string
-            enum: [genealogy, community, events]
-        - name: familyId
-          in: query
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: branchId
-          in: query
-          schema:
-            type: string
-            format: uuid
-        - name: from
-          in: query
-          required: true
-          description: Ngày bắt đầu khoảng thống kê
-          schema:
-            type: string
-            format: date
-        - name: to
-          in: query
-          required: true
-          description: Ngày kết thúc khoảng thống kê
-          schema:
-            type: string
-            format: date
+      - name: type
+        in: path
+        required: true
+        description: Loại báo cáo.
+        schema:
+          type: string
+          enum:
+          - genealogy
+          - community
+          - events
+        example: genealogy
+      - name: familyId
+        in: query
+        required: true
+        description: Dòng họ cần xuất.
+        schema:
+          type: string
+          format: uuid
+      - name: branchId
+        in: query
+        required: false
+        description: Chi cần xuất, gồm cả chi con.
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        description: Từ ngày, dùng cho báo cáo Cộng đồng và Sự kiện.
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        description: Đến ngày, không trước from.
+        schema:
+          type: string
+          format: date
       responses:
         '200':
-          description: Tệp PDF báo cáo
+          description: Tệp PDF
+          headers:
+            Content-Disposition:
+              description: Tên tệp tải xuống.
+              schema:
+                type: string
+              example: attachment; filename="bao-cao-gia-pha.pdf"
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
         '400':
-          $ref: '#/components/responses/ValidationError'
+          description: Loại báo cáo hoặc khoảng ngày không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              examples:
+                VALID_001:
+                  summary: Dữ liệu không hợp lệ
+                  value:
+                    success: false
+                    error:
+                      code: VALID_001
+                      message: Dữ liệu không hợp lệ
+                      details:
+                        type: Chỉ nhận genealogy, community, events
+        '401':
+          $ref: '#/components/responses/Hd401'
         '403':
-          $ref: '#/components/responses/Forbidden'
-
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
   /directory/members:
     get:
       tags:
@@ -549,6 +1150,7 @@ paths:
                   relationships:
                   - fullName: Lâm An
                     relationship: Mẹ
+                    personId: 11111111-2222-4333-8444-000000000001
                 page: 0
                 size: 20
                 totalElements: 2
@@ -574,7 +1176,6 @@ paths:
           $ref: '#/components/responses/Hd404'
         '500':
           $ref: '#/components/responses/Hd500'
-
   /directory/members/{id}/profession-profile:
     get:
       tags:
@@ -716,7 +1317,6 @@ paths:
           $ref: '#/components/responses/Hd404'
         '500':
           $ref: '#/components/responses/Hd500'
-
   /directory/members/{id}/education-profile:
     get:
       tags:
@@ -858,7 +1458,6 @@ paths:
           $ref: '#/components/responses/Hd404'
         '500':
           $ref: '#/components/responses/Hd500'
-
   /heritage/documents:
     get:
       tags:
@@ -873,14 +1472,7 @@ paths:
         required: false
         schema:
           type: integer
-        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
-      - name: id
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-        description: Mã tư liệu khi chọn một mục.
+        description: FR-53, SRS-38. Lọc theo năm của tài liệu trong cột heritage_document.year.
       - $ref: '#/components/parameters/HdPage'
       - $ref: '#/components/parameters/HdSize'
       - $ref: '#/components/parameters/HdSort'
@@ -1025,6 +1617,59 @@ paths:
           $ref: '#/components/responses/Hd415'
         '500':
           $ref: '#/components/responses/Hd500'
+  /heritage/documents/{id}:
+    get:
+      tags:
+      - Di sản
+      operationId: getHeritageDocument
+      summary: FR-49 · Tài liệu lịch sử · Xem chi tiết
+      description: SRS-37. Xem một tài liệu trong họ theo mã trên đường dẫn.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000021
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/HeritageDocumentResponse'
+              example:
+                success: true
+                data:
+                  title: Gia phả chi 1
+                  description: Bản chép lại
+                  year: 2026
+                  mediaId: 11111111-2222-4333-8444-000000000031
+                  id: 11111111-2222-4333-8444-000000000021
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
     put:
       tags:
       - Di sản
@@ -1034,15 +1679,13 @@ paths:
         loại thật, dung lượng và quyền dùng mediaId. Kiểm tra tệp theo common.yaml (413 FILE_001, 415 FILE_002).
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000021
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -1104,15 +1747,13 @@ paths:
         null.
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000021
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       responses:
         '200':
           description: Đã xóa mềm
@@ -1147,29 +1788,22 @@ paths:
           $ref: '#/components/responses/Hd404'
         '500':
           $ref: '#/components/responses/Hd500'
-
   /heritage/stories:
     get:
       tags:
       - Di sản
       operationId: listFamilyStory
       summary: FR-50 · Câu chuyện · Tra cứu
-      description: UC12, FR-53. Xem nội dung câu chuyện trong họ. Lọc theo năm, chọn một chuyện qua id. Chỉ tải
-        ảnh đính kèm qua /media/{id}/content sau khi kiểm tra quyền.
+      description: UC12, FR-53. Xem nội dung câu chuyện trong họ. Lọc theo năm đăng. Chỉ tải ảnh đính kèm qua /media/{id}/content
+        sau khi kiểm tra quyền.
       parameters:
       - name: year
         in: query
         required: false
         schema:
           type: integer
-        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
-      - name: id
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-        description: Mã tư liệu khi chọn một mục.
+        description: FR-53, SRS-38. Lọc theo năm đăng của câu chuyện từ created_at theo giờ Việt Nam (Asia/Ho_Chi_Minh,
+          UTC+7).
       - $ref: '#/components/parameters/HdPage'
       - $ref: '#/components/parameters/HdSize'
       - $ref: '#/components/parameters/HdSort'
@@ -1312,6 +1946,58 @@ paths:
           $ref: '#/components/responses/Hd415'
         '500':
           $ref: '#/components/responses/Hd500'
+  /heritage/stories/{id}:
+    get:
+      tags:
+      - Di sản
+      operationId: getFamilyStory
+      summary: FR-50 · Câu chuyện · Xem chi tiết
+      description: SRS-37. Xem một câu chuyện trong họ theo mã trên đường dẫn.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000022
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/FamilyStoryResponse'
+              example:
+                success: true
+                data:
+                  title: Ngày về quê
+                  content: Cả nhà về thăm làng trong dịp Tết.
+                  mediaId: 11111111-2222-4333-8444-000000000032
+                  id: 11111111-2222-4333-8444-000000000022
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
     put:
       tags:
       - Di sản
@@ -1322,15 +2008,13 @@ paths:
         FILE_001, 415 FILE_002).
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000022
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -1390,15 +2074,13 @@ paths:
         trả 200 với data null.
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000022
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       responses:
         '200':
           description: Đã xóa mềm
@@ -1433,7 +2115,6 @@ paths:
           $ref: '#/components/responses/Hd404'
         '500':
           $ref: '#/components/responses/Hd500'
-
   /heritage/photos:
     get:
       tags:
@@ -1448,7 +2129,8 @@ paths:
         required: false
         schema:
           type: integer
-        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
+        description: FR-53, SRS-38. Lọc theo năm đăng của ảnh từ created_at theo giờ Việt Nam (Asia/Ho_Chi_Minh,
+          UTC+7).
       - $ref: '#/components/parameters/HdPage'
       - $ref: '#/components/parameters/HdSize'
       - $ref: '#/components/parameters/HdSort'
@@ -1520,7 +2202,6 @@ paths:
           $ref: '#/components/responses/Hd404'
         '500':
           $ref: '#/components/responses/Hd500'
-
   /heritage/outstanding-members:
     get:
       tags:
@@ -1682,40 +2363,13 @@ paths:
                   details: null
         '500':
           $ref: '#/components/responses/Hd500'
-
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-
   parameters:
-    Id:
-      name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-
-    Page:
-      name: page
-      in: query
-      schema:
-        type: integer
-        minimum: 0
-        default: 0
-
-    Size:
-      name: size
-      in: query
-      schema:
-        type: integer
-        minimum: 1
-        maximum: 100
-        default: 20
-
     HdPage:
       name: page
       in: query
@@ -1724,7 +2378,6 @@ components:
         type: integer
         minimum: 0
         default: 0
-
     HdSize:
       name: size
       in: query
@@ -1734,7 +2387,6 @@ components:
         minimum: 1
         maximum: 100
         default: 20
-
     HdSort:
       name: sort
       in: query
@@ -1742,52 +2394,202 @@ components:
       schema:
         type: string
         example: createdAt,desc
-
+  responses:
+    Hd400:
+      description: Dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hd400Payload'
+          examples:
+            VALID_001:
+              value:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    id: Cần UUID hợp lệ
+    Hd401:
+      description: Token không hợp lệ hoặc hết hạn
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - AUTH_002
+          examples:
+            AUTH_002:
+              value:
+                success: false
+                error:
+                  code: AUTH_002
+                  message: Token không hợp lệ hoặc hết hạn
+                  details: null
+    Hd403:
+      description: Tài khoản bị khóa. Không đủ quyền hoặc khác dòng họ. Tài khoản chưa được xác minh thuộc dòng
+        họ
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - AUTH_003
+                      - PERM_001
+                      - PERM_002
+          examples:
+            AUTH_003:
+              value:
+                success: false
+                error:
+                  code: AUTH_003
+                  message: Tài khoản bị khóa
+                  details: null
+            PERM_001:
+              value:
+                success: false
+                error:
+                  code: PERM_001
+                  message: Không đủ quyền hoặc khác dòng họ
+                  details: null
+            PERM_002:
+              value:
+                success: false
+                error:
+                  code: PERM_002
+                  message: Tài khoản chưa được xác minh thuộc dòng họ
+                  details: null
+    Hd404:
+      description: Không tìm thấy dữ liệu
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - NOT_FOUND_001
+          examples:
+            NOT_FOUND_001:
+              value:
+                success: false
+                error:
+                  code: NOT_FOUND_001
+                  message: Không tìm thấy dữ liệu
+                  details: null
+    Hd413:
+      description: Tệp vượt dung lượng cho phép
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - FILE_001
+          examples:
+            FILE_001:
+              value:
+                success: false
+                error:
+                  code: FILE_001
+                  message: Tệp vượt dung lượng cho phép
+                  details: null
+    Hd415:
+      description: Định dạng tệp không được hỗ trợ
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - FILE_002
+          examples:
+            FILE_002:
+              value:
+                success: false
+                error:
+                  code: FILE_002
+                  message: Định dạng tệp không được hỗ trợ
+                  details: null
+    Hd500:
+      description: Lỗi hệ thống
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - SERVER_001
+          examples:
+            SERVER_001:
+              value:
+                success: false
+                error:
+                  code: SERVER_001
+                  message: Lỗi hệ thống
+                  details: null
   schemas:
-    SuccessEnvelope:
-      type: object
-      required: [success, data]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          nullable: true
-
-    ErrorEnvelope:
-      type: object
-      required: [success, error]
-      properties:
-        success:
-          type: boolean
-          enum: [false]
-        error:
-          type: object
-          required: [code, message, details]
-          properties:
-            code:
-              type: string
-              example: VALID_001
-            message:
-              type: string
-              example: Dữ liệu không hợp lệ
-            details:
-              type: object
-              nullable: true
-              description: Các trường lỗi và thông báo tương ứng; null nếu không có chi tiết.
-              additionalProperties:
-                type: string
-
     FamilyAccount:
       type: object
+      additionalProperties: false
+      required:
+      - userId
+      - fullName
+      - email
+      - role
+      - branchId
+      - branchName
+      - isFamilyHead
+      - personId
+      - personName
+      - accountStatus
       properties:
         userId:
           type: string
           format: uuid
-        personId:
-          type: string
-          format: uuid
-          nullable: true
         fullName:
           type: string
         email:
@@ -1795,35 +2597,72 @@ components:
           format: email
         role:
           type: string
-          enum: [MEMBER, BRANCH_ADMIN]
+          enum:
+          - MEMBER
+          - BRANCH_ADMIN
         branchId:
           type: string
           format: uuid
           nullable: true
-        membershipStatus:
+          description: Chi quản lý; null với Thành viên và Trưởng họ.
+        branchName:
           type: string
-          enum: [PENDING, APPROVED, REJECTED, CANCELLED, REMOVED]
-      required: [userId, email, role, membershipStatus]
-
-    ReplacePersonAccountRequest:
+          nullable: true
+        isFamilyHead:
+          type: boolean
+          description: true khi role là BRANCH_ADMIN và branchId là null.
+        personId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Hồ sơ đã gắn; null khi chưa gắn.
+        personName:
+          type: string
+          nullable: true
+        accountStatus:
+          type: string
+          enum:
+          - ACTIVE
+          - LOCKED
+    ChangeAccountRoleRequest:
       type: object
-      required: [userId, reason]
+      additionalProperties: false
+      required:
+      - role
+      properties:
+        role:
+          type: string
+          enum:
+          - MEMBER
+          - BRANCH_ADMIN
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Bắt buộc khi role là BRANCH_ADMIN.
+    LinkPersonAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - userId
       properties:
         userId:
           type: string
           format: uuid
+          description: Tài khoản sẽ gắn với hồ sơ.
         reason:
           type: string
           minLength: 1
-          maxLength: 500
-          description: Lý do gắn hoặc thay thế tài khoản.
-        lockReason:
-          type: string
-          maxLength: 500
-          description: Lý do khóa tài khoản cũ khi thay thế.
-
+          maxLength: 255
+          description: Bắt buộc khi hồ sơ đang gắn tài khoản khác; lưu vào lock_reason của tài khoản cũ.
     PersonAccountLink:
       type: object
+      additionalProperties: false
+      required:
+      - personId
+      - userId
+      - previousUserId
+      - previousUserLocked
       properties:
         personId:
           type: string
@@ -1831,29 +2670,61 @@ components:
         userId:
           type: string
           format: uuid
+        previousUserId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Tài khoản cũ; null khi gắn lần đầu.
         previousUserLocked:
           type: boolean
-        lockReason:
-          type: string
-          nullable: true
-      required: [personId, userId, previousUserLocked]
-
     CreateJoinRequest:
       type: object
-      required: [joinCode]
+      additionalProperties: false
+      required:
+      - joinCode
       properties:
         joinCode:
           type: string
           format: uuid
-          description: UUID của dòng họ hoặc chi họ.
-          example: 9b2d7c40-1f5e-4a63-8d2c-5e0b6a7f3c21
+          description: Mã dòng họ (family.id) hoặc mã chi (branch.id).
         message:
           type: string
           maxLength: 255
           nullable: true
-
+          description: Lời nhắn cho người duyệt.
+    Applicant:
+      type: object
+      additionalProperties: false
+      required:
+      - fullName
+      - email
+      - dateOfBirth
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        dateOfBirth:
+          type: string
+          format: date
     JoinRequest:
       type: object
+      additionalProperties: false
+      required:
+      - id
+      - userId
+      - familyId
+      - familyName
+      - branchId
+      - branchName
+      - role
+      - status
+      - message
+      - rejectReason
+      - reviewedBy
+      - reviewedAt
+      - createdAt
       properties:
         id:
           type: string
@@ -1861,24 +2732,40 @@ components:
         userId:
           type: string
           format: uuid
+          description: Người xin gia nhập.
         familyId:
           type: string
           format: uuid
+        familyName:
+          type: string
         branchId:
           type: string
           format: uuid
           nullable: true
+          description: Chi được gửi vào; null khi dùng mã dòng họ.
+        branchName:
+          type: string
+          nullable: true
         role:
           type: string
-          enum: [MEMBER, BRANCH_ADMIN]
+          enum:
+          - MEMBER
+          - BRANCH_ADMIN
         status:
           type: string
-          enum: [PENDING, APPROVED, REJECTED, CANCELLED, REMOVED]
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - CANCELLED
+          - REMOVED
         message:
           type: string
+          maxLength: 255
           nullable: true
         rejectReason:
           type: string
+          maxLength: 255
           nullable: true
         reviewedBy:
           type: string
@@ -1891,178 +2778,391 @@ components:
         createdAt:
           type: string
           format: date-time
-      required: [id, userId, familyId, role, status]
-
-    JoinRequestDetail:
-      allOf:
-        - $ref: '#/components/schemas/JoinRequest'
-        - type: object
-          properties:
-            applicant:
-              type: object
-              properties:
-                fullName:
-                  type: string
-                email:
-                  type: string
-                  format: email
-                birthDate:
-                  type: string
-                  format: date
-            matchingPersons:
-              type: array
-              items:
-                $ref: '#/components/schemas/MatchingPerson'
-
+    JoinRequestSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - userId
+      - familyId
+      - familyName
+      - branchId
+      - branchName
+      - role
+      - status
+      - message
+      - rejectReason
+      - reviewedBy
+      - reviewedAt
+      - createdAt
+      - applicant
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+          description: Người xin gia nhập.
+        familyId:
+          type: string
+          format: uuid
+        familyName:
+          type: string
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Chi được gửi vào; null khi dùng mã dòng họ.
+        branchName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum:
+          - MEMBER
+          - BRANCH_ADMIN
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - CANCELLED
+          - REMOVED
+        message:
+          type: string
+          maxLength: 255
+          nullable: true
+        rejectReason:
+          type: string
+          maxLength: 255
+          nullable: true
+        reviewedBy:
+          type: string
+          format: uuid
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        applicant:
+          $ref: '#/components/schemas/Applicant'
     MatchingPerson:
       type: object
+      additionalProperties: false
+      required:
+      - personId
+      - fullName
+      - dateOfBirth
+      - branchName
+      - generation
+      - parentNames
       properties:
         personId:
           type: string
           format: uuid
         fullName:
           type: string
-        birthDate:
+        dateOfBirth:
           type: string
           format: date
-        isLinked:
-          type: boolean
-
-    ReviewJoinRequest:
-      type: object
-      required: [status]
-      properties:
-        status:
+        branchName:
           type: string
-          enum: [APPROVED, REJECTED, CANCELLED]
-        personId:
+          nullable: true
+        generation:
+          type: integer
+          minimum: 1
+        parentNames:
+          type: array
+          items:
+            type: string
+          description: Họ tên cha, mẹ để người duyệt đối chiếu.
+    JoinRequestDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - userId
+      - familyId
+      - familyName
+      - branchId
+      - branchName
+      - role
+      - status
+      - message
+      - rejectReason
+      - reviewedBy
+      - reviewedAt
+      - createdAt
+      - applicant
+      - matchingPersons
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+          description: Người xin gia nhập.
+        familyId:
+          type: string
+          format: uuid
+        familyName:
+          type: string
+        branchId:
           type: string
           format: uuid
           nullable: true
-          description: Hồ sơ được chọn để gắn với tài khoản khi duyệt.
+          description: Chi được gửi vào; null khi dùng mã dòng họ.
+        branchName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum:
+          - MEMBER
+          - BRANCH_ADMIN
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - CANCELLED
+          - REMOVED
+        message:
+          type: string
+          maxLength: 255
+          nullable: true
         rejectReason:
           type: string
           maxLength: 255
           nullable: true
+        reviewedBy:
+          type: string
+          format: uuid
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        applicant:
+          $ref: '#/components/schemas/Applicant'
+        matchingPersons:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchingPerson'
+    ReviewJoinRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+          - CANCELLED
+        personId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Hồ sơ gắn với tài khoản khi duyệt; bỏ trống thì chỉ duyệt.
+        rejectReason:
+          type: string
+          minLength: 1
+          maxLength: 255
+          nullable: true
           description: Bắt buộc khi status là REJECTED.
-
     DashboardStatistics:
       type: object
+      additionalProperties: false
+      required:
+      - familyId
+      - branchId
+      - totalMembers
+      - livingMembers
+      - deceasedMembers
+      - totalGenerations
+      - totalBranches
+      - membersByGender
+      - membersByGeneration
+      - membersByBranch
+      - membersByProfession
+      - membersByProvince
+      - activities
       properties:
         familyId:
           type: string
           format: uuid
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Chi đang xem; null là cả dòng họ.
         totalMembers:
           type: integer
-        totalBranches:
+          minimum: 0
+        livingMembers:
           type: integer
+          minimum: 0
+        deceasedMembers:
+          type: integer
+          minimum: 0
         totalGenerations:
           type: integer
-        pendingJoinRequests:
+          minimum: 0
+        totalBranches:
           type: integer
-
-        membersByBranch:
+          minimum: 0
+        membersByGender:
           type: array
           items:
             type: object
+            additionalProperties: false
+            required:
+            - gender
+            - memberCount
             properties:
-              branchId:
+              gender:
                 type: string
-                format: uuid
-              branchName:
-                type: string
+                enum:
+                - MALE
+                - FEMALE
+                - OTHER
               memberCount:
                 type: integer
-
+                minimum: 0
         membersByGeneration:
           type: array
           items:
             type: object
+            additionalProperties: false
+            required:
+            - generation
+            - memberCount
             properties:
               generation:
                 type: integer
+                minimum: 1
               memberCount:
                 type: integer
-
-        membersByGender:
+                minimum: 0
+        membersByBranch:
           type: array
-          description: Thống kê thành viên theo giới tính (FR-80).
           items:
             type: object
+            additionalProperties: false
+            required:
+            - branchId
+            - branchName
+            - memberCount
             properties:
-              gender:
+              branchId:
+                type: string
+                format: uuid
+                nullable: true
+                description: null là nhóm chưa có chi.
+              branchName:
                 type: string
               memberCount:
                 type: integer
-
-        membersByOccupation:
+                minimum: 0
+        membersByProfession:
           type: array
-          description: Thống kê thành viên theo nghề nghiệp (FR-80).
           items:
             type: object
+            additionalProperties: false
+            required:
+            - profession
+            - memberCount
             properties:
-              occupation:
+              profession:
                 type: string
               memberCount:
                 type: integer
-
-        membersByLocation:
+                minimum: 0
+        membersByProvince:
           type: array
-          description: Thống kê thành viên theo nơi ở (FR-80).
           items:
             type: object
+            additionalProperties: false
+            required:
+            - province
+            - memberCount
             properties:
-              location:
+              province:
                 type: string
               memberCount:
                 type: integer
-
+                minimum: 0
         activities:
-          type: object
-          description: |
-            Dữ liệu hoạt động theo FR-81: bài viết trong 8 tuần gần nhất,
-            tối đa 5 sự kiện sắp tới, số lượt đăng ký và tỷ lệ điểm danh.
-          properties:
-            postsLast8Weeks:
-              type: integer
-              minimum: 0
-              description: Tổng số bài viết được đăng trong 8 tuần gần nhất.
-            upcomingEvents:
-              type: array
-              maxItems: 5
-              description: Tối đa 5 sự kiện sắp diễn ra.
-              items:
-                type: object
-                properties:
-                  eventId:
-                    type: string
-                    format: uuid
-                  eventName:
-                    type: string
-                  startsAt:
-                    type: string
-                    format: date-time
-                  registrationCount:
-                    type: integer
-                    minimum: 0
-                  attendanceCount:
-                    type: integer
-                    minimum: 0
-                  attendanceRate:
-                    type: number
-                    minimum: 0
-                    maximum: 100
-                    description: Tỷ lệ điểm danh theo phần trăm.
-                required: [eventId, eventName, startsAt, registrationCount, attendanceCount, attendanceRate]
-            commentsLast8Weeks:
-              type: integer
-              minimum: 0
-              description: Tổng số bình luận trong 8 tuần gần nhất.
-            reactionsLast8Weeks:
-              type: integer
-              minimum: 0
-              description: Tổng số lượt tương tác trong 8 tuần gần nhất.
-
+          $ref: '#/components/schemas/DashboardActivities'
+    DashboardActivities:
+      type: object
+      additionalProperties: false
+      required:
+      - postsByWeek
+      - upcomingEvents
+      - attendanceRate
+      properties:
+        postsByWeek:
+          type: array
+          maxItems: 8
+          description: Số bài viết từng tuần, 8 tuần gần nhất (FR-81).
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - weekStart
+            - postCount
+            properties:
+              weekStart:
+                type: string
+                format: date
+                description: Thứ hai đầu tuần.
+              postCount:
+                type: integer
+                minimum: 0
+        upcomingEvents:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - eventId
+            - title
+            - startAt
+            - attendingCount
+            properties:
+              eventId:
+                type: string
+                format: uuid
+              title:
+                type: string
+              startAt:
+                type: string
+                format: date-time
+              attendingCount:
+                type: integer
+                minimum: 0
+                description: Số người đăng ký Tham dự.
+        attendanceRate:
+          type: number
+          minimum: 0
+          maximum: 100
+          nullable: true
+          description: Tỷ lệ có mặt trên số đăng ký Tham dự của các sự kiện đã qua, theo phần trăm (FR-56); null
+            khi chưa có sự kiện nào.
     HdError:
       type: object
       additionalProperties: false
@@ -2103,14 +3203,18 @@ components:
               additionalProperties:
                 type: string
               description: Tên trường và thông báo lỗi tương ứng. Trả null khi lỗi không gắn với trường cụ thể.
-
     RelatedPerson:
       type: object
       additionalProperties: false
       required:
+      - personId
       - fullName
       - relationship
       properties:
+        personId:
+          type: string
+          format: uuid
+          description: Mã hồ sơ người liên quan. Dùng làm parentId khi gỡ liên kết cha mẹ.
         fullName:
           type: string
         relationship:
@@ -2118,7 +3222,23 @@ components:
           description: Quan hệ với người đang xem hoặc với hồ sơ gốc.
         birthYear:
           type: integer
-
+        marriageId:
+          type: string
+          format: uuid
+          description: Mã hôn nhân để sửa hoặc xóa qua /marriages/{id}.
+        marriageStatus:
+          type: string
+          enum:
+          - MARRIED
+          - DIVORCED
+          - WIDOWED
+      description: Với quan hệ vợ hoặc chồng, trả cả marriageId và marriageStatus.
+      example:
+        personId: 11111111-2222-4333-8444-000000000005
+        fullName: Lâm Minh
+        relationship: Chồng
+        marriageId: 11111111-2222-4333-8444-000000000010
+        marriageStatus: MARRIED
     ChildView:
       type: object
       additionalProperties: false
@@ -2136,13 +3256,16 @@ components:
           items:
             $ref: '#/components/schemas/RelatedPerson'
       description: Thành viên xem trẻ dưới 16 tuổi, kể cả trẻ đã mất (NFR-26).
-
     DeceasedView:
       type: object
       additionalProperties: false
       required:
+      - id
       - fullName
       properties:
+        id:
+          type: string
+          format: uuid
         fullName:
           type: string
         birthYear:
@@ -2167,7 +3290,12 @@ components:
           format: uuid
       description: Hồ sơ người mất từ 16 tuổi. Không dựng ngày mất nếu chưa biết. Quan hệ chỉ hiển thị trên cây,
         ngày giỗ trên lịch giỗ. Trẻ đã mất dùng ChildView.
-
+      example:
+        id: 11111111-2222-4333-8444-000000000004
+        fullName: Lâm Hòa
+        birthYear: 1938
+        deathDate: '2020-06-11'
+        gender: MALE
     MemberView:
       type: object
       additionalProperties: false
@@ -2211,20 +3339,17 @@ components:
         graduationYear:
           type: integer
       description: Thành viên xem người khác đã đủ 16 tuổi, còn sống. ID kỹ thuật để mở hồ sơ.
-
     PublicProfile:
       anyOf:
       - $ref: '#/components/schemas/ChildView'
       - $ref: '#/components/schemas/DeceasedView'
       - $ref: '#/components/schemas/MemberView'
       description: Chọn đúng phép chiếu theo đối tượng. Không suy luận trường bị ẩn qua lọc, sắp xếp hay thống kê.
-
     DirectoryMemberResponse:
       anyOf:
       - $ref: '#/components/schemas/PublicProfile'
       description: Thẻ danh bạ rút gọn theo NFR-25–27. Xem chi tiết tại hồ sơ theo quyền. Không truyền trường bị
         ẩn để giao diện tự lọc.
-
     ProfessionProfileRequest:
       type: object
       additionalProperties: false
@@ -2237,7 +3362,7 @@ components:
         jobTitle:
           type: string
           maxLength: 150
-          description: Chức danh, tương ứng position trong migration V3.
+          description: Chức danh, ánh xạ từ profession_profile.job_title.
         workplace:
           type: string
           maxLength: 255
@@ -2246,7 +3371,6 @@ components:
           maxLength: 150
       required:
       - profession
-
     ProfessionProfileResponse:
       type: object
       additionalProperties: false
@@ -2259,7 +3383,7 @@ components:
         jobTitle:
           type: string
           maxLength: 150
-          description: Chức danh, tương ứng position trong migration V3.
+          description: Chức danh, ánh xạ từ profession_profile.job_title.
         workplace:
           type: string
           maxLength: 255
@@ -2270,7 +3394,6 @@ components:
           type: string
           format: uuid
       description: Trường nhạy cảm được lược bỏ theo quyền, không dùng giá trị giả khi ẩn.
-
     EducationProfileRequest:
       type: object
       additionalProperties: false
@@ -2290,7 +3413,6 @@ components:
           type: integer
       required:
       - school
-
     EducationProfileResponse:
       type: object
       additionalProperties: false
@@ -2312,7 +3434,6 @@ components:
           type: string
           format: uuid
       description: Trường nhạy cảm được lược bỏ theo quyền, không dùng giá trị giả khi ẩn.
-
     HeritageDocumentRequest:
       type: object
       additionalProperties: false
@@ -2332,7 +3453,6 @@ components:
         mediaId:
           type: string
           format: uuid
-
     HeritageDocumentResponse:
       type: object
       additionalProperties: false
@@ -2357,7 +3477,6 @@ components:
         createdAt:
           type: string
           format: date-time
-
     FamilyStoryRequest:
       type: object
       additionalProperties: false
@@ -2374,7 +3493,6 @@ components:
         mediaId:
           type: string
           format: uuid
-
     FamilyStoryResponse:
       type: object
       additionalProperties: false
@@ -2396,7 +3514,6 @@ components:
         createdAt:
           type: string
           format: date-time
-
     HeritagePhotoResponse:
       type: object
       additionalProperties: false
@@ -2419,7 +3536,6 @@ components:
           - image/jpeg
           - image/png
           - image/webp
-
     OutstandingMemberRequest:
       type: object
       additionalProperties: false
@@ -2434,7 +3550,6 @@ components:
           type: string
           minLength: 1
           pattern: \S
-
     OutstandingMemberResponse:
       type: object
       additionalProperties: false
@@ -2450,7 +3565,6 @@ components:
         reason:
           type: string
       description: Lọc cả hồ sơ và lý do theo quyền, tránh lộ thông tin riêng qua nội dung tự do.
-
     Hd400Payload:
       allOf:
       - $ref: '#/components/schemas/HdError'
@@ -2463,7 +3577,6 @@ components:
                 type: string
                 enum:
                 - VALID_001
-
     Hd409Payload:
       allOf:
       - $ref: '#/components/schemas/HdError'
@@ -2476,222 +3589,3 @@ components:
                 type: string
                 enum:
                 - CONFLICT_001
-
-  responses:
-    Unauthorized:
-      description: Chưa đăng nhập hoặc token không hợp lệ
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-
-    Forbidden:
-      description: Không đủ quyền truy cập
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-
-    NotFound:
-      description: Không tìm thấy dữ liệu
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-
-    Conflict:
-      description: Xung đột dữ liệu hoặc trạng thái
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-
-    ValidationError:
-      description: Dữ liệu đầu vào không hợp lệ
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-
-    Hd400:
-      description: Dữ liệu không hợp lệ
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Hd400Payload'
-          examples:
-            VALID_001:
-              value:
-                success: false
-                error:
-                  code: VALID_001
-                  message: Dữ liệu không hợp lệ
-                  details:
-                    id: Cần UUID hợp lệ
-
-    Hd401:
-      description: Token không hợp lệ hoặc hết hạn
-      content:
-        application/json:
-          schema:
-            allOf:
-            - $ref: '#/components/schemas/HdError'
-            - type: object
-              properties:
-                error:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                      enum:
-                      - AUTH_002
-          examples:
-            AUTH_002:
-              value:
-                success: false
-                error:
-                  code: AUTH_002
-                  message: Token không hợp lệ hoặc hết hạn
-                  details: null
-
-    Hd403:
-      description: Tài khoản bị khóa. Không đủ quyền hoặc khác dòng họ. Tài khoản chưa được xác minh thuộc dòng
-        họ
-      content:
-        application/json:
-          schema:
-            allOf:
-            - $ref: '#/components/schemas/HdError'
-            - type: object
-              properties:
-                error:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                      enum:
-                      - AUTH_003
-                      - PERM_001
-                      - PERM_002
-          examples:
-            AUTH_003:
-              value:
-                success: false
-                error:
-                  code: AUTH_003
-                  message: Tài khoản bị khóa
-                  details: null
-            PERM_001:
-              value:
-                success: false
-                error:
-                  code: PERM_001
-                  message: Không đủ quyền hoặc khác dòng họ
-                  details: null
-            PERM_002:
-              value:
-                success: false
-                error:
-                  code: PERM_002
-                  message: Tài khoản chưa được xác minh thuộc dòng họ
-                  details: null
-
-    Hd404:
-      description: Không tìm thấy dữ liệu
-      content:
-        application/json:
-          schema:
-            allOf:
-            - $ref: '#/components/schemas/HdError'
-            - type: object
-              properties:
-                error:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                      enum:
-                      - NOT_FOUND_001
-          examples:
-            NOT_FOUND_001:
-              value:
-                success: false
-                error:
-                  code: NOT_FOUND_001
-                  message: Không tìm thấy dữ liệu
-                  details: null
-
-    Hd413:
-      description: Tệp vượt dung lượng cho phép
-      content:
-        application/json:
-          schema:
-            allOf:
-            - $ref: '#/components/schemas/HdError'
-            - type: object
-              properties:
-                error:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                      enum:
-                      - FILE_001
-          examples:
-            FILE_001:
-              value:
-                success: false
-                error:
-                  code: FILE_001
-                  message: Tệp vượt dung lượng cho phép
-                  details: null
-
-    Hd415:
-      description: Định dạng tệp không được hỗ trợ
-      content:
-        application/json:
-          schema:
-            allOf:
-            - $ref: '#/components/schemas/HdError'
-            - type: object
-              properties:
-                error:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                      enum:
-                      - FILE_002
-          examples:
-            FILE_002:
-              value:
-                success: false
-                error:
-                  code: FILE_002
-                  message: Định dạng tệp không được hỗ trợ
-                  details: null
-
-    Hd500:
-      description: Lỗi hệ thống
-      content:
-        application/json:
-          schema:
-            allOf:
-            - $ref: '#/components/schemas/HdError'
-            - type: object
-              properties:
-                error:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                      enum:
-                      - SERVER_001
-          examples:
-            SERVER_001:
-              value:
-                success: false
-                error:
-                  code: SERVER_001
-                  message: Lỗi hệ thống
-                  details: null
