@@ -122,12 +122,30 @@ paths:
                     $ref: '#/components/schemas/Event'
                 required:
                 - success
+              example:
+                success: true
+                data:
+                  id: 3f2b8c1e-5a4d-4e9b-9c11-7a2d6f0e1b23
+                  eventType: MEETING
+                  title: Họp họ cuối năm
+                  startAt: '2027-01-10T02:00:00Z'
+                  endAt: '2027-01-10T05:00:00Z'
+                  location: Nhà thờ họ
+                  branchId: null
+                  memorialPersonId: null
         '400':
           description: VALID_001
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    endAt: Thời gian kết thúc phải sau thời gian bắt đầu
         '401':
           description: AUTH_002
           content:
@@ -1170,12 +1188,22 @@ paths:
                     - true
                 required:
                 - success
+              example:
+                success: true
+                data: null
         '400':
           description: VALID_001
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    confirm: Gõ RESTORE để xác nhận
         '401':
           description: AUTH_002
           content:
@@ -1206,6 +1234,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Đang có việc sao lưu hoặc khôi phục khác chạy
+                  details: null
 components:
   securitySchemes:
     bearerAuth:

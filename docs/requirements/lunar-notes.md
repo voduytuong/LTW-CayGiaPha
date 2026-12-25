@@ -20,7 +20,8 @@
 - Kiểm tra ba năm lệch trên lịch trực tuyến (24/12/2026):
   - 1944: mùng 1 tháng 5 là 21/06/1944, khớp CSV (https://amlich.org/xem-lich-ngay/21/6/1944, https://licham.net/lich-van-nien/06-1944).
   - 2077: mùng 1 tháng 10 là 16/11/2077, khớp CSV (https://quantrimang.com/lich-am/2077).
-  - 2072: CHƯA KẾT LUẬN. CSV ghi mùng 1 tháng 11 là 10/12/2072, các trang tra được ghi không thống nhất (09/12 hoặc 10/12).
+  - 2072: trăng non đầu tháng 11 âm rơi sát nửa đêm giờ Việt Nam: thuật toán Hồ Ngọc Đức cho khoảng 00:00 ngày 10/12, PyEphem cho khoảng 23:58 ngày 09/12. Chênh lệch khoảng 2 phút, nhỏ hơn sai số dự báo thời gian cho năm xa (delta T), nên các trang lịch ghi khác nhau.
+  - Kết luận cho dự án: giữ 10/12/2072 theo thuật toán Hồ Ngọc Đức, là thuật toán nhóm dùng cho LunarCalendar. Bộ kiểm thử so theo kết quả của thuật toán này.
 - Đối chiếu ngày Tết 25 năm (2000, 2011 đến 2023, 2026 đến 2035, 2050) với lịch đã đăng trên https://lichviet.app và https://wiki.ngonngu.com/lich-van-nien/le/tet-nguyen-dan (một số năm từ trang khác cùng loại), ngày 23/12/2026: khớp cả 25. Đây là trang lịch bên thứ ba; chưa đối chiếu tháng nhuận.
 - Thuật toán Hồ Ngọc Đức: https://informatik.uni-leipzig.de/%7Educ/amlich/calrules_en.html
 - Dữ liệu trước 1968 được tính theo UTC+7, có thể khác lịch thực tế dùng thời đó.

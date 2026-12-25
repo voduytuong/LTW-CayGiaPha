@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="title" value="Sequence: Tự tạo sự kiện giỗ" style="text;align=center;fontStyle=1;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="8" width="1129" height="28" as="geometry"/></mxCell>
+        <mxCell id="title" value="Sequence: Tự tạo sự kiện giỗ" style="text;align=center;fontStyle=1;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=none;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="8" width="1129" height="28" as="geometry"/></mxCell>
         <mxCell id="f0" value="loop [mỗi người bật giỗ chung]" style="shape=umlFrame;width=300;height=22;fillColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="235" width="1129" height="495" as="geometry"/></mxCell>
         <mxCell id="f1" value="alt [chưa có sự kiện năm này]" style="shape=umlFrame;width=300;height=22;fillColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="28" y="550" width="1113" height="165" as="geometry"/></mxCell>
         <mxCell id="p0" value="EventScheduler" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=36;fillColor=#FFFFFF;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="25" y="45" width="150" height="727" as="geometry"/></mxCell>
@@ -28,7 +28,7 @@
         <mxCell id="m11" value="12. INSERT" style="endArrow=open;verticalAlign=bottom;rounded=0;labelBackgroundColor=#FFFFFF;html=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="746" y="620" as="sourcePoint"/><mxPoint x="1069" y="620" as="targetPoint"/><Array as="points"/></mxGeometry></mxCell>
         <mxCell id="m12" value="13. log()" style="endArrow=open;verticalAlign=bottom;rounded=0;labelBackgroundColor=#FFFFFF;html=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="261" y="660" as="sourcePoint"/><mxPoint x="907" y="660" as="targetPoint"/><Array as="points"/></mxGeometry></mxCell>
         <mxCell id="m13" value="14. INSERT audit_log" style="endArrow=open;verticalAlign=bottom;rounded=0;labelBackgroundColor=#FFFFFF;html=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="907" y="690" as="sourcePoint"/><mxPoint x="1069" y="690" as="targetPoint"/><Array as="points"/></mxGeometry></mxCell>
-        <mxCell id="foot" value="Mã: UC30 – FR-64. SRS mục 5.4. Tác vụ nền, không qua HTTP." style="text;align=left;fontStyle=2;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="793" width="1129" height="24" as="geometry"/></mxCell>
+        <mxCell id="foot" value="Mã: UC30 – FR-64. SRS mục 5.4. Tác vụ nền, không qua HTTP." style="text;align=left;fontStyle=2;strokeColor=none;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#000000;strokeColor=none;fontSize=11;" vertex="1" parent="1"><mxGeometry x="20" y="793" width="1129" height="24" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
