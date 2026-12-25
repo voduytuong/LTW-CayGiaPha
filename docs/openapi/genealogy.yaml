@@ -165,6 +165,8 @@ paths:
                 data:
                   id: 11111111-2222-4333-8444-000000000101
                   name: Họ Lâm
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
@@ -207,6 +209,10 @@ paths:
                 data:
                   id: 11111111-2222-4333-8444-000000000101
                   name: Họ Lâm
+        '400':
+          $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
@@ -247,6 +253,8 @@ paths:
               example:
                 success: true
                 data: null
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
@@ -297,6 +305,10 @@ paths:
                 - id: 11111111-2222-4333-8444-000000000102
                   familyId: 11111111-2222-4333-8444-000000000101
                   name: Chi 1
+        '401':
+          $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
       operationId: listFamilyBranches
@@ -340,6 +352,8 @@ paths:
                   name: Chi 1
         '400':
           $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '409':
@@ -386,6 +400,10 @@ paths:
                   id: 11111111-2222-4333-8444-000000000102
                   familyId: 11111111-2222-4333-8444-000000000101
                   name: Chi 1
+        '401':
+          $ref: '#/components/responses/Gen401'
+        '403':
+          $ref: '#/components/responses/Gen403'
         '404':
           $ref: '#/components/responses/Gen404'
       operationId: getBranch
@@ -428,6 +446,10 @@ paths:
                   id: 11111111-2222-4333-8444-000000000102
                   familyId: 11111111-2222-4333-8444-000000000101
                   name: Chi 1
+        '400':
+          $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
@@ -476,6 +498,8 @@ paths:
               example:
                 success: true
                 data: null
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
@@ -499,11 +523,8 @@ paths:
       tags:
       - Branches
       summary: Bổ nhiệm hoặc thay đổi trưởng chi, trưởng họ
-      description: 'headPersonId có thể null để bỏ bổ nhiệm và quay về trưởng chi tính theo dòng.
-
-        BRANCH_ADMIN không gắn chi không tự động trở thành Trưởng họ.
-
-        '
+      description: headPersonId có thể null để bỏ bổ nhiệm và quay về trưởng chi tính theo dòng. API này chọn người
+        đứng đầu chi theo hồ sơ (FR-21), không đổi vai trò tài khoản (FR-14).
       parameters:
       - $ref: '#/components/parameters/Id'
       requestBody:
@@ -555,6 +576,8 @@ paths:
                 data: null
         '400':
           $ref: '#/components/responses/Gen400'
+        '401':
+          $ref: '#/components/responses/Gen401'
         '403':
           $ref: '#/components/responses/Gen403'
         '404':
@@ -667,6 +690,7 @@ paths:
                   relationships:
                   - fullName: Lâm An
                     relationship: Mẹ
+                    personId: 11111111-2222-4333-8444-000000000001
                 page: 0
                 size: 20
                 totalElements: 2
@@ -805,9 +829,11 @@ paths:
                   - fullName: Lâm Thảo
                     relationship: Mẹ ruột
                     birthYear: 1970
+                    personId: 11111111-2222-4333-8444-000000000002
                   - fullName: Lâm Bảo
                     relationship: Con ruột
                     birthYear: 2016
+                    personId: 11111111-2222-4333-8444-000000000003
                   generation: 4
         '400':
           $ref: '#/components/responses/Gen400'
@@ -1883,9 +1909,14 @@ components:
       type: object
       additionalProperties: false
       required:
+      - personId
       - fullName
       - relationship
       properties:
+        personId:
+          type: string
+          format: uuid
+          description: Mã hồ sơ người liên quan. Dùng làm parentId khi gỡ liên kết cha mẹ.
         fullName:
           type: string
         relationship:
@@ -1893,6 +1924,23 @@ components:
           description: Quan hệ với người đang xem hoặc với hồ sơ gốc.
         birthYear:
           type: integer
+        marriageId:
+          type: string
+          format: uuid
+          description: Mã hôn nhân để sửa hoặc xóa qua /marriages/{id}.
+        marriageStatus:
+          type: string
+          enum:
+          - MARRIED
+          - DIVORCED
+          - WIDOWED
+      description: Với quan hệ vợ hoặc chồng, trả cả marriageId và marriageStatus.
+      example:
+        personId: 11111111-2222-4333-8444-000000000005
+        fullName: Lâm Minh
+        relationship: Chồng
+        marriageId: 11111111-2222-4333-8444-000000000010
+        marriageStatus: MARRIED
     ChildView:
       type: object
       additionalProperties: false
@@ -1914,8 +1962,12 @@ components:
       type: object
       additionalProperties: false
       required:
+      - id
       - fullName
       properties:
+        id:
+          type: string
+          format: uuid
         fullName:
           type: string
         birthYear:
@@ -1940,6 +1992,12 @@ components:
           format: uuid
       description: Hồ sơ người mất từ 16 tuổi. Không dựng ngày mất nếu chưa biết. Quan hệ chỉ hiển thị trên cây,
         ngày giỗ trên lịch giỗ. Trẻ đã mất dùng ChildView.
+      example:
+        id: 11111111-2222-4333-8444-000000000004
+        fullName: Lâm Hòa
+        birthYear: 1938
+        deathDate: '2020-06-11'
+        gender: MALE
     MemberView:
       type: object
       additionalProperties: false
@@ -1970,7 +2028,7 @@ components:
           type: string
         jobTitle:
           type: string
-          description: Chức danh, ánh xạ từ profession_profile.position.
+          description: Chức danh, ánh xạ từ profession_profile.job_title.
         workplace:
           type: string
         field:
@@ -2215,7 +2273,7 @@ components:
           $ref: '#/components/schemas/LunarDate'
         jobTitle:
           type: string
-          description: Chức danh, ánh xạ từ profession_profile.position.
+          description: Chức danh, ánh xạ từ profession_profile.job_title.
         workplace:
           type: string
         field:
@@ -2587,13 +2645,6 @@ components:
         description:
           type: string
           nullable: true
-        approvalMode:
-          type: string
-          enum:
-          - MANUAL
-          - FAMILY_HEAD_ONLY
-          default: MANUAL
-          description: Chế độ duyệt yêu cầu gia nhập của dòng họ.
         createdAt:
           type: string
           format: date-time

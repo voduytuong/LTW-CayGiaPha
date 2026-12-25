@@ -17,8 +17,6 @@ x-cho-ban-giao:
 - Tải tệp qua media của Người 6, đọc nội dung qua API có kiểm quyền.
 - Đồng bộ với common.yaml của Người 6 (06ae5a8). Khai báo schema nội bộ để kiểm tra độc lập trước khi gộp. SRS-06
   quy định trả 403 PERM_001 nếu ID thuộc họ khác, 404 NOT_FOUND_001 nếu không tồn tại.
-- Đối chiếu V3__heritage_directory.sql (34fc1dc). Cần xác nhận số hồ sơ mỗi loại, ánh xạ năm tài liệu, lý do vinh
-  danh và yêu cầu tiêu đề câu chuyện. Mỗi câu chuyện có một mediaId tùy chọn.
 paths:
   /directory/members:
     get:
@@ -114,6 +112,7 @@ paths:
                   relationships:
                   - fullName: Lâm An
                     relationship: Mẹ
+                    personId: 11111111-2222-4333-8444-000000000001
                 page: 0
                 size: 20
                 totalElements: 2
@@ -435,14 +434,7 @@ paths:
         required: false
         schema:
           type: integer
-        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
-      - name: id
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-        description: Mã tư liệu khi chọn một mục.
+        description: FR-53, SRS-38. Lọc theo năm của tài liệu trong cột heritage_document.year.
       - $ref: '#/components/parameters/HdPage'
       - $ref: '#/components/parameters/HdSize'
       - $ref: '#/components/parameters/HdSort'
@@ -587,6 +579,59 @@ paths:
           $ref: '#/components/responses/Hd415'
         '500':
           $ref: '#/components/responses/Hd500'
+  /heritage/documents/{id}:
+    get:
+      tags:
+      - Di sản
+      operationId: getHeritageDocument
+      summary: FR-49 · Tài liệu lịch sử · Xem chi tiết
+      description: SRS-37. Xem một tài liệu trong họ theo mã trên đường dẫn.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000021
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/HeritageDocumentResponse'
+              example:
+                success: true
+                data:
+                  title: Gia phả chi 1
+                  description: Bản chép lại
+                  year: 2026
+                  mediaId: 11111111-2222-4333-8444-000000000031
+                  id: 11111111-2222-4333-8444-000000000021
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
     put:
       tags:
       - Di sản
@@ -596,15 +641,13 @@ paths:
         loại thật, dung lượng và quyền dùng mediaId. Kiểm tra tệp theo common.yaml (413 FILE_001, 415 FILE_002).
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000021
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -666,15 +709,13 @@ paths:
         null.
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000021
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       responses:
         '200':
           description: Đã xóa mềm
@@ -715,22 +756,16 @@ paths:
       - Di sản
       operationId: listFamilyStory
       summary: FR-50 · Câu chuyện · Tra cứu
-      description: UC12, FR-53. Xem nội dung câu chuyện trong họ. Lọc theo năm, chọn một chuyện qua id. Chỉ tải
-        ảnh đính kèm qua /media/{id}/content sau khi kiểm tra quyền.
+      description: UC12, FR-53. Xem nội dung câu chuyện trong họ. Lọc theo năm đăng. Chỉ tải ảnh đính kèm qua /media/{id}/content
+        sau khi kiểm tra quyền.
       parameters:
       - name: year
         in: query
         required: false
         schema:
           type: integer
-        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
-      - name: id
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-        description: Mã tư liệu khi chọn một mục.
+        description: FR-53, SRS-38. Lọc theo năm đăng của câu chuyện từ created_at theo giờ Việt Nam (Asia/Ho_Chi_Minh,
+          UTC+7).
       - $ref: '#/components/parameters/HdPage'
       - $ref: '#/components/parameters/HdSize'
       - $ref: '#/components/parameters/HdSort'
@@ -873,6 +908,58 @@ paths:
           $ref: '#/components/responses/Hd415'
         '500':
           $ref: '#/components/responses/Hd500'
+  /heritage/stories/{id}:
+    get:
+      tags:
+      - Di sản
+      operationId: getFamilyStory
+      summary: FR-50 · Câu chuyện · Xem chi tiết
+      description: SRS-37. Xem một câu chuyện trong họ theo mã trên đường dẫn.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000022
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/FamilyStoryResponse'
+              example:
+                success: true
+                data:
+                  title: Ngày về quê
+                  content: Cả nhà về thăm làng trong dịp Tết.
+                  mediaId: 11111111-2222-4333-8444-000000000032
+                  id: 11111111-2222-4333-8444-000000000022
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
     put:
       tags:
       - Di sản
@@ -883,15 +970,13 @@ paths:
         FILE_001, 415 FILE_002).
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000022
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       requestBody:
         required: true
         content:
@@ -951,15 +1036,13 @@ paths:
         trả 200 với data null.
       parameters:
       - name: id
-        in: query
+        in: path
         required: true
         schema:
           type: string
           format: uuid
         description: Mã tư liệu trong họ.
         example: 11111111-2222-4333-8444-000000000022
-      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
-        chính, chưa được duyệt.
       responses:
         '200':
           description: Đã xóa mềm
@@ -1008,7 +1091,8 @@ paths:
         required: false
         schema:
           type: integer
-        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
+        description: FR-53, SRS-38. Lọc theo năm đăng của ảnh từ created_at theo giờ Việt Nam (Asia/Ho_Chi_Minh,
+          UTC+7).
       - $ref: '#/components/parameters/HdPage'
       - $ref: '#/components/parameters/HdSize'
       - $ref: '#/components/parameters/HdSort'
@@ -1494,9 +1578,14 @@ components:
       type: object
       additionalProperties: false
       required:
+      - personId
       - fullName
       - relationship
       properties:
+        personId:
+          type: string
+          format: uuid
+          description: Mã hồ sơ người liên quan. Dùng làm parentId khi gỡ liên kết cha mẹ.
         fullName:
           type: string
         relationship:
@@ -1504,6 +1593,23 @@ components:
           description: Quan hệ với người đang xem hoặc với hồ sơ gốc.
         birthYear:
           type: integer
+        marriageId:
+          type: string
+          format: uuid
+          description: Mã hôn nhân để sửa hoặc xóa qua /marriages/{id}.
+        marriageStatus:
+          type: string
+          enum:
+          - MARRIED
+          - DIVORCED
+          - WIDOWED
+      description: Với quan hệ vợ hoặc chồng, trả cả marriageId và marriageStatus.
+      example:
+        personId: 11111111-2222-4333-8444-000000000005
+        fullName: Lâm Minh
+        relationship: Chồng
+        marriageId: 11111111-2222-4333-8444-000000000010
+        marriageStatus: MARRIED
     ChildView:
       type: object
       additionalProperties: false
@@ -1525,8 +1631,12 @@ components:
       type: object
       additionalProperties: false
       required:
+      - id
       - fullName
       properties:
+        id:
+          type: string
+          format: uuid
         fullName:
           type: string
         birthYear:
@@ -1551,6 +1661,12 @@ components:
           format: uuid
       description: Hồ sơ người mất từ 16 tuổi. Không dựng ngày mất nếu chưa biết. Quan hệ chỉ hiển thị trên cây,
         ngày giỗ trên lịch giỗ. Trẻ đã mất dùng ChildView.
+      example:
+        id: 11111111-2222-4333-8444-000000000004
+        fullName: Lâm Hòa
+        birthYear: 1938
+        deathDate: '2020-06-11'
+        gender: MALE
     MemberView:
       type: object
       additionalProperties: false
@@ -1617,7 +1733,7 @@ components:
         jobTitle:
           type: string
           maxLength: 150
-          description: Chức danh, tương ứng position trong migration V3.
+          description: Chức danh, ánh xạ từ profession_profile.job_title.
         workplace:
           type: string
           maxLength: 255
@@ -1638,7 +1754,7 @@ components:
         jobTitle:
           type: string
           maxLength: 150
-          description: Chức danh, tương ứng position trong migration V3.
+          description: Chức danh, ánh xạ từ profession_profile.job_title.
         workplace:
           type: string
           maxLength: 255
