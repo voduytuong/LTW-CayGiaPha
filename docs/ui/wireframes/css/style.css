@@ -1,5 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 :root{--green:#294b3d;--green2:#3e6954;--sage:#e8efe8;--cream:#f7f5ef;--paper:#fffefa;--ink:#24332c;--muted:#7b867f;--line:#e7e9e2;--gold:#c69a55;--red:#b85c50;--shadow:0 12px 32px rgba(37,58,46,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--ink)}a{text-decoration:none;color:inherit}
 .app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--green);color:#f7f5ef;padding:28px 18px;display:flex;flex-direction:column;z-index:5}
