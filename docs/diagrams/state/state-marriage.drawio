@@ -49,8 +49,8 @@
         <mxCell id="v16" value="Ghi nhận một bên đã mất [đang MARRIED]&lt;br&gt;/ chuyển WIDOWED, ghi ngày kết thúc nếu biết&lt;br&gt;và ghi nhật ký cùng giao dịch" style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="526" y="325" width="363" height="102" as="geometry" />
         </mxCell>
-        <mxCell id="v17" value="Hai hồ sơ khác nhau cùng họ, còn sống, không trực hệ và không phải anh chị em ruột.&lt;br&gt;Tái hôn tạo bản ghi mới khi hôn nhân trước đã ly hôn hoặc góa. Không mở lại bản ghi lịch sử.&lt;br&gt;Khi quan hệ thay đổi, tính lại đời và cập nhật chi liên quan trong giao dịch có nhật ký." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="26" y="545" width="768" height="95" as="geometry" />
+        <mxCell id="v17" value="Hai hồ sơ khác nhau cùng họ, còn sống, không trực hệ và không phải anh chị em ruột.&lt;br&gt;Tái hôn tạo bản ghi mới khi hôn nhân trước đã ly hôn hoặc góa.&lt;br&gt;Không mở lại bản ghi lịch sử, trừ khi gỡ đánh dấu mất nhầm (SRS-19).&lt;br&gt;Khi quan hệ thay đổi, tính lại đời và cập nhật chi liên quan trong giao dịch có nhật ký." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26" y="553" width="768" height="97" as="geometry" />
         </mxCell>
         <mxCell id="v18" value="Bảng 7.8 cho phép start_date và end_date để trống. Ngày kết thúc là ngày ly hôn hoặc ngày góa.&lt;br&gt;Hồ sơ đã mất không được tham gia hôn nhân mới. Ghi báo mất đang chờ chưa làm thay đổi trạng thái hôn nhân." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="26" y="678" width="1119" height="85" as="geometry" />
@@ -84,6 +84,12 @@
         </mxCell>
         <mxCell parent="two" id="two-rule" vertex="1" value="" style="fillColor=#000000;strokeColor=none;fontFamily=Arial;fontColor=#000000;html=1;align=center;verticalAlign=middle;">
           <mxGeometry x="0" y="37" height="1" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="restore-marriage" value="" edge="1" source="two" target="active" style="html=1;rounded=0;noEdgeStyle=1;endArrow=open;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=0;exitY=0.35654;exitPerimeter=0;entryX=1;entryY=0.98023;entryPerimeter=0;" parent="1">
+          <mxGeometry relative="1" x="0" as="geometry" />
+        </mxCell>
+        <mxCell id="restore-label" value="Gỡ đánh dấu mất nhầm&lt;br&gt;[người kia còn sống, chưa tái hôn]&lt;br&gt;/ về MARRIED, xóa end_date, ghi nhật ký cùng giao dịch" style="text;html=1;fontFamily=Arial;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=none;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="521" y="491" width="373" height="58" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
