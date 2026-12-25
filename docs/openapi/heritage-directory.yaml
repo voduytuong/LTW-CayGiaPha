@@ -1,0 +1,1848 @@
+openapi: 3.0.3
+info:
+  title: Bàn giao Người 2 | Danh bạ và di sản
+  version: 0.2.0
+  description: Bản thảo Sprint 1, Người 3. SRS Java 5.4–5.6, Bảng 5.3–5.4. Tạo mới trả 201, đọc, sửa hoặc xóa trả
+    200. Xóa trả data null. Kiểm tra JWT, tư cách và phạm vi quản lý theo FR-08, SRS-07. Ghi nhật ký cùng giao dịch.
+    Lọc tại máy chủ trước khi trả dữ liệu. NFR-25 đến NFR-27 áp dụng cho cả danh sách và chi tiết. Thành viên xem
+    nghề, học vấn và tỉnh/thành của người còn sống từ 16 tuổi, ẩn nơi sinh, ghi chú, ngày sinh đầy đủ và thông tin
+    liên hệ. Với trẻ dưới 16 tuổi, kể cả đã mất, chỉ hiện tên, quan hệ và năm sinh. Không thu nguyên nhân mất. Trưởng
+    chi và Trưởng họ xem đủ thông tin trong phạm vi quản lý.
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+x-cho-ban-giao:
+- Người 2 gộp paths, parameters, responses và schemas với Dashboard.
+- Tải tệp qua media của Người 6, đọc nội dung qua API có kiểm quyền.
+- Đồng bộ với common.yaml của Người 6 (06ae5a8). Khai báo schema nội bộ để kiểm tra độc lập trước khi gộp. SRS-06
+  quy định trả 403 PERM_001 nếu ID thuộc họ khác, 404 NOT_FOUND_001 nếu không tồn tại.
+- Đối chiếu V3__heritage_directory.sql (34fc1dc). Cần xác nhận số hồ sơ mỗi loại, ánh xạ năm tài liệu, lý do vinh
+  danh và yêu cầu tiêu đề câu chuyện. Mỗi câu chuyện có một mediaId tùy chọn.
+paths:
+  /directory/members:
+    get:
+      tags:
+      - Danh bạ
+      operationId: directoryMembers
+      summary: FR-44, FR-45, FR-48 · Tìm thẻ thành viên
+      description: UC09. Tìm trong họ, mọi ô lọc chữ nhận không dấu, đ đổi thành d. Không dùng trường ẩn để suy
+        ra thông tin trẻ, loại trẻ khỏi thống kê nghề và nơi ở.
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Họ tên có hoặc không dấu, chữ đ quy về d.
+      - name: branchId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Chi trong họ.
+      - name: generation
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+        description: Số đời.
+      - name: profession
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Nghề nghiệp.
+      - name: currentProvince
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Tỉnh/thành nơi ở.
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DirectoryMemberResponse'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - id: 11111111-2222-4333-8444-000000000001
+                  fullName: Lâm An
+                  birthYear: 1996
+                  currentProvince: Đà Nẵng
+                  profession: Kiến trúc sư
+                - fullName: Lâm Bảo
+                  birthYear: 2016
+                  relationships:
+                  - fullName: Lâm An
+                    relationship: Mẹ
+                page: 0
+                size: 20
+                totalElements: 2
+                totalPages: 1
+        '400':
+          description: Phân trang hoặc bộ lọc không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Cỡ trang vượt mức cho phép
+                  details:
+                    size: Tối đa 100
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+  /directory/members/{id}/profession-profile:
+    get:
+      tags:
+      - Danh bạ
+      operationId: getProfessionProfile
+      summary: FR-46 · Nghề nghiệp · Xem
+      description: UC09, SRS-26, SRS-27. Chính chủ và quản lý được xem trong phạm vi. Thành viên cùng họ được xem
+        thông tin này của người còn sống từ 16 tuổi. Ẩn đối với trẻ em và người đã mất.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID của person trong họ.
+        schema:
+          type: string
+          format: uuid
+        example: 11111111-2222-4333-8444-000000000002
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/ProfessionProfileResponse'
+              example:
+                success: true
+                data:
+                  profession: Giáo viên
+                  jobTitle: Tổ trưởng
+                  workplace: Trường An Bình
+                  field: Giáo dục
+                  personId: 11111111-2222-4333-8444-000000000002
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    put:
+      tags:
+      - Danh bạ
+      operationId: putProfessionProfile
+      summary: FR-46 · Nghề nghiệp · Cập nhật
+      description: UC10, FR-46, FR-47, SRS-25. Chính chủ khai cho mình. Trưởng chi trong phạm vi quản lý và Trưởng
+        họ khai thay cho hồ sơ chưa gắn tài khoản. PUT tạo hoặc thay nội dung hồ sơ.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID của person trong họ.
+        schema:
+          type: string
+          format: uuid
+        example: 11111111-2222-4333-8444-000000000002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessionProfileRequest'
+            example:
+              profession: Giáo viên
+              jobTitle: Tổ trưởng
+              workplace: Trường An Bình
+              field: Giáo dục
+      responses:
+        '200':
+          description: Đã thay nội dung hồ sơ hiện có.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/ProfessionProfileResponse'
+              example:
+                success: true
+                data:
+                  profession: Giáo viên
+                  jobTitle: Tổ trưởng
+                  workplace: Trường An Bình
+                  field: Giáo dục
+                  personId: 11111111-2222-4333-8444-000000000002
+        '201':
+          description: Tạo hồ sơ lần đầu (SRS-10).
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/ProfessionProfileResponse'
+              example:
+                success: true
+                data:
+                  profession: Giáo viên
+                  jobTitle: Tổ trưởng
+                  workplace: Trường An Bình
+                  field: Giáo dục
+                  personId: 11111111-2222-4333-8444-000000000002
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+  /directory/members/{id}/education-profile:
+    get:
+      tags:
+      - Danh bạ
+      operationId: getEducationProfile
+      summary: FR-47 · Học vấn · Xem
+      description: UC09, SRS-26, SRS-27. Chính chủ và quản lý được xem trong phạm vi. Thành viên cùng họ được xem
+        thông tin này của người còn sống từ 16 tuổi. Ẩn đối với trẻ em và người đã mất.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID của person trong họ.
+        schema:
+          type: string
+          format: uuid
+        example: 11111111-2222-4333-8444-000000000002
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/EducationProfileResponse'
+              example:
+                success: true
+                data:
+                  school: Đại học An Bình
+                  major: Sư phạm
+                  degree: Cử nhân
+                  graduationYear: 1992
+                  personId: 11111111-2222-4333-8444-000000000002
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    put:
+      tags:
+      - Danh bạ
+      operationId: putEducationProfile
+      summary: FR-47 · Học vấn · Cập nhật
+      description: UC10, FR-46, FR-47, SRS-25. Chính chủ khai cho mình. Trưởng chi trong phạm vi quản lý và Trưởng
+        họ khai thay cho hồ sơ chưa gắn tài khoản. PUT tạo hoặc thay nội dung hồ sơ.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID của person trong họ.
+        schema:
+          type: string
+          format: uuid
+        example: 11111111-2222-4333-8444-000000000002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EducationProfileRequest'
+            example:
+              school: Đại học An Bình
+              major: Sư phạm
+              degree: Cử nhân
+              graduationYear: 1992
+      responses:
+        '200':
+          description: Đã thay nội dung hồ sơ hiện có.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/EducationProfileResponse'
+              example:
+                success: true
+                data:
+                  school: Đại học An Bình
+                  major: Sư phạm
+                  degree: Cử nhân
+                  graduationYear: 1992
+                  personId: 11111111-2222-4333-8444-000000000002
+        '201':
+          description: Tạo hồ sơ lần đầu (SRS-10).
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/EducationProfileResponse'
+              example:
+                success: true
+                data:
+                  school: Đại học An Bình
+                  major: Sư phạm
+                  degree: Cử nhân
+                  graduationYear: 1992
+                  personId: 11111111-2222-4333-8444-000000000002
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+  /heritage/documents:
+    get:
+      tags:
+      - Di sản
+      operationId: listHeritageDocument
+      summary: FR-49 · Tài liệu lịch sử · Tra cứu
+      description: UC12, FR-53. Thành viên đã duyệt trong họ. Lọc theo loại bằng cách chọn nguồn tương ứng. Xem,
+        tải nội dung bằng /media/{id}/content sau kiểm quyền (5.5).
+      parameters:
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
+      - name: id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu khi chọn một mục.
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HeritageDocumentResponse'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - title: Gia phả chi 1
+                  description: Bản chép lại
+                  year: 2026
+                  mediaId: 11111111-2222-4333-8444-000000000031
+                  id: 11111111-2222-4333-8444-000000000021
+                  createdAt: '2026-06-01T02:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          description: Phân trang hoặc bộ lọc không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Cỡ trang vượt mức cho phép
+                  details:
+                    size: Tối đa 100
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    post:
+      tags:
+      - Di sản
+      operationId: postHeritageDocument
+      summary: FR-49 · Tài liệu lịch sử · Đăng
+      description: UC23. Trưởng chi trong phạm vi, Trưởng họ. PDF tối đa 10 MB. Tệp đã tải qua /media. Kiểm tra
+        loại thật, dung lượng và quyền dùng mediaId. Kiểm tra tệp theo common.yaml (413 FILE_001, 415 FILE_002).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeritageDocumentRequest'
+            example:
+              title: Gia phả chi 1
+              description: Bản chép lại
+              year: 2026
+              mediaId: 11111111-2222-4333-8444-000000000031
+      responses:
+        '201':
+          description: Đã tạo (SRS-10)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/HeritageDocumentResponse'
+              example:
+                success: true
+                data:
+                  title: Gia phả chi 1
+                  description: Bản chép lại
+                  year: 2026
+                  mediaId: 11111111-2222-4333-8444-000000000031
+                  id: 11111111-2222-4333-8444-000000000021
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          description: Dữ liệu không hợp lệ. Trả chi tiết theo trường (Bảng 5.4).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    title: Cần nhập tiêu đề tài liệu.
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '413':
+          $ref: '#/components/responses/Hd413'
+        '415':
+          $ref: '#/components/responses/Hd415'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    put:
+      tags:
+      - Di sản
+      operationId: putHeritageDocument
+      summary: FR-49 · Tài liệu lịch sử · Sửa
+      description: UC23. Trưởng chi trong phạm vi, Trưởng họ. PDF tối đa 10 MB. Tệp đã tải qua /media. Kiểm tra
+        loại thật, dung lượng và quyền dùng mediaId. Kiểm tra tệp theo common.yaml (413 FILE_001, 415 FILE_002).
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000021
+      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
+        chính, chưa được duyệt.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeritageDocumentRequest'
+            example:
+              title: Gia phả chi 1
+              description: Bản chép lại
+              year: 2026
+              mediaId: 11111111-2222-4333-8444-000000000031
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/HeritageDocumentResponse'
+              example:
+                success: true
+                data:
+                  title: Gia phả chi 1
+                  description: Bản chép lại
+                  year: 2026
+                  mediaId: 11111111-2222-4333-8444-000000000031
+                  id: 11111111-2222-4333-8444-000000000021
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '413':
+          $ref: '#/components/responses/Hd413'
+        '415':
+          $ref: '#/components/responses/Hd415'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    delete:
+      tags:
+      - Di sản
+      operationId: deleteHeritageDocument
+      summary: FR-49 · Tài liệu lịch sử · Xóa mềm
+      description: UC23. Trưởng chi trong phạm vi, Trưởng họ. PDF tối đa 10 MB. Ghi deleted_at, trả 200 với data
+        null.
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000021
+      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
+        chính, chưa được duyệt.
+      responses:
+        '200':
+          description: Đã xóa mềm
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+                    enum:
+                    - null
+              example:
+                success: true
+                data: null
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+  /heritage/stories:
+    get:
+      tags:
+      - Di sản
+      operationId: listFamilyStory
+      summary: FR-50 · Câu chuyện · Tra cứu
+      description: UC12, FR-53. Xem nội dung câu chuyện trong họ. Lọc theo năm, chọn một chuyện qua id. Chỉ tải
+        ảnh đính kèm qua /media/{id}/content sau khi kiểm tra quyền.
+      parameters:
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
+      - name: id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu khi chọn một mục.
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FamilyStoryResponse'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - title: Ngày về quê
+                  content: Cả nhà về thăm làng trong dịp Tết.
+                  mediaId: 11111111-2222-4333-8444-000000000032
+                  id: 11111111-2222-4333-8444-000000000022
+                  createdAt: '2026-06-01T02:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          description: Phân trang hoặc bộ lọc không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Cỡ trang vượt mức cho phép
+                  details:
+                    size: Tối đa 100
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    post:
+      tags:
+      - Di sản
+      operationId: postFamilyStory
+      summary: FR-50 · Câu chuyện · Đăng
+      description: UC12. Thành viên viết, chỉ tác giả sửa và xóa. Ảnh tùy chọn JPG, PNG, WEBP tối đa 5 MB. Tệp đã
+        tải qua /media. Kiểm tra loại thật, dung lượng và quyền dùng mediaId. Kiểm tra tệp theo common.yaml (413
+        FILE_001, 415 FILE_002).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyStoryRequest'
+            example:
+              title: Ngày về quê
+              content: Cả nhà về thăm làng trong dịp Tết.
+              mediaId: 11111111-2222-4333-8444-000000000032
+      responses:
+        '201':
+          description: Đã tạo (SRS-10)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/FamilyStoryResponse'
+              example:
+                success: true
+                data:
+                  title: Ngày về quê
+                  content: Cả nhà về thăm làng trong dịp Tết.
+                  mediaId: 11111111-2222-4333-8444-000000000032
+                  id: 11111111-2222-4333-8444-000000000022
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          description: Dữ liệu không hợp lệ. Trả chi tiết theo trường (Bảng 5.4).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    content: Cần nhập nội dung câu chuyện.
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '413':
+          $ref: '#/components/responses/Hd413'
+        '415':
+          $ref: '#/components/responses/Hd415'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    put:
+      tags:
+      - Di sản
+      operationId: putFamilyStory
+      summary: FR-50 · Câu chuyện · Sửa
+      description: UC12. Thành viên viết, chỉ tác giả sửa và xóa. Ảnh tùy chọn JPG, PNG, WEBP tối đa 5 MB. Tệp đã
+        tải qua /media. Kiểm tra loại thật, dung lượng và quyền dùng mediaId. Kiểm tra tệp theo common.yaml (413
+        FILE_001, 415 FILE_002).
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000022
+      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
+        chính, chưa được duyệt.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyStoryRequest'
+            example:
+              title: Ngày về quê
+              content: Cả nhà về thăm làng trong dịp Tết.
+              mediaId: 11111111-2222-4333-8444-000000000032
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/FamilyStoryResponse'
+              example:
+                success: true
+                data:
+                  title: Ngày về quê
+                  content: Cả nhà về thăm làng trong dịp Tết.
+                  mediaId: 11111111-2222-4333-8444-000000000032
+                  id: 11111111-2222-4333-8444-000000000022
+                  createdAt: '2026-06-01T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '413':
+          $ref: '#/components/responses/Hd413'
+        '415':
+          $ref: '#/components/responses/Hd415'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    delete:
+      tags:
+      - Di sản
+      operationId: deleteFamilyStory
+      summary: FR-50 · Câu chuyện · Xóa mềm
+      description: UC12. Thành viên viết, chỉ tác giả sửa và xóa. Ảnh tùy chọn JPG, PNG, WEBP tối đa 5 MB. Ghi deleted_at,
+        trả 200 với data null.
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Mã tư liệu trong họ.
+        example: 11111111-2222-4333-8444-000000000022
+      x-can-chot: Bảng 5.3 chưa chốt cách biểu diễn thao tác này. Phương thức và tham số là đề xuất trên đường dẫn
+        chính, chưa được duyệt.
+      responses:
+        '200':
+          description: Đã xóa mềm
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+                    enum:
+                    - null
+              example:
+                success: true
+                data: null
+        '400':
+          $ref: '#/components/responses/Hd400'
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+  /heritage/photos:
+    get:
+      tags:
+      - Di sản
+      operationId: listHeritagePhotos
+      summary: FR-51, FR-53 · Thư viện ảnh
+      description: UC12. Chỉ tổng hợp ảnh được phép xem từ bài đăng, sự kiện và chuyện trong họ. Tệp gốc JPG, PNG,
+        WEBP tối đa 5 MB. Xem qua /media/{id}/content có kiểm quyền.
+      parameters:
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Năm tư liệu. Chờ chốt năm của ảnh và câu chuyện.
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HeritagePhotoResponse'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - mediaId: 11111111-2222-4333-8444-000000000033
+                  mimeType: image/png
+                  source: Sự kiện
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          description: Phân trang hoặc bộ lọc không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Cỡ trang vượt mức cho phép
+                  details:
+                    size: Tối đa 100
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+  /heritage/outstanding-members:
+    get:
+      tags:
+      - Di sản
+      operationId: listOutstandingMembers
+      summary: FR-52 · Xem người tiêu biểu
+      description: UC12. Thành viên cùng họ, lọc theo NFR-25–27.
+      parameters:
+      - $ref: '#/components/parameters/HdPage'
+      - $ref: '#/components/parameters/HdSize'
+      - $ref: '#/components/parameters/HdSort'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                - page
+                - size
+                - totalElements
+                - totalPages
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OutstandingMemberResponse'
+                  page:
+                    type: integer
+                    minimum: 0
+                  size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalElements:
+                    type: integer
+                    minimum: 0
+                  totalPages:
+                    type: integer
+                    minimum: 0
+              example:
+                success: true
+                data:
+                - id: 11111111-2222-4333-8444-000000000023
+                  person:
+                    id: 11111111-2222-4333-8444-000000000001
+                    fullName: Lâm An
+                    birthYear: 1996
+                    currentProvince: Đà Nẵng
+                    profession: Kiến trúc sư
+                  reason: Đóng góp tư liệu gia phả
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          description: Phân trang hoặc bộ lọc không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Cỡ trang vượt mức cho phép
+                  details:
+                    size: Tối đa 100
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '500':
+          $ref: '#/components/responses/Hd500'
+    post:
+      tags:
+      - Di sản
+      operationId: honorMember
+      summary: FR-52 · Vinh danh
+      description: UC23. Trưởng chi trong phạm vi hoặc Trưởng họ. Mỗi người một lần, kèm lý do.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutstandingMemberRequest'
+            example:
+              personId: 11111111-2222-4333-8444-000000000001
+              reason: Đóng góp tư liệu gia phả
+      responses:
+        '201':
+          description: Đã tạo (SRS-10)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - success
+                - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/OutstandingMemberResponse'
+              example:
+                success: true
+                data:
+                  id: 11111111-2222-4333-8444-000000000023
+                  person:
+                    id: 11111111-2222-4333-8444-000000000001
+                    fullName: Lâm An
+                    birthYear: 1996
+                    currentProvince: Đà Nẵng
+                    profession: Kiến trúc sư
+                  reason: Đóng góp tư liệu gia phả
+        '400':
+          description: Dữ liệu không hợp lệ. Trả chi tiết theo trường (Bảng 5.4).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd400Payload'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    reason: Cần nêu lý do vinh danh.
+        '401':
+          $ref: '#/components/responses/Hd401'
+        '403':
+          $ref: '#/components/responses/Hd403'
+        '404':
+          $ref: '#/components/responses/Hd404'
+        '409':
+          description: Người này đã được vinh danh. Chưa có mã riêng, dùng xung đột chung theo Bảng 5.4.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hd409Payload'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Người này đã được vinh danh.
+                  details: null
+        '500':
+          $ref: '#/components/responses/Hd500'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    HdPage:
+      name: page
+      in: query
+      description: Trang đầu là 0.
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    HdSize:
+      name: size
+      in: query
+      description: Số phần tử mỗi trang.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    HdSort:
+      name: sort
+      in: query
+      description: Trường sắp xếp và chiều theo mục 5.6.
+      schema:
+        type: string
+        example: createdAt,desc
+  responses:
+    Hd400:
+      description: Dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hd400Payload'
+          examples:
+            VALID_001:
+              value:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    id: Cần UUID hợp lệ
+    Hd401:
+      description: Token không hợp lệ hoặc hết hạn
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - AUTH_002
+          examples:
+            AUTH_002:
+              value:
+                success: false
+                error:
+                  code: AUTH_002
+                  message: Token không hợp lệ hoặc hết hạn
+                  details: null
+    Hd403:
+      description: Tài khoản bị khóa. Không đủ quyền hoặc khác dòng họ. Tài khoản chưa được xác minh thuộc dòng
+        họ
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - AUTH_003
+                      - PERM_001
+                      - PERM_002
+          examples:
+            AUTH_003:
+              value:
+                success: false
+                error:
+                  code: AUTH_003
+                  message: Tài khoản bị khóa
+                  details: null
+            PERM_001:
+              value:
+                success: false
+                error:
+                  code: PERM_001
+                  message: Không đủ quyền hoặc khác dòng họ
+                  details: null
+            PERM_002:
+              value:
+                success: false
+                error:
+                  code: PERM_002
+                  message: Tài khoản chưa được xác minh thuộc dòng họ
+                  details: null
+    Hd404:
+      description: Không tìm thấy dữ liệu
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - NOT_FOUND_001
+          examples:
+            NOT_FOUND_001:
+              value:
+                success: false
+                error:
+                  code: NOT_FOUND_001
+                  message: Không tìm thấy dữ liệu
+                  details: null
+    Hd413:
+      description: Tệp vượt dung lượng cho phép
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - FILE_001
+          examples:
+            FILE_001:
+              value:
+                success: false
+                error:
+                  code: FILE_001
+                  message: Tệp vượt dung lượng cho phép
+                  details: null
+    Hd415:
+      description: Định dạng tệp không được hỗ trợ
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - FILE_002
+          examples:
+            FILE_002:
+              value:
+                success: false
+                error:
+                  code: FILE_002
+                  message: Định dạng tệp không được hỗ trợ
+                  details: null
+    Hd500:
+      description: Lỗi hệ thống
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/HdError'
+            - type: object
+              properties:
+                error:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - SERVER_001
+          examples:
+            SERVER_001:
+              value:
+                success: false
+                error:
+                  code: SERVER_001
+                  message: Lỗi hệ thống
+                  details: null
+  schemas:
+    HdError:
+      type: object
+      additionalProperties: false
+      required:
+      - success
+      - error
+      properties:
+        success:
+          type: boolean
+          enum:
+          - false
+        error:
+          type: object
+          additionalProperties: false
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              enum:
+              - VALID_001
+              - AUTH_002
+              - AUTH_003
+              - PERM_001
+              - PERM_002
+              - NOT_FOUND_001
+              - CONFLICT_001
+              - FILE_001
+              - FILE_002
+              - SERVER_001
+            message:
+              type: string
+            details:
+              type: object
+              nullable: true
+              additionalProperties:
+                type: string
+              description: Tên trường và thông báo lỗi tương ứng. Trả null khi lỗi không gắn với trường cụ thể.
+    RelatedPerson:
+      type: object
+      additionalProperties: false
+      required:
+      - fullName
+      - relationship
+      properties:
+        fullName:
+          type: string
+        relationship:
+          type: string
+          description: Quan hệ với người đang xem hoặc với hồ sơ gốc.
+        birthYear:
+          type: integer
+    ChildView:
+      type: object
+      additionalProperties: false
+      required:
+      - fullName
+      - birthYear
+      - relationships
+      properties:
+        fullName:
+          type: string
+        birthYear:
+          type: integer
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedPerson'
+      description: Thành viên xem trẻ dưới 16 tuổi, kể cả trẻ đã mất (NFR-26).
+    DeceasedView:
+      type: object
+      additionalProperties: false
+      required:
+      - fullName
+      properties:
+        fullName:
+          type: string
+        birthYear:
+          type: integer
+        deathDate:
+          type: string
+          format: date
+        burialPlace:
+          type: string
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedPerson'
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        avatarMediaId:
+          type: string
+          format: uuid
+      description: Hồ sơ người mất từ 16 tuổi. Không dựng ngày mất nếu chưa biết. Quan hệ chỉ hiển thị trên cây,
+        ngày giỗ trên lịch giỗ. Trẻ đã mất dùng ChildView.
+    MemberView:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - fullName
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        birthYear:
+          type: integer
+        branchId:
+          type: string
+          format: uuid
+        generation:
+          type: integer
+          minimum: 1
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedPerson'
+        profession:
+          type: string
+        currentProvince:
+          type: string
+        jobTitle:
+          type: string
+        workplace:
+          type: string
+        field:
+          type: string
+        school:
+          type: string
+        major:
+          type: string
+        degree:
+          type: string
+        graduationYear:
+          type: integer
+      description: Thành viên xem người khác đã đủ 16 tuổi, còn sống. ID kỹ thuật để mở hồ sơ.
+    PublicProfile:
+      anyOf:
+      - $ref: '#/components/schemas/ChildView'
+      - $ref: '#/components/schemas/DeceasedView'
+      - $ref: '#/components/schemas/MemberView'
+      description: Chọn đúng phép chiếu theo đối tượng. Không suy luận trường bị ẩn qua lọc, sắp xếp hay thống kê.
+    DirectoryMemberResponse:
+      anyOf:
+      - $ref: '#/components/schemas/PublicProfile'
+      description: Thẻ danh bạ rút gọn theo NFR-25–27. Xem chi tiết tại hồ sơ theo quyền. Không truyền trường bị
+        ẩn để giao diện tự lọc.
+    ProfessionProfileRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        profession:
+          type: string
+          maxLength: 150
+          minLength: 1
+          pattern: \S
+        jobTitle:
+          type: string
+          maxLength: 150
+          description: Chức danh, tương ứng position trong migration V3.
+        workplace:
+          type: string
+          maxLength: 255
+        field:
+          type: string
+          maxLength: 150
+      required:
+      - profession
+    ProfessionProfileResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - personId
+      properties:
+        profession:
+          type: string
+          maxLength: 150
+        jobTitle:
+          type: string
+          maxLength: 150
+          description: Chức danh, tương ứng position trong migration V3.
+        workplace:
+          type: string
+          maxLength: 255
+        field:
+          type: string
+          maxLength: 150
+        personId:
+          type: string
+          format: uuid
+      description: Trường nhạy cảm được lược bỏ theo quyền, không dùng giá trị giả khi ẩn.
+    EducationProfileRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        school:
+          type: string
+          maxLength: 255
+          minLength: 1
+          pattern: \S
+        major:
+          type: string
+          maxLength: 150
+        degree:
+          type: string
+          maxLength: 100
+        graduationYear:
+          type: integer
+      required:
+      - school
+    EducationProfileResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - personId
+      properties:
+        school:
+          type: string
+          maxLength: 255
+        major:
+          type: string
+          maxLength: 150
+        degree:
+          type: string
+          maxLength: 100
+        graduationYear:
+          type: integer
+        personId:
+          type: string
+          format: uuid
+      description: Trường nhạy cảm được lược bỏ theo quyền, không dùng giá trị giả khi ẩn.
+    HeritageDocumentRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - mediaId
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 255
+        description:
+          type: string
+        year:
+          type: integer
+        mediaId:
+          type: string
+          format: uuid
+    HeritageDocumentResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - mediaId
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        year:
+          type: integer
+        mediaId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+    FamilyStoryRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - content
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content:
+          type: string
+          minLength: 1
+          pattern: \S
+        mediaId:
+          type: string
+          format: uuid
+    FamilyStoryResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - content
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content:
+          type: string
+        mediaId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+    HeritagePhotoResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - mediaId
+      - mimeType
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        source:
+          type: string
+          description: Ảnh bài đăng, sự kiện hoặc câu chuyện. Chưa chốt mã loại.
+        mimeType:
+          type: string
+          enum:
+          - image/jpeg
+          - image/png
+          - image/webp
+    OutstandingMemberRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - personId
+      - reason
+      properties:
+        personId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          pattern: \S
+    OutstandingMemberResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - person
+      properties:
+        id:
+          type: string
+          format: uuid
+        person:
+          $ref: '#/components/schemas/PublicProfile'
+        reason:
+          type: string
+      description: Lọc cả hồ sơ và lý do theo quyền, tránh lộ thông tin riêng qua nội dung tự do.
+    Hd400Payload:
+      allOf:
+      - $ref: '#/components/schemas/HdError'
+      - type: object
+        properties:
+          error:
+            type: object
+            properties:
+              code:
+                type: string
+                enum:
+                - VALID_001
+    Hd409Payload:
+      allOf:
+      - $ref: '#/components/schemas/HdError'
+      - type: object
+        properties:
+          error:
+            type: object
+            properties:
+              code:
+                type: string
+                enum:
+                - CONFLICT_001
+x-kho-luu-tru: FR-53. Trang heritage tổng hợp ba GET documents, stories, photos theo loại và năm. SRS chưa quy định
+  đường dẫn riêng hoặc phân trang hợp nhất. Không thêm endpoint kho.
