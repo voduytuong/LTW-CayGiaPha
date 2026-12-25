@@ -15,7 +15,7 @@ Tài liệu tham chiếu:
 - [README.md](../../README.md) (mục 2c: UC01–UC30, FR-01–FR-88; mục 2d: NFR)
 - [CONTRIBUTING.md](../../CONTRIBUTING.md) (quy ước API, bảo mật, mã lỗi, kiểm thử)
 - [docs/project/plan.md](../project/plan.md) (lộ trình 5 tuần và rủi ro)
-- [docs/requirements/srs-issues.md](../requirements/srs-issues.md) (18 vấn đề SRS đã chốt)
+- [docs/requirements/srs-issues.md](../requirements/srs-issues.md) (danh sách vấn đề SRS đã chốt của nhóm)
 - [docs/openapi/common.yaml](../openapi/common.yaml) (hợp đồng phản hồi và mã lỗi dùng chung)
 
 ## 2. Mục tiêu kiểm thử (Test Objectives)
@@ -81,6 +81,14 @@ Theo `README.md` mục 3:
 | Chủ module (Dev/Tester) | Cả 6 thành viên | Viết unit test, API test, đóng góp tối thiểu 10 test case cho module của mình, sửa lỗi thuộc phần mình |
 | CI & Môi trường | Thùy Dương | Duy trì Docker Compose, GitHub Actions, kiểm thử sao lưu/khôi phục và độ chính xác âm lịch |
 | Duyệt PR & Bảo mật | Tường | Kiểm tra quy ước, duyệt PR, rà soát phân quyền và bảo mật toàn hệ thống |
+
+### Phân công kiểm tra nhóm NFR bổ sung (theo SRS-34)
+
+| Người phụ trách kiểm tra | Danh sách NFR |
+|---|---|
+| **Tường** | NFR-12, NFR-13, NFR-34, NFR-35, NFR-45, NFR-52 |
+| **Khôi** | NFR-39, NFR-40, NFR-41, NFR-56 |
+| **Thùy Dương** | NFR-49, NFR-55 |
 
 ## 7. Tiêu chí vào / ra (Entry & Exit Criteria)
 

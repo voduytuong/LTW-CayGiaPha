@@ -4,11 +4,17 @@
 - **Mục đích:** Chuẩn hóa mã `notification_type` khi các module khác gọi interface `NotificationCommand.create(...)` (theo `CONTRIBUTING.md`, không module nào tự mở kết nối SSE).
 - **Trạng thái:** Đã cập nhật theo góp ý PR 11 và đối chiếu FR-72, FR-10, FR-11, FR-58, FR-64, FR-67, FR-69, FR-76.
 
-## Quy ước chung
+## Quy ước chung và 4 sự kiện trên luồng SSE (SRS 5.6, SRS-36)
 
-- Mọi thông báo được lưu vào bảng `notification` (cột người nhận là `recipient_user_id`, chỉ mục `(recipient_user_id, created_at)`) trong giao dịch nghiệp vụ và phát sự kiện `AFTER_COMMIT` để đẩy SSE.
-- Luồng SSE (`GET /api/v1/notifications/stream`) gửi hai sự kiện: `notification` và `unread-count` (SRS mục 5.6).
+- Mọi thông báo lưu vào bảng `notification` (cột người nhận là `recipient_user_id`, chỉ mục `(recipient_user_id, created_at)` theo SRS-31) trong giao dịch nghiệp vụ và phát sự kiện `AFTER_COMMIT` để đẩy SSE.
 - Không đưa mật khẩu, token, mã đặt lại mật khẩu hay dữ liệu nhạy cảm vào `title`, `body` hoặc `payload`.
+
+| Tên sự kiện SSE | Dữ liệu (`data`) | Gửi cho ai | Khi nào gửi | Gắn `id` / gửi bù? | Mã FR / SRS |
+|---|---|---|---|---|---|
+| `notification` | Thông báo mới (`NotificationResponse`) | Người nhận thông báo | Sau khi giao dịch nghiệp vụ tạo thông báo `COMMIT` | Có `id`, gửi bù qua `lastEventId` | FR-72, FR-73, FR-74 |
+| `unread-count` | `{ unreadCount }` | Người dùng đang mở luồng | Khi mở luồng, khi có thông báo mới hoặc khi đánh dấu đã đọc | Không gửi bù | FR-71, SRS 5.6 |
+| `membership-changed` | `{ status, familyId, branchId }` | Tài khoản xin gia nhập vừa được xử lý | Ngay khi Trưởng họ / Trưởng chi duyệt hoặc từ chối yêu cầu gia nhập (giúp trang `pending.html` tự chuyển sang không gian dòng họ) | Không gửi bù | FR-75, SRS 5.6 |
+| `pending-count` | `{ joinRequestCount, deathReportCount }` | **Chỉ Trưởng chi, Trưởng họ** (đếm theo phạm vi quản lý của người nhận) | Khi mở luồng SSE và mỗi khi số yêu cầu gia nhập hoặc số báo mất đang chờ thay đổi | **Không gắn `id`, không gửi bù** | FR-75, SRS-36 |
 
 ## Bảng loại thông báo theo FR-72
 

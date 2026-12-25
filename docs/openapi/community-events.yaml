@@ -1,21 +1,18 @@
-openapi: 3.0.3
 info:
-  title: Cây gia phả tương tác – API Cộng đồng, Thông báo, Tải tệp và Kiểm duyệt
-  version: 0.1.0
+  title: Cây gia phả tương tác – API Cộng đồng, Thông báo, Tải tệp, Kiểm duyệt, Sự kiện & Lịch âm
+  version: 0.2.0
   description: |
-    Phần **Community, Realtime, Media & Moderation** do **Sơn** phụ trách
-    (FR-65 đến FR-77, FR-85; UC13, UC16, UC17, UC23 phần thông báo, UC25).
+    Hợp đồng OpenAPI 3.0 gộp hai mảng chức năng:
+    - **Cộng đồng, Thông báo tức thời (SSE), Tải tệp và Kiểm duyệt** do **Sơn** phụ trách
+      (FR-65 đến FR-77, FR-85; UC13, UC16, UC17, UC23 phần thông báo, UC25).
+    - **Sự kiện, Lịch âm, Ngày giỗ và Sao lưu** do **Thùy Dương** phụ trách (đã ghép từ `events-paths.yaml` sau PR #5; FR-54 đến FR-64, FR-86).
 
-    **Phối hợp dùng chung tệp với Thùy Dương:**
-    - Tệp này hiện **chỉ chứa các endpoint thuộc module `community` và `/admin/content-reports`**.
-    - Phần Sự kiện, Lịch âm, Ngày giỗ và Sao lưu (`/events`, `/calendar`, `/admin/backups`, `/admin/restores`)
-      đang nằm ở `docs/openapi/events-paths.yaml` (PR #5) và **sẽ được Thùy Dương và Sơn ghép sau khi PR #5 được rà soát**.
-    - Mọi lớp bọc phản hồi, phân trang, xác thực và mã lỗi tham chiếu `docs/openapi/common.yaml`.
-
-    **Lưu ý `TODO / NEEDS CONFIRMATION`:**
-    - Cần đối chiếu lại toàn bộ tên trường, enum và đường dẫn với tài liệu SRS chính thức.
-    - Thông số vé SSE (`expiresIn: 60` giây) và heartbeat (`25` giây) cần xác nhận theo SRS mục 5.5.
-    - Thao tác khôi phục nội dung (`restore`) trong UC25 cần xác nhận trạng thái đích với SRS.
+    **Quy ước đã chốt theo `srs-issues.md`:**
+    - **SRS-29:** Loại bài `NORMAL`/`NEWS`; đối tượng xem `FAMILY`/`BRANCH`/`DESCENDANTS`; cảm xúc `LIKE`/`LOVE`/`HAHA`/`SAD`; đối tượng báo cáo `POST`/`COMMENT`/`EVENT`/`ANNOUNCEMENT`.
+    - **SRS-30:** Bình luận hỗ trợ trả lời 1 cấp qua `parentCommentId`.
+    - **SRS-35:** Khi khôi phục nội dung đã ẩn (`RESTORE`), báo cáo chuyển từ `HIDDEN` sang `DISMISSED` (không quay lại `PENDING`).
+    - **SRS-36 & SRS 5.6:** Luồng SSE `/notifications/stream` dùng vé JWT hạn 60 giây, heartbeat 25 giây và phát 4 sự kiện: `notification`, `unread-count`, `membership-changed`, `pending-count`.
+    - Lớp bọc phản hồi, phân trang phẳng, Bearer JWT và mã lỗi tham chiếu `docs/openapi/common.yaml`.
 
 servers:
   - url: /api/v1
@@ -34,6 +31,12 @@ tags:
     description: Tải tệp an toàn và đọc tệp có kiểm quyền (NFR-20)
   - name: Content Reports
     description: Báo cáo vi phạm và kiểm duyệt nội dung (UC16, UC25, FR-70, FR-76, FR-77, FR-85)
+  - name: Events
+    description: Sự kiện dòng họ, đăng ký tham dự, điểm danh, ảnh sự kiện (FR-54 – FR-58, Thùy Dương)
+  - name: Calendar
+    description: Lịch âm dương, ngày giỗ âm lịch và chuyển đổi ngày (FR-59 – FR-64, Thùy Dương)
+  - name: Backups
+    description: Sao lưu và khôi phục dữ liệu hệ thống (FR-86, Thùy Dương)
 
 security:
   - bearerAuth: []
@@ -387,7 +390,7 @@ paths:
     patch:
       tags: [Notifications]
       operationId: markNotificationRead
-      summary: Đánh dấu một thông báo là đã đọc (FR-72)
+      summary: Đánh dấu một thông báo là đã đọc (FR-71)
       responses:
         '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
@@ -423,7 +426,7 @@ paths:
               example:
                 success: true
                 data:
-                  ticket: st_8f2c4a9e1b7d40f3
+                  ticket: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzZjBlOGE1Mi02YzFiLTRkMGYtOWEzNS0wYzdmN2QxZTJiMTEiLCJ0eXBlIjoic3NlX3RpY2tldCIsImV4cCI6MTc5ODIwMDA2MH0.demoSignatureValue
                   expiresIn: 60
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/AccountLocked' }
@@ -435,10 +438,13 @@ paths:
       operationId: openNotificationStream
       summary: Mở luồng Server-Sent Events (SSE) nhận thông báo tức thời
       description: |
-        FR-73, FR-74. Xác thực bằng `ticket` (JWT hạn 60s, không truyền access token trên URL). Hỗ trợ sự kiện `notification` và `unread-count` (SRS 5.6).
-        - Heartbeat gửi mỗi 25 giây (`: heartbeat`).
-        - Hỗ trợ nhận bù sự kiện bị lỡ qua tham số `lastEventId`.
-        - Nginx phải tắt đệm (`proxy_buffering off`) và tắt nén (`gzip off`) cho endpoint này.
+        FR-73, FR-74, FR-75 (SRS 5.6, SRS-36). Xác thực bằng `ticket` (JWT hạn 60s, không truyền access token trên URL).
+        - **4 loại sự kiện SSE:**
+          1. `notification`: thông báo mới (có `id`, hỗ trợ nhận bù qua `lastEventId`).
+          2. `unread-count`: cập nhật số thông báo chưa đọc (`{ unreadCount }`).
+          3. `membership-changed`: gửi tới tài khoản vừa được duyệt/từ chối gia nhập để trang `pending.html` tự chuyển (FR-75).
+          4. `pending-count`: gửi `{ joinRequestCount, deathReportCount }` theo phạm vi quản lý; chỉ gửi cho Trưởng chi, Trưởng họ khi mở luồng và khi một trong hai số đổi; không gắn `id`, không gửi bù (SRS-36).
+        - Heartbeat gửi mỗi 25 giây (`: heartbeat`). Nginx phải tắt đệm (`proxy_buffering off`) và tắt nén (`gzip off`).
       security: []
       parameters:
         - name: ticket
@@ -463,7 +469,16 @@ paths:
               example: |
                 id: 0194b1e0-7c2a-7000-8000-000000000001
                 event: notification
-                data: {"id":"0194b1e0-7c2a-7000-8000-000000000001","type":"COMMENT","title":"Bình luận mới","isRead":false}
+                data: {"id":"0194b1e0-7c2a-7000-8000-000000000001","type":"POST_COMMENTED","title":"Bình luận mới","isRead":false}
+
+                event: unread-count
+                data: {"unreadCount":3}
+
+                event: membership-changed
+                data: {"status":"APPROVED","familyId":"8a1b2c3d-4e5f-4061-9273-8495a6b7c8d9"}
+
+                event: pending-count
+                data: {"joinRequestCount":2,"deathReportCount":1}
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
@@ -586,10 +601,13 @@ paths:
     patch:
       tags: [Content Reports]
       operationId: moderateContentReport
-      summary: Xử lý báo cáo vi phạm (Ẩn, Bỏ qua hoặc Khôi phục – FR-76)
+      summary: Xử lý báo cáo vi phạm (Ẩn, Bỏ qua hoặc Khôi phục – FR-76, FR-85)
       description: |
-        Trưởng chi (trong chi), Trưởng họ (trong họ) quyết định `HIDDEN` hoặc `DISMISSED`.
-        Hỗ trợ 3 quyết định: `HIDDEN` (ẩn), `DISMISSED` (bỏ qua) và `RESTORE` (khôi phục nội dung đã ẩn – FR-76).
+        Trưởng chi (trong chi), Trưởng họ (trong họ) và **Quản trị viên (mọi dòng họ, FR-85)** được quyền xử lý:
+        - `HIDDEN`: ẩn nội dung vi phạm.
+        - `DISMISSED`: bỏ qua báo cáo, giữ nguyên nội dung.
+        - `RESTORE`: khôi phục nội dung đã ẩn; theo **SRS-35**, trạng thái báo cáo chuyển từ `HIDDEN` sang `DISMISSED` (không quay lại `PENDING`).
+        Mọi quyết định đều ghi nhật ký kiểm toán và gửi thông báo cho người báo cáo và tác giả (FR-76).
       requestBody:
         required: true
         content:
@@ -635,8 +653,1241 @@ paths:
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }
 
-  # Ghi chú: Các endpoint /events, /calendar, /admin/backups, /admin/restores
-  # sẽ được ghép từ docs/openapi/events-paths.yaml (PR #5 - Thùy Dương) sau khi chốt.
+  # ================================================================
+  # EVENTS, LUNAR CALENDAR & BACKUPS (FR-54 – FR-64, FR-86; Thùy Dương)
+  # Ghép từ docs/openapi/events-paths.yaml sau khi PR #5 đã gộp vào main
+  # ================================================================
+  /events:
+    get:
+      summary: Danh sách sự kiện
+      tags:
+      - Events
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ANNIVERSARY
+          - MEETING
+          - WEDDING
+          - OTHER
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: trường,asc|desc
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Tạo sự kiện
+      tags:
+      - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Event'
+                required:
+                - success
+              example:
+                success: true
+                data:
+                  id: 3f2b8c1e-5a4d-4e9b-9c11-7a2d6f0e1b23
+                  eventType: MEETING
+                  title: Họp họ cuối năm
+                  startAt: '2027-01-10T02:00:00Z'
+                  endAt: '2027-01-10T05:00:00Z'
+                  location: Nhà thờ họ
+                  branchId: null
+                  memorialPersonId: null
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    endAt: Thời gian kết thúc phải sau thời gian bắt đầu
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{id}:
+    get:
+      summary: Chi tiết sự kiện
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Event'
+                required:
+                - success
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Sửa sự kiện
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Event'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Xóa mềm sự kiện
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+                    example: null
+                required:
+                - success
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{id}/rsvp:
+    put:
+      summary: Đăng ký tham dự
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RsvpRequest'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Participant'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{id}/participants:
+    get:
+      summary: Người tham dự
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: trường,asc|desc
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Participant'
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Thêm người tham dự
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipantRequest'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Participant'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: CONFLICT_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{id}/participants/{userId}:
+    put:
+      summary: Điểm danh (đề xuất)
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Participant'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Gỡ người tham dự
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    nullable: true
+                    example: null
+                required:
+                - success
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{id}/media:
+    get:
+      summary: Album ảnh sự kiện
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+        description: trường,asc|desc
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Media'
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Tải ảnh sự kiện
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPG, PNG, WEBP tối đa 5 MB
+              required:
+              - file
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Media'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: FILE_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: FILE_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /families/{id}/calendar:
+    get:
+      summary: Lịch tháng âm dương
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+        description: yyyy-MM
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CalendarDay'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /families/{id}/death-anniversaries:
+    get:
+      summary: Danh sách ngày giỗ, mặc định 12 tháng tới
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: branchId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: generation
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Anniversary'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /calendar/convert:
+    get:
+      summary: 'Đổi ngày: gửi solarDate HOẶC đủ lunarDay, lunarMonth, lunarYear'
+      tags:
+      - Events
+      parameters:
+      - name: solarDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: lunarDay
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: lunarMonth
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: lunarYear
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: leap
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Conversion'
+                required:
+                - success
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/backups:
+    get:
+      summary: Danh sách bản sao lưu
+      tags:
+      - Events
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Backup'
+                required:
+                - success
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Tạo bản sao lưu
+      tags:
+      - Events
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    $ref: '#/components/schemas/Backup'
+                required:
+                - success
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 'CONFLICT_001: đang có việc sao lưu hoặc khôi phục khác chạy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/restores:
+    post:
+      summary: Khôi phục từ bản sao lưu
+      tags:
+      - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreRequest'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                required:
+                - success
+              example:
+                success: true
+                data: null
+        '400':
+          description: VALID_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: VALID_001
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    confirm: Gõ RESTORE để xác nhận
+        '401':
+          description: AUTH_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: SERVER_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 'CONFLICT_001: đang có việc sao lưu hoặc khôi phục khác chạy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: CONFLICT_001
+                  message: Đang có việc sao lưu hoặc khôi phục khác chạy
+                  details: null
 
 components:
   securitySchemes:
@@ -646,22 +1897,22 @@ components:
   schemas:
     PostType:
       type: string
-      description: 'Loại bài viết (đề xuất, thống nhất với Quân): NORMAL = Thường, NEWS = Tin tức (chỉ Trưởng chi/Trưởng họ đăng – FR-65)'
+      description: 'Loại bài viết theo SRS-29: NORMAL = Thường, NEWS = Tin tức (chỉ Trưởng chi/Trưởng họ đăng – FR-65)'
       enum: [NORMAL, NEWS]
 
     PostAudience:
       type: string
-      description: 'Đối tượng được xem bài viết (đề xuất): FAMILY = cả họ, BRANCH = chi, DESCENDANTS = con cháu của tôi (FR-66)'
+      description: 'Đối tượng được xem bài viết theo SRS-29: FAMILY = cả họ, BRANCH = chi, DESCENDANTS = con cháu của tôi (FR-66)'
       enum: [FAMILY, BRANCH, DESCENDANTS]
 
     ReactionType:
       type: string
-      description: 'Loại cảm xúc (đề xuất): LIKE = Thích, LOVE = Yêu thích, HAHA = Haha, SAD = Buồn (FR-68)'
+      description: 'Loại cảm xúc theo SRS-29: LIKE = Thích, LOVE = Yêu thích, HAHA = Haha, SAD = Buồn (FR-68)'
       enum: [LIKE, LOVE, HAHA, SAD]
 
     ReportTargetType:
       type: string
-      description: 'Đối tượng bị báo cáo (đề xuất): bài đăng, bình luận, sự kiện, thông báo (FR-70)'
+      description: 'Đối tượng bị báo cáo theo SRS-29: bài đăng, bình luận, sự kiện, thông báo (FR-70)'
       enum: [POST, COMMENT, EVENT, ANNOUNCEMENT]
 
     ReportStatus:
@@ -946,3 +2197,273 @@ components:
                 unreadCount:
                   type: integer
                   minimum: 0
+
+    # --- Schemas Sự kiện, Lịch âm & Sao lưu (ghép từ events-paths.yaml)
+    LunarDate:
+      type: object
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 30
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+          minimum: 1800
+          maximum: 2199
+        leap:
+          type: boolean
+        canChi:
+          type: string
+    EventRequest:
+      type: object
+      properties:
+        eventType:
+          type: string
+          enum:
+          - ANNIVERSARY
+          - MEETING
+          - WEDDING
+          - OTHER
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+          nullable: true
+        location:
+          type: string
+          maxLength: 255
+          nullable: true
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+        memorialPersonId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Bắt buộc khi eventType là ANNIVERSARY, thiếu thì trả 400 VALID_001.
+      required:
+      - eventType
+      - title
+      - startAt
+      example:
+        eventType: MEETING
+        title: Họp họ cuối năm
+        startAt: '2027-01-10T02:00:00Z'
+        endAt: '2027-01-10T05:00:00Z'
+        location: Nhà thờ họ
+        branchId: null
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          enum:
+          - ANNIVERSARY
+          - MEETING
+          - WEDDING
+          - OTHER
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+          nullable: true
+        location:
+          type: string
+          maxLength: 255
+          nullable: true
+        branchId:
+          type: string
+          format: uuid
+          nullable: true
+        lunarDate:
+          $ref: '#/components/schemas/LunarDate'
+        memorialPersonId:
+          type: string
+          format: uuid
+          nullable: true
+        anniversaryYear:
+          type: integer
+          nullable: true
+    RsvpRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ATTENDING
+          - NOT_ATTENDING
+          - MAYBE
+      required:
+      - status
+      example:
+        status: ATTENDING
+    Participant:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        status:
+          type: string
+          enum:
+          - ATTENDING
+          - NOT_ATTENDING
+          - MAYBE
+        checkedInAt:
+          type: string
+          format: date-time
+          nullable: true
+    Anniversary:
+      type: object
+      properties:
+        personId:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        generation:
+          type: integer
+        branchId:
+          type: string
+          format: uuid
+        lunarDate:
+          $ref: '#/components/schemas/LunarDate'
+        solarDate:
+          type: string
+          format: date
+        sequence:
+          type: integer
+          nullable: true
+          description: null khi không rõ năm mất; 1 là Giỗ đầu
+    CalendarDay:
+      type: object
+      properties:
+        solarDate:
+          type: string
+          format: date
+        lunarDate:
+          $ref: '#/components/schemas/LunarDate'
+        anniversaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Anniversary'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    Conversion:
+      type: object
+      properties:
+        solarDate:
+          type: string
+          format: date
+        lunarDate:
+          $ref: '#/components/schemas/LunarDate'
+      example:
+        solarDate: '1985-01-21'
+        lunarDate:
+          day: 1
+          month: 1
+          year: 1985
+          leap: false
+          canChi: Ất Sửu
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        mimeType:
+          type: string
+        size:
+          type: integer
+    Backup:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    RestoreRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        confirm:
+          type: string
+          enum:
+          - RESTORE
+      required:
+      - name
+      - confirm
+      example:
+        name: backup-20261224-0200.zip
+        confirm: RESTORE
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum:
+          - false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              nullable: true
+              additionalProperties:
+                type: string
+      required:
+      - success
+      - error
+    ParticipantRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+      required:
+      - userId
+    CheckInRequest:
+      type: object
+      properties:
+        checkedIn:
+          type: boolean
+      required:
+      - checkedIn

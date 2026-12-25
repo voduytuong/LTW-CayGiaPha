@@ -39,8 +39,8 @@
 | FR-68 | Cảm xúc | TC-COM-04 | Đã phủ |
 | FR-69 | Đăng thông báo dòng họ (gồm cả ghim lên đầu) | TC-COM-05 | Đã phủ |
 | FR-70 | Báo cáo vi phạm | TC-COM-10 | Đã phủ |
-| FR-71 | Xem thông báo và số chưa đọc | TC-COM-06 | Đã phủ |
-| FR-72 | Sinh thông báo và đánh dấu đã đọc | TC-COM-03, TC-COM-06 | Đã phủ |
+| FR-71 | Xem thông báo, số chưa đọc và đánh dấu đã đọc | TC-COM-06 | Đã phủ |
+| FR-72 | Sinh thông báo cho các sự kiện nghiệp vụ | TC-COM-03, TC-COM-06 | Đã phủ |
 | FR-73 | Thông báo tức thời qua SSE (< 2s) | TC-COM-07 | Đã phủ |
 | FR-74 | Kết nối lại, heartbeat 25s, nhận bù `lastEventId` | TC-COM-08 | Đã phủ |
 | FR-75 | Cập nhật tức thời khác (trang Đang chờ duyệt, số yêu cầu chờ) | TC-COM-13 | Đã phủ |
