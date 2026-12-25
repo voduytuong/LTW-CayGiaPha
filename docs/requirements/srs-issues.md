@@ -2,7 +2,7 @@
 
 Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 
-Đã chốt SRS-01 đến SRS-35 ngày 24/12, ghi ở cột "Kết quả"; "Theo đề xuất" là làm đúng cột "Đề xuất". Mục nào đổi về sau thì sửa cột "Kết quả" và các tệp nêu trong cột "Ảnh hưởng".
+Đã chốt SRS-01 đến SRS-35 ngày 24/12, SRS-36 đến SRS-38 ngày 25/12, ghi ở cột "Kết quả"; "Theo đề xuất" là làm đúng cột "Đề xuất". Mục nào đổi về sau thì sửa cột "Kết quả" và các tệp nêu trong cột "Ảnh hưởng".
 
 **Thêm vấn đề mới:** lấy số tiếp theo, ghi rõ mục SRS, cách hiểu đang dùng và tên người nêu.
 
@@ -33,6 +33,8 @@ Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 | SRS-30 | FR-67 | Có trả lời bình luận nhưng không nói mấy cấp; chưa có cột lưu bình luận cha. | Một cấp, thêm cột `parent_comment_id CHAR(36) NULL` vào bảng `comment`. | `erd-community`, `community-events.yaml`, `erd-full` | Người 1 | Theo đề xuất |
 | SRS-32 | Mục 2.13 | Bảng phân công tuần 3 chỉ nói năm không có tháng nhuận, dễ hiểu nhầm là năm có tháng nhuận thì làm giỗ ở tháng nhuận. | Theo SRS: luôn làm giỗ ở tháng chính, kể cả năm có đúng tháng nhuận đó. | Phần tính ngày giỗ của Người 5 | Người 1 | Theo đề xuất |
 | SRS-35 | FR-76, FR-85 | Cho khôi phục nội dung đã ẩn nhưng không nói báo cáo chuyển sang trạng thái nào. | Báo cáo chuyển từ `HIDDEN` sang `DISMISSED`, không quay lại `PENDING`, vì nội dung được giữ lại và việc xử lý đã xong. | `state-content-report`, `act-report`, `community-events.yaml` | Người 1 | Theo đề xuất |
+| SRS-36 | FR-75, mục 5.6 | FR-75 cần cập nhật ngay số yêu cầu gia nhập và báo mất đang chờ, nhưng luồng ở mục 5.6 chỉ có `notification`, `unread-count`, `membership-changed`. | Thêm sự kiện `pending-count`, dữ liệu `{joinRequestCount, deathReportCount}`, đếm theo phạm vi của người nhận. Chỉ gửi cho Trưởng chi, Trưởng họ, khi mở luồng và mỗi khi một trong hai số đổi. Không gắn `id`, không gửi bù. | `community-events.yaml`, `notification-types.md`, `seq-realtime-notification`, `realtime.js` | Người 1 | Theo đề xuất |
+| SRS-38 | FR-53 | Kho lưu trữ lọc theo năm, nhưng chỉ `heritage_document` có cột `year`; ảnh và câu chuyện chưa rõ lấy năm nào. | Ảnh và câu chuyện lấy năm đăng từ `created_at`, tính theo giờ Việt Nam. Tài liệu lấy cột `year`. Không thêm cột. | `heritage-directory.yaml`, trang `heritage` | Người 3 | Theo đề xuất |
 
 ## Cần thống nhất cách ghi
 
@@ -50,3 +52,4 @@ Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 | SRS-31 | Mục 5.5 | SRS ghi chỉ mục `notification` là `(recipient_user_id, created_at)`, bảng phân công tuần 2 ghi `(user_id, id)`. | Theo SRS. `id` là UUID ngẫu nhiên, không xếp theo thời gian nên không dùng để gửi bù thông báo. | `erd-community`, `erd-full`, migration bảng `notification` | Người 1 | Theo đề xuất |
 | SRS-33 | NFR-12, NFR-52 | Bảng phân công tuần 3 coi `PersonCommand` là việc của tuần 2, nhưng bảng tuần 2 chỉ có `PersonQuery`. | Người 3 làm trong tuần 2, xong trước Chủ nhật 03/01. | Người 3 và các module gọi `PersonCommand` | Người 1 | Theo đề xuất |
 | SRS-34 | Mục 3 | 12 NFR chưa có người kiểm tra trong bảng phân công. | Người 1: NFR-12, 13, 34, 35, 45, 52. Người 4: NFR-39, 40, 41, 56. Người 5: NFR-49, 55. | Test Plan, ma trận truy vết | Người 1 | Theo đề xuất |
+| SRS-37 | Bảng 5.3, FR-49, FR-50 | Bảng 5.3 chỉ nêu đường dẫn chính của di sản, chưa chốt cách xem, sửa, xóa một tài liệu hoặc câu chuyện. | `GET`, `PUT`, `DELETE` trên `/heritage/documents/{id}` và `/heritage/stories/{id}`, cùng cách với SRS-28. Không truyền mã bằng `?id=`. | `heritage-directory.yaml`, `heritage-directory-dashboard.yaml` | Người 3 | Theo đề xuất |

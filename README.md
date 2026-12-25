@@ -227,7 +227,6 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 
 * **Mở rộng nếu còn thời gian:** nhập, xuất dữ liệu gia phả theo chuẩn GEDCOM hoặc tệp Excel.
 * **Ngoài phạm vi giai đoạn này:** trí tuệ nhân tạo, ứng dụng di động cài riêng, email, SMS, thông báo đẩy khi đã đóng trình duyệt, đăng nhập Google/Facebook, xác thực hai lớp, giao diện đa ngôn ngữ, cây gia phả công khai cho người ngoài dòng họ.
-* **Đổi backend:** giao diện, CSDL và tệp OpenAPI dùng chung, nên có thể thay backend Java bằng backend PHP 8.3 thuần mà không phải sửa giao diện và dữ liệu.
 
 ---
 

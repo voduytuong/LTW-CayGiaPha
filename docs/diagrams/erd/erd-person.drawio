@@ -620,7 +620,7 @@
           <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report" value="death_report" style="shape=table;startSize=28;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;resizeLast=1;html=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#F2F2F2;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="830" y="468" width="318" height="226" as="geometry" />
+          <mxGeometry x="830" y="426" width="318" height="262" as="geometry" />
         </mxCell>
         <mxCell id="death_report.id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=1;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
           <mxGeometry x="0" y="28" width="318" height="18" as="geometry" />
@@ -685,17 +685,41 @@
         <mxCell id="death_report.status" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
           <mxGeometry x="0" y="118" width="318" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="death_report.status.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.status">
+        <mxCell id="death_report.status.0" value="CK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.status">
           <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.status.1" value="status¹" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.status">
           <mxGeometry x="39" y="0" width="130" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="death_report.status.2" value="VARCHAR¹" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.status">
+        <mxCell id="death_report.status.2" value="VARCHAR(20)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.status">
+          <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.death_date" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
+          <mxGeometry x="0" y="136" width="318" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.death_date.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.death_date">
+          <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.death_date.1" value="death_date¹" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.death_date">
+          <mxGeometry x="39" y="0" width="130" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.death_date.2" value="DATE" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.death_date">
+          <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.pending_key" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
+          <mxGeometry x="0" y="154" width="318" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.pending_key.0" value="UQ" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.pending_key">
+          <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.pending_key.1" value="pending_key¹" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.pending_key">
+          <mxGeometry x="39" y="0" width="130" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="death_report.pending_key.2" value="CHAR(36) sinh" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.pending_key">
           <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
-          <mxGeometry x="0" y="136" width="318" height="18" as="geometry" />
+          <mxGeometry x="0" y="172" width="318" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.created_at.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.created_at">
           <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
@@ -707,7 +731,7 @@
           <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
-          <mxGeometry x="0" y="154" width="318" height="18" as="geometry" />
+          <mxGeometry x="0" y="190" width="318" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.updated_at.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.updated_at">
           <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
@@ -719,7 +743,7 @@
           <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.created_by" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
-          <mxGeometry x="0" y="172" width="318" height="18" as="geometry" />
+          <mxGeometry x="0" y="208" width="318" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.created_by.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.created_by">
           <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
@@ -731,7 +755,7 @@
           <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.updated_by" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
-          <mxGeometry x="0" y="190" width="318" height="18" as="geometry" />
+          <mxGeometry x="0" y="226" width="318" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.updated_by.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.updated_by">
           <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
@@ -743,7 +767,7 @@
           <mxGeometry x="169" y="0" width="149" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.deleted_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;collapsible=0;dropTarget=0;portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;fontFamily=Arial;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report">
-          <mxGeometry x="0" y="208" width="318" height="18" as="geometry" />
+          <mxGeometry x="0" y="244" width="318" height="18" as="geometry" />
         </mxCell>
         <mxCell id="death_report.deleted_at.0" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;right=0;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=1;align=center;verticalAlign=middle;fontColor=#000000;fillColor=none;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="death_report.deleted_at">
           <mxGeometry x="0" y="0" width="39" height="18" as="geometry" />
@@ -786,23 +810,23 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e256" value="" edge="1" source="person" target="death_report.person_id" style="html=1;rounded=0;noEdgeStyle=1;endArrow=ERzeroToMany;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=1;exitY=0.9226415094339623;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;startArrow=ERmandOne;startFill=0;startSize=11;endSize=11;" parent="1">
+        <mxCell id="e256" value="" edge="1" source="person" target="death_report.person_id" style="html=1;rounded=0;noEdgeStyle=1;endArrow=ERzeroToMany;endFill=0;endSize=9;fontSize=11;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#FFFFFF;dashed=0;exitX=1;exitY=0.8433962264150944;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;startArrow=ERmandOne;startFill=0;startSize=11;endSize=11;" parent="1">
           <mxGeometry relative="1" x="0" as="geometry" />
         </mxCell>
         <mxCell id="v257" value="parent_child&lt;br&gt;FATHER hoặc MOTHER. Loại BIOLOGICAL mặc định,&lt;br&gt;ADOPTED hoặc STEP. CHECK hai ID khác nhau.&lt;br&gt;&lt;br&gt;pair_key = cặp (parent_id, child_id) chưa xóa.&lt;br&gt;bio_role_key = (child_id, parent_role) khi ruột và&lt;br&gt;chưa xóa. Ngoài điều kiện, cột sinh là NULL.&lt;br&gt;&lt;br&gt;Cùng họ, không vòng, cha/mẹ sinh trước con.&lt;br&gt;Lấy family_id qua person, không thêm cột vào&lt;br&gt;Bảng 7.7 và 7.8." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="20" y="319" width="319" height="198" as="geometry" />
         </mxCell>
         <mxCell id="v258" value="marriage&lt;br&gt;CHECK hai người khác nhau, cùng họ ở Service.&lt;br&gt;MARRIED, DIVORCED hoặc WIDOWED.&lt;br&gt;Mỗi người chỉ có một MARRIED trong giao dịch.&lt;br&gt;&lt;br&gt;Mỗi FK về person chỉ một người. Mỗi người có&lt;br&gt;thể tham gia nhiều bản ghi theo từng vai." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="830" y="307" width="318" height="140" as="geometry" />
+          <mxGeometry x="830" y="292" width="318" height="121" as="geometry" />
         </mxCell>
-        <mxCell id="v259" value="person&lt;br&gt;MALE, FEMALE, OTHER. Khi còn sống cần birth_date.&lt;br&gt;death_date không trước birth_date. Giỗ âm ngày 1–30,&lt;br&gt;tháng 1–12, khớp quy đổi khi có ngày mất.&lt;br&gt;&lt;br&gt;Mỗi hồ sơ thuộc một family và tối đa một branch.&lt;br&gt;Liên kết users hai phía 0..1 khi chưa xóa. Ảnh trỏ media.&lt;br&gt;&lt;br&gt;¹ Tên và kiểu chi tiết của death_report là đề xuất.&lt;br&gt;Mỗi báo có một người được báo, một người gửi và&lt;br&gt;tối đa một người xác nhận. Chỉ một PENDING mỗi người." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v259" value="person&lt;br&gt;MALE, FEMALE, OTHER. Khi còn sống cần birth_date.&lt;br&gt;death_date không trước birth_date. Giỗ âm ngày 1–30,&lt;br&gt;tháng 1–12, khớp quy đổi khi có ngày mất.&lt;br&gt;&lt;br&gt;Mỗi hồ sơ thuộc một family và tối đa một branch.&lt;br&gt;Liên kết users hai phía 0..1 khi chưa xóa. Ảnh trỏ media.&lt;br&gt;&lt;br&gt;¹ Chi tiết death_report theo góp ý PR #3.&lt;br&gt;Mỗi báo có một người được báo, một người gửi và&lt;br&gt;tối đa một người xác nhận. Chỉ một PENDING mỗi người." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="414" y="595" width="340" height="177" as="geometry" />
         </mxCell>
-        <mxCell id="v260" value="Ký hiệu&lt;br&gt;PK khóa chính, FK khóa ngoại ON DELETE RESTRICT,&lt;br&gt;IX chỉ mục, CK kiểm tra, UQ duy nhất, L tham chiếu&lt;br&gt;logic qua Service. Có chỉ mục trên FK và family_id.&lt;br&gt;Không ghi NULL nghĩa là bắt buộc, trừ cột sinh.&lt;br&gt;&lt;br&gt;Một người có 0..n báo mất trong lịch sử. Dùng cột&lt;br&gt;sinh UNIQUE cho PENDING chưa xóa (mục 5.5).&lt;br&gt;&lt;br&gt;Các trường người báo và xác nhận trỏ users qua&lt;br&gt;module auth. Thời hạn tính từ created_at.&lt;br&gt;Mã đã xác nhận và hết hạn chờ nhóm chốt." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v260" value="Ký hiệu&lt;br&gt;PK khóa chính, FK khóa ngoại ON DELETE RESTRICT,&lt;br&gt;IX chỉ mục, CK kiểm tra, UQ duy nhất, L tham chiếu&lt;br&gt;logic qua Service. Có chỉ mục trên FK và family_id.&lt;br&gt;Không ghi NULL nghĩa là bắt buộc, trừ cột sinh.&lt;br&gt;&lt;br&gt;Một người có 0..n báo mất trong lịch sử.&lt;br&gt;pending_key = person_id nếu status = PENDING&lt;br&gt;và deleted_at IS NULL, còn lại bằng NULL.&lt;br&gt;UNIQUE bảo đảm chỉ một báo chờ mỗi người.&lt;br&gt;&lt;br&gt;Người báo và người xác nhận trỏ users qua&lt;br&gt;module auth. Tính hạn 7 ngày từ created_at." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="20" y="537" width="319" height="235" as="geometry" />
         </mxCell>
-        <mxCell id="v261" value="¹ SRS chưa quy định độ dài status. Chốt dữ liệu&lt;br&gt;ngày mất khi gửi báo trước khi hoàn tất từ điển." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="830" y="713" width="318" height="60" as="geometry" />
+        <mxCell id="v261" value="Trạng thái: PENDING, CONFIRMED, EXPIRED.&lt;br&gt;Ghi death_date lúc gửi. Chỉ cập nhật hồ sơ khi&lt;br&gt;người thân khác xác nhận trước hạn 7 ngày." style="shape=note;size=12;spacingLeft=8;html=1;fontFamily=Arial;fontSize=11.5;fontStyle=0;align=left;verticalAlign=middle;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;shadow=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="830" y="702" width="318" height="71" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
