@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thông báo cá nhân – Website Cây Gia Phả</title>
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages/notifications.css" />
+</head>
+<body class="page-notifications">
+  <header class="app-topbar" role="banner">
+    <div class="topbar-left">
+      <button type="button" id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Mở menu điều hướng" aria-expanded="false">
+        <span aria-hidden="true">&#9776;</span>
+      </button>
+      <a href="dashboard.html" class="brand-link">GIA PHẢ Nhóm 2</a>
+    </div>
+
+    <div class="topbar-center">
+      <label class="sr-only" for="notifSearch">Tìm thông báo</label>
+      <input id="notifSearch" type="search" class="topbar-search" placeholder="Tìm trong thông báo..." />
+    </div>
+
+    <div class="topbar-right">
+      <a href="notifications.html" class="bell-link is-current" aria-current="page" aria-label="Thông báo cá nhân">
+        <span class="bell-icon" aria-hidden="true">&#128276;</span>
+        <span class="bell-label">Thông báo</span>
+        <span class="bell-badge" id="navUnreadBadge" aria-live="polite">0</span>
+      </a>
+      <a href="profile.html" class="user-pill">
+        <span class="user-avatar" aria-hidden="true">TS</span>
+        <span class="user-name">Thái Sơn</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar" aria-label="Điều hướng dòng họ">
+      <div class="family-banner">
+        <span class="family-banner-label">Không gian dòng họ</span>
+        <strong class="family-banner-name">Dòng họ Nguyễn</strong>
+      </div>
+      <nav>
+        <ul class="sidebar-nav">
+          <li><a href="dashboard.html">Tổng quan</a></li>
+          <li><a href="tree.html">Cây gia phả</a></li>
+          <li><a href="relationship.html">Tra cứu xưng hô</a></li>
+          <li><a href="persons.html">Thành viên</a></li>
+          <li><a href="directory.html">Danh bạ</a></li>
+          <li><a href="heritage.html">Di sản</a></li>
+          <li><a href="events.html">Sự kiện</a></li>
+          <li><a href="calendar.html">Lịch giỗ</a></li>
+          <li><a href="feed.html">Bảng tin</a></li>
+          <li><a href="statistics.html">Thống kê</a></li>
+          <li><a href="reports.html">Quản lý</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="app-main" id="mainContent">
+      <nav class="breadcrumb" aria-label="Đường dẫn">
+        <a href="dashboard.html">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <span>Thông báo cá nhân</span>
+      </nav>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Thông báo cá nhân</h1>
+          <p class="page-subtitle" id="unreadSummary">Đang tải số thông báo chưa đọc...</p>
+        </div>
+        <button type="button" id="markAllReadBtn" class="btn btn-primary">Đánh dấu tất cả đã đọc</button>
+      </div>
+
+      <!-- Bộ lọc thông báo -->
+      <div class="filter-bar" role="tablist" aria-label="Lọc thông báo">
+        <button type="button" class="filter-chip is-active" data-filter="ALL" role="tab" aria-selected="true">Tất cả</button>
+        <button type="button" class="filter-chip" data-filter="UNREAD" role="tab" aria-selected="false">Chưa đọc</button>
+        <button type="button" class="filter-chip" data-filter="COMMUNITY" role="tab" aria-selected="false">Cộng đồng</button>
+        <button type="button" class="filter-chip" data-filter="EVENTS" role="tab" aria-selected="false">Sự kiện &amp; Giỗ</button>
+        <button type="button" class="filter-chip" data-filter="FAMILY" role="tab" aria-selected="false">Gia nhập &amp; Báo mất</button>
+      </div>
+
+      <!-- Trạng thái tải -->
+      <div id="notifLoading" class="state-box" aria-live="polite" hidden>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+
+      <!-- Trạng thái lỗi -->
+      <div id="notifError" class="state-box state-error" role="alert" hidden>
+        <p id="notifErrorText">Không thể tải danh sách thông báo. Vui lòng thử lại.</p>
+        <button type="button" id="retryNotifBtn" class="btn btn-secondary">Tải lại</button>
+      </div>
+
+      <!-- Trạng thái trống -->
+      <div id="notifEmpty" class="state-box state-empty" hidden>
+        <p>Bạn không có thông báo nào trong mục này.</p>
+      </div>
+
+      <!-- Danh sách thông báo -->
+      <ul id="notifList" class="notif-list" aria-live="polite"></ul>
+
+      <!-- Phân trang -->
+      <div class="pagination-bar">
+        <button type="button" id="prevPageBtn" class="btn btn-secondary" disabled>Trước</button>
+        <span id="pageIndicator" class="page-indicator">Trang 1 / 1</span>
+        <button type="button" id="nextPageBtn" class="btn btn-secondary" disabled>Sau</button>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh trên điện thoại">
+    <a href="dashboard.html">Tổng quan</a>
+    <a href="tree.html">Cây họ</a>
+    <a href="feed.html">Bảng tin</a>
+    <a href="notifications.html" class="is-active" aria-current="page">Thông báo</a>
+    <a href="profile.html">Hồ sơ</a>
+  </nav>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="assets/js/pages/notifications.js"></script>
+</body>
+</html>
