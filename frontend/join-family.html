@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gia nhập dòng họ</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages/join-family.css">
+<script type="module" src="assets/js/pages/join-family.js"></script>
+</head>
+<body>
+<main>
+  <h1>Bắt đầu</h1>
+  <p>Bạn chưa thuộc dòng họ nào. Hãy tạo dòng họ mới hoặc xin gia nhập bằng mã.</p>
+  <div class="cards">
+    <form id="join">
+      <h2>Xin gia nhập bằng mã</h2>
+      <label>Mã dòng họ hoặc mã chi * <input name="joinCode" required minlength="36" maxlength="36"></label>
+      <label>Lời nhắn cho người duyệt <textarea name="message" rows="3" maxlength="255"></textarea></label>
+      <button>Gửi yêu cầu</button>
+    </form>
+    <form id="create">
+      <h2>Tạo dòng họ mới</h2>
+      <p>Bạn sẽ là Trưởng họ và nhận mã dòng họ để mời người thân.</p>
+      <label>Tên dòng họ * <input name="name" required maxlength="150"></label>
+      <label>Mô tả, nguồn gốc <textarea name="description" rows="3"></textarea></label>
+      <button>Tạo dòng họ</button>
+    </form>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+</body>
+</html>

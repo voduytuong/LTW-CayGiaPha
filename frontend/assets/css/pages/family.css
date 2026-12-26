@@ -1,0 +1,7 @@
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+form, label { display: grid; gap: .5rem; }
+input, textarea { font: inherit; padding: .5rem; }
+button { min-height: 44px; }
+code { overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; }
+th, td { text-align: left; padding: .5rem; }

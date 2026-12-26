@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dòng họ của tôi</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages/family.css">
+<script type="module" src="assets/js/pages/family.js"></script>
+</head>
+<body>
+<main>
+  <p id="status" role="status">Đang tải…</p>
+  <div id="content" hidden>
+    <h1>Thông tin dòng họ và chi họ</h1>
+    <button type="button" disabled>+ Tạo chi</button>
+    <form id="family">
+      <h2>Dòng họ</h2>
+      <label>Tên dòng họ <input name="name" required maxlength="150"></label>
+      <label>Mô tả <textarea name="description" rows="3"></textarea></label>
+      <button disabled>Lưu</button>
+    </form>
+    <section>
+      <h2>Mã dòng họ</h2>
+      <p>Gửi mã này cho người thân để xin gia nhập.</p>
+      <p><code id="code"></code></p>
+      <button type="button" id="copy">Sao chép mã</button>
+      <button type="button" id="copy-link">Sao chép đường dẫn mời</button>
+    </section>
+    <h2 id="count"></h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Tên chi</th><th>Chi cha</th><th>Người lập chi</th><th>Trưởng chi</th><th>Thành viên</th><th>Thao tác</th></tr></thead>
+        <tbody id="branches"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>
