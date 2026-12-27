@@ -239,21 +239,31 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 | **80** | nginx | Cổng duy nhất client gọi. Phục vụ thư mục `frontend/`, chuyển `/api/` và `/swagger/` sang backend |
 | 443 | nginx | HTTPS khi triển khai thật (chứng chỉ Let's Encrypt) |
 | 8080 | backend (Spring Boot) | API, Flyway chạy khi khởi động, Swagger UI; kiểm tra tình trạng: `/actuator/health` |
-| 3306 | mysql | MySQL 8.4 (cổng mặc định); dữ liệu lưu ở volume `mysql-data` |
+| **3307** | mysql | MySQL 8.4: cổng 3307 trên máy, 3306 trong mạng Docker; dữ liệu lưu ở volume `mysql-data` |
 
-Chạy cả hệ thống bằng 1 lệnh (máy chỉ cần Git và Docker Desktop):
+**Yêu cầu máy:** Git và Docker Desktop (đang chạy, có Docker Compose v2); các cổng 80 và 3307 còn trống; có mạng ở lần build đầu.
+
+Chạy cả hệ thống bằng 1 lệnh:
 
 ```bash
 git clone https://github.com/voduytuong/LTW-CayGiaPha.git
 cd LTW-CayGiaPha
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
-# Mở .env, điền JWT_SECRET và các biến còn trống
+# Mở .env, điền MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, JWT_SECRET (ít nhất 32 byte)
 docker compose up -d --build
 ```
 
 * **Swagger:** http://localhost/swagger/ để xem và thử API theo hợp đồng trong `docs/openapi/`.
 * **Lệnh hay dùng:** `docker compose logs -f backend` (xem log), `docker compose down` (dừng, giữ dữ liệu), `cd backend && mvn verify` (chạy kiểm thử backend, cần MySQL).
-* **Tài khoản demo:** dữ liệu mẫu `R__seed_demo.sql` có đủ 5 loại tài khoản (chưa xác minh, Thành viên, Trưởng chi, Trưởng họ, Quản trị viên). Mật khẩu ghi trong tệp nội bộ của nhóm, không ghi lên GitHub.
+* **Quản trị viên:** tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env` (FR-88), **không có** trong dữ liệu mẫu. Bản hiện tại chưa có bước tạo này.
+* **Tài khoản demo:** các tài khoản còn lại sẽ có trong `R__seed_demo.sql` (tệp đang trống). Mật khẩu ghi trong tệp nội bộ của nhóm, không ghi lên GitHub.
+
+**Lỗi thường gặp**
+
+* **`Điền MYSQL_PASSWORD trong .env`** (hoặc biến khác): chưa tạo `.env` hoặc còn để trống biến đó.
+* **backend khởi động lại liên tục:** xem `docker compose logs backend`; hay gặp nhất là `JWT_SECRET` ngắn hơn 32 byte.
+* **Cổng 3307 đang bị dùng:** tắt chương trình MySQL khác đang chiếm cổng.
+* **Sai mật khẩu MySQL sau khi sửa `.env`:** volume cũ vẫn giữ mật khẩu cũ; chạy `docker compose down -v` (xóa toàn bộ dữ liệu trên máy) rồi chạy lại.
 * **Lỗi cổng 80 đang bị dùng:** tắt chương trình đang chiếm cổng 80 (IIS, XAMPP...) rồi chạy lại.
 * **Flyway báo lỗi checksum:** có tệp migration đã chạy bị sửa. Không sửa migration đã gộp vào `main`, cần đổi bảng thì viết tệp mới `V6__...`. Trên máy cá nhân có thể chạy `docker compose down -v` rồi chạy lại, nhưng lệnh này **xóa toàn bộ dữ liệu MySQL** trên máy. Cũng vì vậy, không chạy backend khi các tệp migration còn rỗng.
 
