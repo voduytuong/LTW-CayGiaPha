@@ -25,7 +25,7 @@ public class SecurityConfig {
             "/api/v1/auth/refresh",
             "/api/v1/auth/password-resets"
     };
-    private static final String[] PUBLIC_GET_PATHS = {"/actuator/health", "/swagger/**"};
+    private static final String[] PUBLIC_PATHS = {"/actuator/health", "/swagger/**"};
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler)
@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
-                        .requestMatchers(HttpMethod.GET, PUBLIC_GET_PATHS).permitAll()
+                        .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(errorHandler)

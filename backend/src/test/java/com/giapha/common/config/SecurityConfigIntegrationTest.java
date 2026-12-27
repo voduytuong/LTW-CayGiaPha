@@ -2,6 +2,7 @@ package com.giapha.common.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -28,6 +29,12 @@ class SecurityConfigIntegrationTest {
         mvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("{\"status\": \"UP\"}", true));
+    }
+
+    @Test
+    void healthAnswersHeadRequestOfContainerCheck() throws Exception {
+        // wget --spider trong health check của Docker gửi HEAD, không gửi GET.
+        mvc.perform(head("/actuator/health")).andExpect(status().isOk());
     }
 
     @ParameterizedTest

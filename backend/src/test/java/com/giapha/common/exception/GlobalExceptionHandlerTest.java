@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.giapha.common.web.ApiResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -117,6 +118,23 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void constraintOnQueryParameterNamesTheParameter() throws Exception {
+        mvc.perform(get("/list").param("size", "500"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("""
+                        {"success": false, "error": {"code": "VALID_001", "message": "Dữ liệu không hợp lệ",
+                         "details": {"size": "Tối đa 100"}}}
+                        """, true));
+    }
+
+    @Test
+    void wrongContentTypeIsBadRequestNotServerError() throws Exception {
+        mvc.perform(post("/people").contentType(MediaType.TEXT_PLAIN).content("An"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"error\": {\"code\": \"VALID_001\"}}"));
+    }
+
+    @Test
     void unsupportedMethodIsReportedAsNotFound() throws Exception {
         mvc.perform(delete("/empty"))
                 .andExpect(status().isNotFound())
@@ -175,6 +193,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/search")
         ApiResponse<String> search(@RequestParam("q") String q) {
             return ApiResponse.ok(q);
+        }
+
+        @GetMapping("/list")
+        ApiResponse<Integer> list(@RequestParam("size") @Max(value = 100, message = "Tối đa 100") int size) {
+            return ApiResponse.ok(size);
         }
 
         @GetMapping("/crash")
