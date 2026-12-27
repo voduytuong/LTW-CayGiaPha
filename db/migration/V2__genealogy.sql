@@ -6,8 +6,8 @@ CREATE TABLE family (
   id CHAR(36) NOT NULL PRIMARY KEY,
   name VARCHAR(150) NOT NULL,
   description TEXT NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL
@@ -21,8 +21,8 @@ CREATE TABLE branch (
   origin_person_id CHAR(36) NULL,
   head_person_id CHAR(36) NULL,
   description TEXT NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL,
@@ -43,8 +43,8 @@ CREATE TABLE member_verification (
   reject_reason VARCHAR(255) NULL,
   reviewed_by CHAR(36) NULL,
   reviewed_at DATETIME NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL,
@@ -55,5 +55,6 @@ CREATE TABLE member_verification (
   INDEX idx_mv_family (family_id),
   CONSTRAINT fk_mv_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
   CONSTRAINT ck_mv_role CHECK (role IN ('MEMBER','BRANCH_ADMIN')),
-  CONSTRAINT ck_mv_status CHECK (status IN ('PENDING','APPROVED','REJECTED','CANCELLED','REMOVED'))
+  CONSTRAINT ck_mv_status CHECK (status IN ('PENDING','APPROVED','REJECTED','CANCELLED','REMOVED')),
+  CONSTRAINT ck_mv_reject CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
