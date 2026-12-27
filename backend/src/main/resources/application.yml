@@ -42,3 +42,21 @@ management:
   endpoint:
     health:
       show-details: never
+
+# Swagger UI ở /swagger/, đọc hợp đồng viết tay trong docs/openapi/ (được chép vào tệp jar khi build).
+springdoc:
+  api-docs:
+    path: /swagger/api-docs
+  swagger-ui:
+    path: /swagger/
+    urls:
+      - name: Tài khoản, xác thực, quản trị (auth.yaml)
+        url: /swagger/openapi/auth.yaml
+      - name: Dòng họ, thành viên, cây (genealogy.yaml)
+        url: /swagger/openapi/genealogy.yaml
+      - name: Di sản, danh bạ, thống kê (heritage-directory-dashboard.yaml)
+        url: /swagger/openapi/heritage-directory-dashboard.yaml
+      - name: Cộng đồng, sự kiện (community-events.yaml)
+        url: /swagger/openapi/community-events.yaml
+      - name: Sinh từ mã, để đối chiếu
+        url: /swagger/api-docs
