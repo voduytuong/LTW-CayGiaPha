@@ -28,6 +28,11 @@ spring:
     # Trỏ sai thư mục thì báo lỗi, không khởi động với cơ sở dữ liệu trống.
     fail-on-missing-locations: true
 
+app:
+  jwt:
+    # Khóa ký access token, ít nhất 32 byte.
+    secret: ${JWT_SECRET}
+
 server:
   port: 8080
   error:

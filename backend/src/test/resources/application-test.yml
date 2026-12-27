@@ -4,3 +4,8 @@
 spring:
   jpa:
     show-sql: false
+
+# Khóa ngẫu nhiên cho mỗi lần chạy, kiểm thử không cần JWT_SECRET.
+app:
+  jwt:
+    secret: ${random.uuid}${random.uuid}
