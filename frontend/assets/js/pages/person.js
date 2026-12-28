@@ -87,6 +87,10 @@ function element(tag, text) {
   el.textContent = text;
   return el;
 }
+// Tổ tiên có thể chỉ ghi năm sinh hoặc chưa ghi.
+function yearOnly() {
+  return person.birth?.length === 4;
+}
 function dateText(value) {
   return value?.split('-').reverse().join('/');
 }
@@ -120,7 +124,7 @@ function render() {
   });
   const personal = [
     ['Giới tính', person.gender],
-    [person.birth.length === 4 ? 'Năm sinh' : 'Ngày sinh', dateText(person.birth)],
+    [yearOnly() ? 'Năm sinh' : 'Ngày sinh', dateText(person.birth)],
     ['Nơi sinh', person.birthplace],
   ];
   if (person.deceased)
@@ -201,11 +205,11 @@ function edit(key, title) {
     notify('Đã cập nhật bản xem thử.');
   });
   for (const [name, label, length] of fields[key]) {
-    const yearOnly = name === 'birth' && person.birth.length === 4;
+    const birthYear = name === 'birth' && yearOnly();
     const type =
-      yearOnly || name === 'graduationYear' ? 'number' : name === 'birth' ? 'date' : 'text';
+      birthYear || name === 'graduationYear' ? 'number' : name === 'birth' ? 'date' : 'text';
     const options = name === 'gender' ? ['Nam', 'Nữ', 'Khác'].map((g) => [g, g]) : [];
-    const field = inputFor(name, yearOnly ? 'Năm sinh' : label, type, options);
+    const field = inputFor(name, birthYear ? 'Năm sinh' : label, type, options);
     field.required = ['name', 'gender', 'birth', 'profession', 'school'].includes(name);
     if (length) field.maxLength = length;
     if (type === 'text' && field.required) field.pattern = '.*\\S.*';
@@ -268,7 +272,7 @@ byId('toggle-death').onclick = () => {
     body.append(
       element('p', 'Nếu tài khoản bị khóa, chỉ Quản trị viên có thể mở lại tại trang quản trị.'),
     );
-    if (person.birth.length === 4) {
+    if (!person.birth || yearOnly()) {
       body.append(
         element('p', 'Cần có đủ ngày, tháng và năm sinh để chuyển hồ sơ về trạng thái còn sống.'),
       );
@@ -277,7 +281,7 @@ byId('toggle-death').onclick = () => {
   } else {
     const date = inputFor('deathDate', 'Ngày mất', 'date');
     date.required = true;
-    date.min = person.birth;
+    date.min = yearOnly() ? person.birth + '-01-01' : person.birth || '';
     date.max = today();
     inputFor('deathTime', 'Giờ mất (nếu biết)', 'time');
     inputFor('burialPlace', 'Nơi an táng').maxLength = 255;
