@@ -65,6 +65,9 @@ body.page-notifications {
 }
 
 .brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 700;
   font-size: 18px;
   color: var(--primary, #8b2929);
@@ -215,6 +218,9 @@ body.page-notifications {
 }
 
 .breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--secondary, #65452f);
   text-decoration: none;
 }
@@ -276,7 +282,7 @@ body.page-notifications {
 }
 
 .btn-sm {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 12px;
   font-size: 14px;
 }
@@ -296,7 +302,7 @@ input:focus-visible {
 }
 
 .filter-chip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid #cfc4b2;
@@ -397,6 +403,9 @@ input:focus-visible {
 }
 
 .notif-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--primary, #8b2929);
   font-weight: 600;
   text-decoration: none;
@@ -524,11 +533,6 @@ input:focus-visible {
   .notif-item {
     flex-direction: column;
     padding: 14px;
-  }
-
-  .btn-sm,
-  .filter-chip {
-    min-height: 44px;
   }
 
   .mobile-bottom-nav {

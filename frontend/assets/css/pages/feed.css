@@ -66,6 +66,9 @@ body.page-feed {
 }
 
 .brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 700;
   font-size: 18px;
   color: var(--primary, #8b2929);
@@ -80,7 +83,7 @@ body.page-feed {
 
 .topbar-search {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   border: 1px solid #cfc4b2;
   border-radius: 8px;
@@ -239,6 +242,9 @@ body.page-feed {
 }
 
 .breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--secondary, #65452f);
   text-decoration: none;
 }
@@ -420,7 +426,7 @@ a:focus-visible {
 }
 
 .btn-sm {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 12px;
   font-size: 14px;
 }
@@ -434,7 +440,7 @@ a:focus-visible {
 }
 
 .filter-chip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid #cfc4b2;
@@ -565,7 +571,7 @@ a:focus-visible {
 }
 
 .reaction-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid #d8cebd;
@@ -622,6 +628,9 @@ a:focus-visible {
 }
 
 .aside-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 14px;
   font-weight: 600;
   color: var(--primary, #8b2929);
@@ -783,12 +792,6 @@ dialog.modal-dialog::backdrop {
 
   .composer-controls {
     grid-template-columns: 1fr;
-  }
-
-  .btn-sm,
-  .filter-chip,
-  .reaction-btn {
-    min-height: 44px;
   }
 
   .page-title {
