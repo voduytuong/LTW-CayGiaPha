@@ -1230,7 +1230,7 @@ components:
       format: password
       minLength: 8
       maxLength: 72
-      description: Từ 8 đến 72 ký tự
+      description: Từ 8 đến 72 ký tự và không quá 72 byte UTF-8 (SRS-39)
     Phone:
       type: string
       maxLength: 20

@@ -1,0 +1,67 @@
+# Cấu hình backend. Mật khẩu và khóa bí mật chỉ đọc từ biến môi trường (.env),
+# không ghi giá trị mặc định ở đây: thiếu biến thì backend dừng ngay khi khởi động.
+spring:
+  application:
+    name: giapha-backend
+  datasource:
+    # Trong Docker: jdbc:mysql://mysql:3306/giapha?connectionTimeZone=UTC
+    # Chạy Maven trên máy: jdbc:mysql://localhost:3307/giapha?connectionTimeZone=UTC
+    url: ${DB_URL}
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+  jpa:
+    # Bảng do Flyway tạo; Hibernate chỉ đối chiếu entity với bảng, lệch thì không khởi động.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        # Thời gian lưu theo UTC, UUID lưu CHAR(36).
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_uuid_jdbc_type: CHAR
+  flyway:
+    # Trong Docker: filesystem:/app/db/migration
+    # Chạy Maven trong thư mục backend/: filesystem:../db/migration
+    locations: ${FLYWAY_LOCATIONS}
+    # Trỏ sai thư mục thì báo lỗi, không khởi động với cơ sở dữ liệu trống.
+    fail-on-missing-locations: true
+
+app:
+  jwt:
+    # Khóa ký access token, ít nhất 32 byte.
+    secret: ${JWT_SECRET}
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# Swagger UI ở /swagger/, đọc hợp đồng viết tay trong docs/openapi/ (được chép vào tệp jar khi build).
+springdoc:
+  api-docs:
+    path: /swagger/api-docs
+  swagger-ui:
+    path: /swagger/
+    urls:
+      - name: Tài khoản, xác thực, quản trị (auth.yaml)
+        url: /swagger/openapi/auth.yaml
+      - name: Dòng họ, thành viên, cây (genealogy.yaml)
+        url: /swagger/openapi/genealogy.yaml
+      - name: Di sản, danh bạ, thống kê (heritage-directory-dashboard.yaml)
+        url: /swagger/openapi/heritage-directory-dashboard.yaml
+      - name: Cộng đồng, sự kiện (community-events.yaml)
+        url: /swagger/openapi/community-events.yaml
+      - name: Sinh từ mã, để đối chiếu
+        url: /swagger/api-docs
