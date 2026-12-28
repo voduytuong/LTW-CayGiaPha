@@ -1,6 +1,6 @@
--- V2: phần family, branch, member_verification (Người 2).
--- 4 bảng person, parent_child, marriage, death_report của Người 3 thêm vào cuối tệp,
--- sau đó mới ALTER TABLE branch thêm khóa ngoại origin_person_id, head_person_id.
+-- V2: Dòng họ và gia phả, 7 bảng: family, branch, member_verification,
+-- person, parent_child, marriage, death_report.
+-- branch được tạo trước person nên khóa ngoại sang person thêm bằng ALTER TABLE ở cuối tệp.
 
 CREATE TABLE family (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -58,9 +58,6 @@ CREATE TABLE member_verification (
   CONSTRAINT ck_mv_status CHECK (status IN ('PENDING','APPROVED','REJECTED','CANCELLED','REMOVED')),
   CONSTRAINT ck_mv_reject CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Người 3 gửi Quân ghép sau family, branch và member_verification trong V2.
--- Thêm FK origin_person_id, head_person_id của branch sau khối này.
 
 CREATE TABLE person (
   id CHAR(36) NOT NULL PRIMARY KEY,
