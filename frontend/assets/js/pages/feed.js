@@ -29,7 +29,8 @@ const SAMPLE_POSTS = [
     authorName: 'Nguyễn Văn An',
     postType: 'NEWS',
     audience: 'FAMILY',
-    content: 'Kính mời bà con dòng họ Nguyễn thu xếp thời gian về dự lễ họp họ đầu năm Xuân 2027 tại nhà thờ tổ.',
+    content:
+      'Kính mời bà con dòng họ Nguyễn thu xếp thời gian về dự lễ họp họ đầu năm Xuân 2027 tại nhà thờ tổ.',
     media: [
       {
         id: 'm1000001-0000-4000-8000-000000000001',
@@ -50,7 +51,8 @@ const SAMPLE_POSTS = [
     authorName: 'Trần Thị Bình',
     postType: 'NORMAL',
     audience: 'BRANCH',
-    content: 'Chúc mừng gia đình cháu Minh thi đỗ đại học! Mong các cháu chi 1 tiếp tục giữ vững truyền thống hiếu học.',
+    content:
+      'Chúc mừng gia đình cháu Minh thi đỗ đại học! Mong các cháu chi 1 tiếp tục giữ vững truyền thống hiếu học.',
     media: [],
     commentCount: 2,
     reactionCount: 8,
@@ -93,10 +95,11 @@ const els = {
   feedError: document.getElementById('feedError'),
   feedEmpty: document.getElementById('feedEmpty'),
   feedList: document.getElementById('feedList'),
+  feedPagination: document.getElementById('feedPagination'),
   retryFeedBtn: document.getElementById('retryFeedBtn'),
   pageIndicator: document.getElementById('pageIndicator'),
   pinnedAnnouncements: document.getElementById('pinnedAnnouncements'),
-  deleteDialogBackdrop: document.getElementById('deleteDialogBackdrop'),
+  deleteDialog: document.getElementById('deleteDialog'),
   cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
   confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
   toastRegion: document.getElementById('toastRegion'),
@@ -113,7 +116,9 @@ function showToast(message, isError = false) {
 }
 
 function getInitials(name) {
-  const parts = String(name || 'TV').trim().split(/\s+/);
+  const parts = String(name || 'TV')
+    .trim()
+    .split(/\s+/);
   const lastTwo = parts.slice(-2);
   return lastTwo.map((p) => p.charAt(0).toUpperCase()).join('');
 }
@@ -194,6 +199,7 @@ function toggleReaction(postId, reactionType) {
     post.myReaction = reactionType;
   }
   renderPosts();
+  els.feedList.querySelector(`[data-key="${postId}-${reactionType}"]`)?.focus();
 }
 
 function createPostElement(post) {
@@ -256,20 +262,20 @@ function createPostElement(post) {
   article.append(header, content);
 
   if (Array.isArray(post.media) && post.media.length > 0) {
-    for (const item of post.media) {
+    post.media.forEach((item, index) => {
       if (item.previewObjectUrl) {
         const img = document.createElement('img');
         img.className = 'post-media-img';
         img.src = item.previewObjectUrl;
-        img.alt = item.originalName || 'Ảnh đính kèm bài viết';
+        img.alt = item.originalName || `Ảnh ${index + 1}`;
         article.appendChild(img);
       } else {
         const mediaBox = document.createElement('div');
         mediaBox.className = 'post-media-box';
-        mediaBox.textContent = `Ảnh đính kèm: ${item.originalName || 'tệp ảnh'} (${item.url})`;
+        mediaBox.textContent = `Ảnh ${index + 1}`;
         article.appendChild(mediaBox);
       }
-    }
+    });
   }
 
   const stats = document.createElement('div');
@@ -287,6 +293,7 @@ function createPostElement(post) {
     btn.type = 'button';
     const selected = post.myReaction === r.type;
     btn.className = selected ? 'reaction-btn is-selected' : 'reaction-btn';
+    btn.dataset.key = `${post.id}-${r.type}`;
     btn.setAttribute('aria-pressed', String(selected));
     btn.textContent = r.label;
     btn.addEventListener('click', () => toggleReaction(post.id, r.type));
@@ -304,7 +311,8 @@ function renderPosts() {
 
   const filtered = getFilteredPosts();
   els.feedEmpty.hidden = filtered.length > 0;
-  els.pageIndicator.textContent = filtered.length > 0 ? 'Trang 1 / 1' : 'Trang 0 / 0';
+  els.feedPagination.hidden = filtered.length === 0;
+  els.pageIndicator.textContent = 'Trang 1 / 1';
 
   for (const post of filtered) {
     els.feedList.appendChild(createPostElement(post));
@@ -334,15 +342,18 @@ function handleFileChange() {
   }
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     resetSelectedImage();
-    els.postFileError.textContent = 'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP (FILE_002).';
+    els.postFileError.textContent = 'Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.';
     els.postFileError.hidden = false;
     return;
   }
   if (file.size > MAX_IMAGE_BYTES) {
     resetSelectedImage();
-    els.postFileError.textContent = 'Ảnh vượt quá dung lượng tối đa 5 MB (FILE_001).';
+    els.postFileError.textContent = 'Ảnh vượt quá dung lượng tối đa 5 MB.';
     els.postFileError.hidden = false;
     return;
+  }
+  if (state.selectedPreviewUrl) {
+    URL.revokeObjectURL(state.selectedPreviewUrl);
   }
   state.selectedFile = file;
   state.selectedPreviewUrl = URL.createObjectURL(file);
@@ -396,24 +407,45 @@ function handlePostSubmit(event) {
 
   state.posts.unshift(newPost);
   els.postContent.value = '';
+  els.postType.value = 'NORMAL';
+  els.postAudience.value = 'FAMILY';
+  setActiveFilter('ALL');
   renderPosts();
   showToast('Đã đăng bài viết mới');
 }
 
+function setActiveFilter(filterValue) {
+  state.activeFilter = filterValue;
+  els.filterButtons.forEach((b) => {
+    const active = (b.dataset.filter || 'ALL') === filterValue;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+}
+
 function openDeleteDialog(postId) {
   state.pendingDeleteId = postId;
-  els.deleteDialogBackdrop.hidden = false;
-  els.cancelDeleteBtn.focus();
+  els.deleteDialog.showModal();
 }
 
 function closeDeleteDialog() {
   state.pendingDeleteId = null;
-  els.deleteDialogBackdrop.hidden = true;
+  if (els.deleteDialog.open) {
+    els.deleteDialog.close();
+  }
 }
 
 function confirmDelete() {
   if (!state.pendingDeleteId) {
     return;
+  }
+  const targetPost = state.posts.find((p) => p.id === state.pendingDeleteId);
+  if (targetPost && Array.isArray(targetPost.media)) {
+    for (const item of targetPost.media) {
+      if (item.previewObjectUrl) {
+        URL.revokeObjectURL(item.previewObjectUrl);
+      }
+    }
   }
   state.posts = state.posts.filter((p) => p.id !== state.pendingDeleteId);
   closeDeleteDialog();
@@ -438,12 +470,7 @@ function bindEvents() {
 
   els.filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.activeFilter = btn.dataset.filter || 'ALL';
-      els.filterButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
+      setActiveFilter(btn.dataset.filter || 'ALL');
       renderPosts();
     });
   });
@@ -451,6 +478,9 @@ function bindEvents() {
   els.retryFeedBtn.addEventListener('click', renderPosts);
   els.cancelDeleteBtn.addEventListener('click', closeDeleteDialog);
   els.confirmDeleteBtn.addEventListener('click', confirmDelete);
+  els.deleteDialog.addEventListener('close', () => {
+    state.pendingDeleteId = null;
+  });
 }
 
 renderPinnedAnnouncements();

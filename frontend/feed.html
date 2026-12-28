@@ -103,8 +103,8 @@
                 <div class="control-item">
                   <label for="postType" class="field-label">Loại bài</label>
                   <select id="postType" name="postType" class="field-select">
-                    <option value="NORMAL">Bài thường (NORMAL)</option>
-                    <option value="NEWS">Tin tức dòng họ (NEWS – Quản lý)</option>
+                    <option value="NORMAL">Bài thường</option>
+                    <option value="NEWS">Tin tức</option>
                   </select>
                 </div>
 
@@ -130,7 +130,7 @@
               </div>
 
               <div class="composer-footer">
-                <span class="hint-text">Chấp nhận JPG, PNG, WEBP tối đa 5 MB. Mọi nội dung hiển thị an toàn chống XSS.</span>
+                <span class="hint-text">Ảnh JPG, PNG hoặc WebP, tối đa 5 MB.</span>
                 <button type="submit" id="submitPostBtn" class="btn btn-primary">Đăng bài</button>
               </div>
             </form>
@@ -180,14 +180,6 @@
             <ul class="pinned-list" id="pinnedAnnouncements"></ul>
             <a href="announcements.html" class="aside-link">Xem tất cả thông báo dòng họ</a>
           </section>
-
-          <section class="card aside-card">
-            <h2 class="card-heading">Trạng thái kết nối</h2>
-            <p class="status-line">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>Chuông thông báo hoạt động (cập nhật tức thời SSE ở Tuần 3).</span>
-            </p>
-          </section>
         </aside>
       </div>
     </main>
@@ -202,17 +194,15 @@
     <a href="profile.html">Hồ sơ</a>
   </nav>
 
-  <!-- Hộp thoại xác nhận xóa bài (Nút Hủy bên trái, nút chính bên phải) -->
-  <div id="deleteDialogBackdrop" class="modal-backdrop" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteDialogTitle">
-      <h2 id="deleteDialogTitle" class="modal-title">Xóa bài viết này?</h2>
-      <p class="modal-desc">Bài viết sẽ được ẩn khỏi bảng tin của dòng họ và ghi vào nhật ký kiểm toán.</p>
-      <div class="modal-actions">
-        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Hủy</button>
-        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Xóa bài viết</button>
-      </div>
+  <!-- Hộp thoại xác nhận xóa bài dùng thẻ dialog chuẩn (hỗ trợ Esc, Tab và trả focus – NFR-48) -->
+  <dialog id="deleteDialog" class="modal-dialog" aria-labelledby="deleteDialogTitle">
+    <h2 id="deleteDialogTitle" class="modal-title">Xóa bài viết này?</h2>
+    <p class="modal-desc">Bài viết sẽ bị gỡ khỏi bảng tin của dòng họ.</p>
+    <div class="modal-actions">
+      <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Hủy</button>
+      <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Xóa bài viết</button>
     </div>
-  </div>
+  </dialog>
 
   <!-- Thông báo nổi (toast) ở góc dưới bên phải -->
   <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
