@@ -18,6 +18,13 @@ public class FileTypeDetector {
     private static final int HEADER_BUFFER_SIZE = 16;
     private static final int MAX_FILENAME_LENGTH = 255;
 
+    /** Đuôi tệp hay gặp, dùng để nhận ra đuôi kép. Dấu chấm khác trong tên (ngày tháng, phiên bản) được giữ. */
+    private static final Set<String> KNOWN_EXTENSIONS = Set.of(
+            "jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "pdf",
+            "exe", "com", "bat", "cmd", "msi", "scr", "ps1", "vbs", "js", "jar", "sh",
+            "php", "phtml", "jsp", "asp", "aspx", "htm", "html", "xml", "zip", "rar", "7z"
+    );
+
     private static final Set<String> ALLOWED_IMAGE_MIMES = Set.of(
             "image/jpeg",
             "image/png",
@@ -107,7 +114,8 @@ public class FileTypeDetector {
     /**
      * Làm sạch tên tệp gốc để lưu metadata hiển thị:
      * - Chặn path traversal, ký tự điều khiển và ký tự định dạng ẩn Unicode (kể cả U+202E).
-     * - Bỏ toàn bộ đuôi cũ (kể cả đuôi kép như vet.jpg.exe) và gắn đuôi theo định dạng thật.
+     * - Bỏ đuôi cũ (kể cả đuôi kép như vet.jpg.exe) và gắn đuôi theo định dạng thật.
+     * - Giữ dấu chấm không thuộc đuôi tệp, ví dụ "25.12.2026 họp họ.jpg".
      * - Cắt phần tên an toàn theo ranh giới ký tự Unicode trước khi gắn đuôi để không quá 255 ký tự.
      */
     public String sanitizeOriginalName(String originalName, String detectedExtension) {
@@ -130,9 +138,7 @@ public class FileTypeDetector {
             cleaned = cleaned.substring(1).trim();
         }
 
-        // Bỏ mọi phần mở rộng cũ (chặn đuôi kép như vet.jpg.exe -> lấy phần tên gốc "vet")
-        int firstDot = cleaned.indexOf('.');
-        String stem = (firstDot >= 0 ? cleaned.substring(0, firstDot) : cleaned).trim();
+        String stem = dropExtensions(cleaned);
         if (stem.isEmpty()) {
             stem = "file";
         }
@@ -141,6 +147,25 @@ public class FileTypeDetector {
         int maxStemLength = Math.max(1, MAX_FILENAME_LENGTH - suffix.length());
         stem = truncateSafely(stem, maxStemLength);
         return stem + suffix;
+    }
+
+    /** Bỏ đuôi cuối cùng và mọi đuôi đã biết đứng ngay trước nó: vet.jpg.exe thành vet. */
+    private String dropExtensions(String name) {
+        String stem = name;
+        boolean lastExtension = true;
+        while (true) {
+            stem = stem.replaceFirst("[\\s.]+$", "");
+            int dot = stem.lastIndexOf('.');
+            String extension = stem.substring(dot + 1).toLowerCase(Locale.ROOT);
+            boolean isExtension = lastExtension
+                    ? extension.matches("[a-z][a-z0-9]*") || KNOWN_EXTENSIONS.contains(extension)
+                    : KNOWN_EXTENSIONS.contains(extension);
+            if (dot < 0 || !isExtension) {
+                return stem;
+            }
+            stem = stem.substring(0, dot);
+            lastExtension = false;
+        }
     }
 
     private String normalizeExtension(String extension) {

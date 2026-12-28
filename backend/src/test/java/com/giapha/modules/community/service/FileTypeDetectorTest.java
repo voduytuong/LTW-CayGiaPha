@@ -119,6 +119,21 @@ class FileTypeDetectorTest {
     }
 
     @Test
+    void sanitizeOriginalName_keepsDotsThatAreNotExtensions() {
+        assertEquals("25.12.2026 họp họ.jpg", detector.sanitizeOriginalName("25.12.2026 họp họ.jpg", "jpg"));
+        assertEquals("Giỗ tổ v1.2.pdf", detector.sanitizeOriginalName("Giỗ tổ v1.2.pdf", "pdf"));
+        assertEquals("Cụ.Tổ.Họ Lâm.png", detector.sanitizeOriginalName("Cụ.Tổ.Họ Lâm.png", "png"));
+    }
+
+    @Test
+    void sanitizeOriginalName_stripsExecutableExtensionBeforeRealOne() {
+        assertEquals("anh.jpg", detector.sanitizeOriginalName("anh.php.jpg", "jpg"));
+        assertEquals("anh.jpg", detector.sanitizeOriginalName("anh.PHP.exe.jpg", "jpg"));
+        assertEquals("vet.jpg", detector.sanitizeOriginalName("vet.exe .jpg", "jpg"));
+        assertEquals("vet.jpg", detector.sanitizeOriginalName("vet.exe.", "jpg"));
+    }
+
+    @Test
     void sanitizeOriginalName_longNameWithEmoji_keepsExtensionAndValidUtf16() {
         String longEmojiName = "\uD83D\uDE00".repeat(160) + ".jpg";
         String cleaned = detector.sanitizeOriginalName(longEmojiName, "jpg");
