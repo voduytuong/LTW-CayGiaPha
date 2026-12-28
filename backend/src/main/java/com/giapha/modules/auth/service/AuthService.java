@@ -1,0 +1,84 @@
+package com.giapha.modules.auth.service;
+
+import com.giapha.common.audit.AuditAction;
+import com.giapha.common.audit.AuditLogger;
+import com.giapha.common.exception.ApiException;
+import com.giapha.common.exception.ErrorCode;
+import com.giapha.modules.auth.dto.LoginRequest;
+import com.giapha.modules.auth.dto.NewPassword;
+import com.giapha.modules.auth.dto.TokenResponse;
+import com.giapha.modules.auth.entity.RoleName;
+import com.giapha.modules.auth.entity.User;
+import com.giapha.modules.auth.repository.UserRepository;
+import com.giapha.modules.auth.repository.UserRoleRepository;
+import java.time.Clock;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Đăng nhập (FR-02). */
+@Service
+public class AuthService {
+
+    private static final String USER = "USER";
+
+    private final UserRepository userRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final TokenService tokenService;
+    private final PasswordEncoder passwordEncoder;
+    private final AuditLogger auditLogger;
+    private final Clock clock;
+    /** Băm của một chuỗi ngẫu nhiên, dùng khi email không tồn tại để thời gian trả lời như nhau. */
+    private final String dummyHash;
+
+    public AuthService(UserRepository userRepository, UserRoleRepository userRoleRepository,
+                       TokenService tokenService, PasswordEncoder passwordEncoder, AuditLogger auditLogger,
+                       Clock clock) {
+        this.userRepository = userRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.tokenService = tokenService;
+        this.passwordEncoder = passwordEncoder;
+        this.auditLogger = auditLogger;
+        this.clock = clock;
+        this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
+
+    /** Ném ApiException không hoàn tác giao dịch, để nhật ký đăng nhập thất bại và bị chặn vẫn được lưu. */
+    @Transactional(noRollbackFor = ApiException.class)
+    public TokenResponse login(LoginRequest request) {
+        // MySQL so email không phân biệt dấu, nên so lại đúng từng chữ.
+        User user = userRepository.findActiveByEmail(request.email())
+                .filter(found -> found.getEmail().equals(request.email()))
+                .orElse(null);
+
+        if (!passwordMatches(request.password(), user) || user == null) {
+            auditLogger.logAs(null, null, AuditAction.LOGIN_FAILED, USER, user == null ? null : user.getId(),
+                    Map.of("email", request.email()));
+            throw new ApiException(ErrorCode.AUTH_001);
+        }
+
+        Set<RoleName> roles = userRoleRepository.findRoleNamesByUserId(user.getId());
+        String auditRole = (roles.contains(RoleName.SYSTEM_ADMIN) ? RoleName.SYSTEM_ADMIN : RoleName.MEMBER).name();
+        if (!user.isActive()) {
+            auditLogger.logAs(user.getId(), auditRole, AuditAction.LOGIN_BLOCKED, USER, user.getId(),
+                    Map.of("reason", "ACCOUNT_LOCKED"));
+            throw new ApiException(ErrorCode.AUTH_003);
+        }
+
+        TokenResponse tokens = tokenService.issue(user, roles);
+        user.recordLogin(clock.instant());
+        auditLogger.logAs(user.getId(), auditRole, AuditAction.LOGIN_SUCCESS, USER, user.getId(), null);
+        return tokens;
+    }
+
+    private boolean passwordMatches(String password, User user) {
+        // Mật khẩu quá 72 byte chắc chắn sai, vì lúc đăng ký đã bị từ chối (SRS-39).
+        if (NewPassword.Validator.exceedsBcryptLimit(password)) {
+            return false;
+        }
+        return passwordEncoder.matches(password, user == null ? dummyHash : user.getPasswordHash());
+    }
+}

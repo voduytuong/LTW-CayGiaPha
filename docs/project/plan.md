@@ -1,6 +1,6 @@
 # Kế hoạch dự án 5 tuần
 
-Dự án website cây gia phả của Nhóm 2, từ Thứ 2 21/12/2026 đến Chủ nhật 24/01/2027. Bản này lập ngày 23/12/2026; Người 1 (Tường) cập nhật vào buổi họp cuối mỗi tuần.
+Dự án website cây gia phả của Nhóm 2, từ Thứ 2 21/12/2026 đến Chủ nhật 24/01/2027. Bản này lập ngày 23/12/2026, đổi lịch tuần 2 ngày 27/12/2026; Người 1 (Tường) cập nhật vào buổi họp cuối mỗi tuần.
 
 Kế hoạch gồm: [mục tiêu](#1-mục-tiêu-và-phạm-vi), [mốc 5 tuần](#2-mốc-5-tuần), [việc của từng người](#3-việc-của-từng-người), [việc chặn người khác](#4-việc-chặn-người-khác), [chức năng được lùi](#5-chức-năng-được-lùi-khi-trễ), [cách theo dõi](#6-cách-theo-dõi) và [sổ rủi ro](#7-sổ-rủi-ro).
 
@@ -23,7 +23,7 @@ Từ 22:00 Chủ nhật 17/01 nhóm không thêm chức năng mới.
 | Tuần | Thời gian | Kết quả phải chạy được cuối tuần | Tag trên `main` |
 |---|---|---|---|
 | 1 | 21/12 – 24/12/2026 | Đủ sơ đồ UML, ERD 28 bảng, wireframe, 4 tệp OpenAPI hợp lệ, Test Plan 0.1 | `docs-w1`, Thứ 5 24/12 |
-| 2 | 28/12/2026 – 03/01/2027 (nghỉ Thứ 6 01/01) | Đăng ký → đăng nhập → tạo dòng họ → thêm thành viên → xem cây 3 đời, chạy bằng một lệnh | `w2`, Chủ nhật 03/01 |
+| 2 | 27/12 – 31/12/2026 | Đăng ký → đăng nhập → tạo dòng họ → thêm thành viên → xem cây 3 đời, chạy bằng một lệnh | `w2`, Thứ 5 31/12 |
 | 3 | 04/01 – 10/01/2027 | Xin gia nhập → được duyệt → nhận thông báo ngay → thêm người thân trên cây → báo mất → ngày giỗ hiện trên lịch | `w3`, Chủ nhật 10/01 |
 | 4 | 11/01 – 17/01/2027 | Đủ 88 yêu cầu chức năng, đóng băng chức năng | `v0.9`, Chủ nhật 17/01, 22:00 |
 | 5 | 18/01 – 24/01/2027 | Hết lỗi Nghiêm trọng và Cao, đủ tài liệu, sẵn sàng bảo vệ | `v1.0-rc1`, Thứ 5 21/01, 22:00; `v1.0`, Thứ 7 23/01, 22:00 |
@@ -35,9 +35,9 @@ Các mốc phải kiểm tra trong tuần:
 | 1 | Thứ 3 22:00 | Mọi phần ERD đã gửi Người 2; xong activity, sequence, state, component, deployment | Người 1, 2 |
 | 1 | Thứ 4 22:00 | ERD đủ 28 bảng; 4 tệp YAML hợp lệ; wireframe và class đã mở PR | Người 2, 4, 6 |
 | 1 | Thứ 5 20:00 | Họp rà soát chéo 60 phút, chốt [danh sách vấn đề SRS](../requirements/srs-issues.md) | Cả nhóm |
-| 2 | Thứ 3 22:00 | Khung backend, bộ giao diện chung, migration V1 đến V5 đã gộp; CI xanh | Người 1, 4 |
-| 2 | Thứ 4 22:00 | Có dữ liệu mẫu trên `main`; đăng ký, đăng nhập chạy được bằng Postman | Người 2 |
-| 2 | Thứ 5 22:00 | Xong `PermissionGuard`, `/media`, API thành viên, API cây, đổi ngày âm dương | Người 1 |
+| 2 | Thứ 2 22:00 | Khung backend, bộ giao diện chung, migration V1 đến V5 đã gộp; CI xanh | Người 1, 4 |
+| 2 | Thứ 3 22:00 | Có dữ liệu mẫu trên `main`; đăng ký, đăng nhập chạy được bằng Postman | Người 2 |
+| 2 | Thứ 4 22:00 | Xong `PermissionGuard`, `/media`, API thành viên, API cây, đổi ngày âm dương | Người 1 |
 | 3 | Thứ 4 22:00 | `RelationCommand`, tính đời, `AnniversaryCommand`, khung bộ lập lịch đã gộp | Người 3 |
 | 3 | Thứ 5 22:00 | Thêm người thân qua API; thông báo tức thời chạy trên trang thật | Người 6 |
 | 4 | Thứ 4 22:00 | Họp giữa tuần 15 phút: chức năng ưu tiên Thấp nào phải lùi | Người 1 |
@@ -71,9 +71,9 @@ Các việc này trễ thì người khác phải đứng chờ, nên luôn làm
 | Phần ERD của từng nhóm chức năng | Mọi người có bảng | Thứ 3 22/12, 22:00 | Người 2 gộp ERD 28 bảng |
 | Phần dùng chung của OpenAPI | Người 6 | Trước Thứ 4 23/12 | Người 1, 2, 3, 5 |
 | 10 test case mỗi người | Cả nhóm | Thứ 5 24/12, 12:00 | Người 6 gộp Test Plan |
-| Docker Compose chạy với MySQL và V1 | Người 5 | Thứ 2 28/12 | Cả nhóm |
-| Khung backend | Người 1 | Thứ 3 29/12 | Cả nhóm |
-| `PermissionGuard` kiểm tra dòng họ, vai trò, phạm vi chi | Người 1 | Thứ 5 31/12, chậm nhất Thứ 2 04/01 | Mọi API từ tuần 3 |
+| Docker Compose chạy với MySQL và V1 | Người 5 | Chủ nhật 27/12 | Cả nhóm |
+| Khung backend | Người 1 | Thứ 2 28/12 | Cả nhóm |
+| `PermissionGuard` kiểm tra dòng họ, vai trò, phạm vi chi | Người 1 | Thứ 4 30/12, chậm nhất Thứ 2 04/01 | Mọi API từ tuần 3 |
 | `NotificationCommand.create` | Người 6 | Chậm nhất Thứ 2 04/01 | Người 2 (duyệt gia nhập), Người 3 (báo mất) |
 | `LunarQuery` đổi hai chiều | Người 5 | Chậm nhất Thứ 2 04/01 | Biểu mẫu ngày sinh, ngày mất âm lịch |
 | `PersonQuery`, `PersonCommand` | Người 3 | Chậm nhất Thứ 2 04/01 | Cây, gia nhập, ngày giỗ |
@@ -99,7 +99,7 @@ Không lùi: đăng nhập và phân quyền, gia nhập, cây, xưng hô, ngày
 
 - **Theo dõi việc:** theo bảng phân công của tuần và danh sách PR. Một việc chỉ tính là xong khi PR đã gộp, không phải khi viết xong.
 - **Trễ hạn:** báo lên nhóm ngay khi biết sẽ trễ, kèm việc nào bị ảnh hưởng.
-- **Họp cuối tuần:** chạy thử cả luồng của tuần, rà sổ rủi ro, chốt việc tuần sau. Tuần 1 họp Thứ 5 20:00, tuần 2 đến 4 họp Chủ nhật 20:00.
+- **Họp cuối tuần:** chạy thử cả luồng của tuần, rà sổ rủi ro, chốt việc tuần sau. Tuần 1 và 2 họp Thứ 5 20:00, tuần 3 và 4 họp Chủ nhật 20:00.
 - **Lỗi:** ghi vào GitHub Issues, có người sửa và mức độ theo bảng dưới.
 
 | Mức | Ví dụ | Hạn sửa trong tuần 5 |
@@ -120,7 +120,7 @@ Không lùi: đăng nhập và phân quyền, gia nhập, cây, xưng hô, ngày
 | Mã | Mức | Rủi ro | Dấu hiệu | Cách xử lý | Người theo dõi |
 |---|---|---|---|---|---|
 | R-01 | Cao | Tài liệu tuần 1 về trễ, không kịp gộp và gắn tag `docs-w1` | Tối Thứ 4 23/12 còn người chưa mở PR | Nhắn từng người ngay tối Thứ 4. Ưu tiên ERD 28 bảng và 4 tệp YAML vì tuần 2 cần ngay; phần còn lại xong trước Thứ 2 28/12 | Người 1 |
-| R-02 | Cao | Khung backend trễ, cả nhóm không viết được API | 18:00 Thứ 3 29/12 dự án chưa chạy được | Người 5 vào hỗ trợ; người khác viết Service và kiểm thử đơn vị trước, chưa cần Controller | Người 1 |
+| R-02 | Cao | Khung backend trễ, cả nhóm không viết được API | 18:00 Thứ 2 28/12 dự án chưa chạy được | Người 5 vào hỗ trợ; người khác viết Service và kiểm thử đơn vị trước, chưa cần Controller | Người 1 |
 | R-03 | Cao | Người 3 quá tải ở tuần 3, kéo trễ cây, gia nhập và ngày giỗ | Thứ 4 06/01 chưa gộp `RelationCommand` và tính đời | Làm đúng thứ tự FR-27, FR-28, FR-31. Nghề nghiệp, học vấn lùi sang Thứ 2 tuần 4. Người 4 làm giao diện trước bằng JSON mẫu | Người 3 |
 | R-04 | Vừa | Có người đẩy thẳng lên `main` hoặc gộp PR khi chưa ai duyệt | Lịch sử `main` có commit không qua PR, hoặc PR gộp với 0 lượt duyệt | Nhóm không bật bảo vệ nhánh; Người 1 tự quản lý `main` và là người gộp PR. Có commit không qua PR thì Người 1 xem lại, cần thì hoàn tác bằng `git revert`, và nhắc người đẩy | Người 1 |
 | R-05 | Vừa | Xung đột khi gộp vì nhiều người sửa cùng tệp dùng chung | PR báo xung đột ở `common/`, `api.js`, CSS chung hoặc migration | Chỉ người giữ phần dùng chung mới sửa, xem [bảng phân giữ](../../CONTRIBUTING.md#9-pull-request). PR nhỏ, gộp trong ngày, kéo `main` mỗi sáng | Người 1 |
@@ -134,7 +134,7 @@ Không lùi: đăng nhập và phân quyền, gia nhập, cây, xưng hô, ngày
 | Mã | Mức | Rủi ro | Dấu hiệu | Cách xử lý | Người theo dõi |
 |---|---|---|---|---|---|
 | R-10 | Cao | Sai quyền: người dòng họ này xem hoặc sửa được dữ liệu dòng họ khác | API nhận `id` của dòng họ khác mà trả 200 | Mọi truy vấn lọc theo `family_id`; mỗi module có kiểm thử với `id` của dòng họ khác. Lỗi loại này sửa trước mọi việc khác | Người 1 |
-| R-11 | Vừa | Docker không chạy trên máy yếu | Thứ 2 28/12 có người chưa chạy được `docker compose up` | Chỉ chạy MySQL bằng Docker, chạy backend trực tiếp trên máy | Người 5 |
+| R-11 | Vừa | Docker không chạy trên máy yếu | Chủ nhật 27/12 có người chưa chạy được `docker compose up` | Chỉ chạy MySQL bằng Docker, chạy backend trực tiếp trên máy | Người 5 |
 | R-12 | Vừa | Tài liệu, ERD và migration lệch nhau | Tên cột trong `V*.sql` khác `erd-full` hoặc `database-design.md` | Chỉ Người 2 sửa ERD đầy đủ. Migration đã gộp thì không sửa, viết tệp mới | Người 2 |
 | R-13 | Vừa | Tham chiếu vòng giữa `family`, `branch`, `person` làm migration lỗi | Flyway dừng khi tạo khóa ngoại | Tạo bảng trước, thêm khóa ngoại sau bằng `ALTER TABLE` | Người 2 |
 | R-14 | Vừa | Nhiều tab cùng làm mới token, người dùng bị đăng xuất nhầm | Mở 3 tab, để quá 15 phút thì có tab về trang đăng nhập | `auth.js` dùng Web Locks, mỗi lúc chỉ một tab gọi làm mới | Người 1 |
@@ -142,7 +142,7 @@ Không lùi: đăng nhập và phân quyền, gia nhập, cây, xưng hô, ngày
 | R-16 | Vừa | Cây chậm hoặc rối khi dòng họ lớn | API cây trên 1 giây với 5.000 người; thẻ vợ chồng nằm xa nhau | Lấy dữ liệu bằng `WITH RECURSIVE` có giới hạn độ sâu, tải thêm theo nhánh. Gộp cặp vợ chồng thành một nút khi tính bố cục | Người 4 |
 | R-17 | Vừa | Sai ngày âm, nhất là tháng nhuận và ngày 30 | Kết quả lệch với `lunar-calendar.csv` | Kiểm tra múi giờ UTC+7 trước. Sửa thuật toán, không thêm bảng ngoại lệ. Lưu UTC, chỉ đổi giờ khi hiển thị và khi tính ngày âm | Người 5 |
 | R-18 | Vừa | Thông báo tức thời tới trễ hoặc làm đầy bộ nhớ | Thông báo tới theo cụm; số kết nối không giảm khi đóng tab | Tắt đệm và nén cho luồng SSE ở Nginx; gỡ kết nối trong `onCompletion`, `onTimeout`, `onError` | Người 6 |
-| R-19 | Vừa | Tải tệp trễ, chặn ảnh đại diện và ảnh sự kiện | Thứ 5 31/12 chưa có `/media` | Làm `/media` trước bảng tin; Người 3 và 5 làm phần không có ảnh trước | Người 6 |
+| R-19 | Vừa | Tải tệp trễ, chặn ảnh đại diện và ảnh sự kiện | Thứ 4 30/12 chưa có `/media` | Làm `/media` trước bảng tin; Người 3 và 5 làm phần không có ảnh trước | Người 6 |
 | R-20 | Vừa | PDF hỏng dấu tiếng Việt | Bản xuất thử có ô vuông thay chữ | Thứ 4 13/01 xuất thử một trang đủ dấu, nhúng phông vào mã nguồn | Người 2 |
 | R-21 | Thấp | Khôi phục nhầm làm mất dữ liệu | Khôi phục xong thiếu bản ghi mới nhất | Tự tạo một bản sao lưu ngay trước khi khôi phục; chỉ thử trên máy của nhóm | Người 5 |
 

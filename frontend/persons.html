@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Danh sách thành viên · Gia phả Nhóm 2</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages/persons.css">
+</head>
+<body>
+  <!-- Khung dùng chung do layout.js quản lý. Dữ liệu tĩnh theo wireframe persons, vai Trưởng họ. -->
+  <main class="members" id="persons">
+    <nav aria-label="Đường dẫn" class="trail">
+      <a href="dashboard.html">Họ Lâm</a> <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg> <span aria-current="page">Thành viên</span>
+    </nav>
+    <div class="page-heading">
+      <h1>Danh sách thành viên</h1>
+      <button type="button" class="primary" id="open-add"><svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg> Thêm thành viên</button>
+    </div>
+    <section class="member-panel" aria-label="Thành viên họ Lâm">
+      <form class="filters" id="filters" role="search">
+        <label class="search-box"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>
+          <input type="search" aria-label="Họ tên có hoặc không dấu" placeholder="Tìm theo họ tên…" name="q" maxlength="150">
+        </label>
+        <select name="branch" aria-label="Chi">
+          <option value="">Tất cả chi</option><option>Chi 1</option>
+        </select>
+        <select name="generation" aria-label="Đời">
+          <option value="">Tất cả đời</option><option value="2">Đời 2</option><option value="3">Đời 3</option>
+          <option value="4">Đời 4</option><option value="5">Đời 5</option>
+        </select>
+        <select name="gender" aria-label="Giới tính">
+          <option value="">Giới tính</option><option>Nam</option><option>Nữ</option><option>Khác</option>
+        </select>
+        <select name="status" aria-label="Tình trạng">
+          <option value="">Tình trạng</option><option>Còn sống</option><option>Đã mất</option>
+        </select>
+        <button class="outline" type="submit"><svg aria-hidden="true" class="lucide lucide-sliders-horizontal" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /> </svg> Lọc</button>
+        <button class="text-action" hidden id="reset" type="reset">Xóa bộ lọc</button>
+      </form>
+      <table aria-label="Danh sách thành viên">
+        <thead><tr>
+          <th scope="col">Họ tên</th><th scope="col">Năm sinh</th><th scope="col">Chi</th>
+          <th scope="col">Đời</th><th scope="col">Giới tính</th><th scope="col">Tình trạng</th>
+          <th scope="col">Hồ sơ</th>
+        </tr></thead>
+        <tbody id="results">
+          <tr>
+            <td><span class="name"><span class="initials" aria-hidden="true">HS</span><strong>Lâm Hồng Sơn</strong></span></td>
+            <td data-label="Năm sinh">1940</td><td data-label="Chi">Chi 1</td>
+            <td data-label="Đời">2</td><td data-label="Giới tính">Nam</td>
+            <td><span class="badge past">Đã mất</span></td>
+            <td><a class="view" aria-label="Xem hồ sơ Lâm Hồng Sơn" href="person.html?id=11111111-2222-4333-8444-000000000004">Xem <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></td>
+          </tr>
+          <tr>
+            <td><span class="name"><span class="initials" aria-hidden="true">LT</span><strong>Lâm Thảo</strong></span></td>
+            <td data-label="Năm sinh">1970</td><td data-label="Chi">Chi 1</td>
+            <td data-label="Đời">3</td><td data-label="Giới tính">Nữ</td>
+            <td><span class="badge">Còn sống</span></td>
+            <td><a class="view" aria-label="Xem hồ sơ Lâm Thảo" href="person.html?id=11111111-2222-4333-8444-000000000002">Xem <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></td>
+          </tr>
+          <tr>
+            <td><span class="name"><span class="initials" aria-hidden="true">LA</span><strong>Lâm An</strong></span></td>
+            <td data-label="Năm sinh">1996</td><td data-label="Chi">Chi 1</td>
+            <td data-label="Đời">4</td><td data-label="Giới tính">Nữ</td>
+            <td><span class="badge">Còn sống</span></td>
+            <td><a class="view" aria-label="Xem hồ sơ Lâm An" href="person.html?id=11111111-2222-4333-8444-000000000001">Xem <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></td>
+          </tr>
+          <tr>
+            <td><span class="name"><span class="initials" aria-hidden="true">LB</span><strong>Lâm Bảo</strong></span></td>
+            <td data-label="Năm sinh">2016</td><td data-label="Chi">Chi 1</td>
+            <td data-label="Đời">5</td><td data-label="Giới tính">Nam</td>
+            <td><span class="badge">Còn sống</span></td>
+            <td><a class="view" aria-label="Xem hồ sơ Lâm Bảo" href="person.html?id=11111111-2222-4333-8444-000000000003">Xem <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="zero" id="empty" hidden>
+        <svg aria-hidden="true" class="lucide lucide-search-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m13.5 8.5-5 5" /> <path d="m8.5 8.5 5 5" /> <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg>
+        <h2>Không tìm thấy thành viên</h2>
+        <p>Thử tên khác hoặc bỏ bớt điều kiện lọc.</p>
+        <button type="reset" form="filters" class="outline">Xóa bộ lọc</button>
+      </div>
+      <div class="pager">
+        <span role="status" id="summary">1–4 trong 4 hồ sơ · 20 mỗi trang</span>
+        <div>
+          <button disabled type="button"><svg aria-hidden="true" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 18-6-6 6-6" /> </svg> Trang trước</button>
+          <button disabled type="button">Trang sau <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></button>
+        </div>
+      </div>
+    </section>
+    <dialog id="add" aria-labelledby="add-title">
+      <form id="add-form" novalidate>
+        <div class="form-title"><h2 id="add-title">Thêm thành viên</h2>
+          <button type="button" aria-label="Đóng" class="text-action" data-close><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+        </div>
+        <p class="hint">Bản tĩnh · Chỉ xem thử biểu mẫu, dữ liệu sẽ không được lưu.</p>
+        <div class="member-fields">
+          <label class="wide">Họ và tên *
+            <input name="fullName" required maxlength="150" autocomplete="off" autofocus>
+          </label>
+          <label>Giới tính *
+            <select name="gender" required><option value="">Chọn giới tính</option><option>Nam</option><option>Nữ</option><option>Khác</option></select>
+          </label>
+          <label>Chi<select name="branch"><option value="">Chưa có chi</option><option>Chi 1</option></select></label>
+          <label>Tình trạng<select name="life"><option value="alive">Còn sống</option><option value="deceased">Đã mất</option></select></label>
+          <label>Cách nhập ngày sinh
+            <select name="calendar"><option value="solar">Dương lịch</option><option value="lunar">Âm lịch</option><option value="year" hidden disabled>Chỉ năm sinh</option></select>
+          </label>
+          <label class="wide" data-mode="solar">Ngày sinh *<input type="date" name="birthDate" required></label>
+          <div class="wide lunar" data-mode="lunar" hidden>
+            <label>Ngày âm *<input name="day" type="number" min="1" max="30" required></label>
+            <label>Tháng âm *<input name="month" type="number" min="1" max="12" required></label>
+            <label>Năm âm *<input name="year" type="number" min="1800" max="2199" required></label>
+            <label class="wide leap"><input type="checkbox" name="leap"> Tháng nhuận</label>
+          </div>
+          <label class="wide" data-mode="year" hidden>Năm sinh *<input name="birthYear" type="number" min="1" max="9999" required></label>
+          <label>Nơi sinh<input name="birthplace" maxlength="255"></label>
+          <label>Tỉnh/thành đang ở<input name="currentProvince" maxlength="100"></label>
+          <label class="wide">Địa chỉ hiện tại<input name="currentAddress" maxlength="255"></label>
+          <label class="wide">Ảnh đại diện<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="wide">Ghi chú<textarea name="note" rows="2"></textarea></label>
+        </div>
+        <div class="form-actions">
+          <button type="button" data-close>Hủy</button>
+          <button type="submit" class="primary">Kiểm tra biểu mẫu</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="notice" role="status" hidden></p>
+  </main>
+  <script type="module" src="assets/js/core/layout.js"></script>
+  <script type="module" src="assets/js/pages/persons.js"></script>
+</body>
+</html>

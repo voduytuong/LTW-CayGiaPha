@@ -1,0 +1,76 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # Chỉ kiểm tra định dạng những tệp PR này thêm hoặc sửa
+      - name: Prettier
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --name-only --diff-filter=AMR "origin/${{ github.base_ref }}...HEAD" -- \
+            'frontend/*.js' 'frontend/*.css' ':!frontend/assets/vendor' \
+            | xargs -r npx prettier --check
+
+  openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openapi-spec-validator==0.7.1
+      - run: openapi-spec-validator docs/openapi/*.yaml
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+          MYSQL_DATABASE: giapha
+          MYSQL_USER: giapha
+          MYSQL_PASSWORD: ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/giapha?connectionTimeZone=UTC
+      MYSQL_DATABASE: giapha
+      MYSQL_USER: giapha
+      MYSQL_PASSWORD: ci-only
+      JWT_SECRET: khoa-chi-dung-cho-kiem-thu-ci-0123456789
+      FLYWAY_LOCATIONS: filesystem:${{ github.workspace }}/db/migration
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra khung backend
+        id: pom
+        run: test -s backend/pom.xml && echo "ready=true" >> "$GITHUB_OUTPUT" || echo "::warning::backend/pom.xml còn trống, bỏ qua kiểm thử"
+      - uses: actions/setup-java@v4
+        if: steps.pom.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B verify
+        if: steps.pom.outputs.ready == 'true'
+        working-directory: backend
+      - run: docker build -f docker/backend/Dockerfile -t giapha-backend .
+        if: steps.pom.outputs.ready == 'true'
