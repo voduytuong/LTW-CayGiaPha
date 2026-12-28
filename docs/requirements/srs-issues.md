@@ -2,7 +2,7 @@
 
 Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 
-Đã chốt SRS-01 đến SRS-35 ngày 24/12, SRS-36 đến SRS-38 ngày 25/12, ghi ở cột "Kết quả"; "Theo đề xuất" là làm đúng cột "Đề xuất". Mục nào đổi về sau thì sửa cột "Kết quả" và các tệp nêu trong cột "Ảnh hưởng".
+Đã chốt SRS-01 đến SRS-35 ngày 24/12, SRS-36 đến SRS-39 ngày 25/12, ghi ở cột "Kết quả"; "Theo đề xuất" là làm đúng cột "Đề xuất". Mục nào đổi về sau thì sửa cột "Kết quả" và các tệp nêu trong cột "Ảnh hưởng".
 
 **Thêm vấn đề mới:** lấy số tiếp theo, ghi rõ mục SRS, cách hiểu đang dùng và tên người nêu.
 
@@ -35,6 +35,7 @@ Ghi lại chỗ SRS thiếu hoặc mâu thuẫn. Không ai tự sửa SRS.
 | SRS-35 | FR-76, FR-85 | Cho khôi phục nội dung đã ẩn nhưng không nói báo cáo chuyển sang trạng thái nào. | Báo cáo chuyển từ `HIDDEN` sang `DISMISSED`, không quay lại `PENDING`, vì nội dung được giữ lại và việc xử lý đã xong. | `state-content-report`, `act-report`, `community-events.yaml` | Người 1 | Theo đề xuất |
 | SRS-36 | FR-75, mục 5.6 | FR-75 cần cập nhật ngay số yêu cầu gia nhập và báo mất đang chờ, nhưng luồng ở mục 5.6 chỉ có `notification`, `unread-count`, `membership-changed`. | Thêm sự kiện `pending-count`, dữ liệu `{joinRequestCount, deathReportCount}`, đếm theo phạm vi của người nhận. Chỉ gửi cho Trưởng chi, Trưởng họ, khi mở luồng và mỗi khi một trong hai số đổi. Không gắn `id`, không gửi bù. | `community-events.yaml`, `notification-types.md`, `seq-realtime-notification`, `realtime.js` | Người 1 | Theo đề xuất |
 | SRS-38 | FR-53 | Kho lưu trữ lọc theo năm, nhưng chỉ `heritage_document` có cột `year`; ảnh và câu chuyện chưa rõ lấy năm nào. | Ảnh và câu chuyện lấy năm đăng từ `created_at`, tính theo giờ Việt Nam. Tài liệu lấy cột `year`. Không thêm cột. | `heritage-directory.yaml`, trang `heritage` | Người 3 | Theo đề xuất |
+| SRS-39 | FR-01, FR-05, FR-07 | SRS giới hạn mật khẩu 8 đến 72 ký tự, nhưng BCrypt chỉ nhận tối đa 72 byte. Chữ có dấu chiếm 2 đến 3 byte, nên mật khẩu chưa tới 72 ký tự vẫn có thể vượt giới hạn và gây lỗi 500. | Giữ 8 đến 72 ký tự, thêm điều kiện không quá 72 byte UTF-8. Vượt thì trả 400 `VALID_001`. Khi đăng nhập, mật khẩu quá 72 byte trả `AUTH_001` như sai mật khẩu. | `auth.yaml`, đăng ký, đổi và đặt lại mật khẩu | Người 1 | Theo đề xuất |
 
 ## Cần thống nhất cách ghi
 

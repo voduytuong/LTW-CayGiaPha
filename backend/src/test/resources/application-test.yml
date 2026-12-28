@@ -1,0 +1,11 @@
+# Cấu hình cho kiểm thử tích hợp (@ActiveProfiles("test")).
+# Vẫn đọc DB_URL, MYSQL_USER, MYSQL_PASSWORD, FLYWAY_LOCATIONS từ biến môi trường.
+# Nên trỏ DB_URL tới cơ sở dữ liệu riêng cho kiểm thử, ví dụ giapha_test.
+spring:
+  jpa:
+    show-sql: false
+
+# Khóa ngẫu nhiên cho mỗi lần chạy, kiểm thử không cần JWT_SECRET.
+app:
+  jwt:
+    secret: ${random.uuid}${random.uuid}

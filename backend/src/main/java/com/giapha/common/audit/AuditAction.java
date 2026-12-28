@@ -1,0 +1,20 @@
+package com.giapha.common.audit;
+
+/** Mã hành động ghi vào audit_log.action. Module cần mã mới thì thêm vào đúng nhóm của mình. */
+public enum AuditAction {
+
+    // Tài khoản và đăng nhập
+    USER_REGISTERED,
+    LOGIN_SUCCESS,
+    LOGIN_FAILED,
+    LOGIN_BLOCKED,
+    PASSWORD_CHANGED,
+    PASSWORD_RESET_CODE_ISSUED,
+    PASSWORD_RESET,
+
+    // Quản trị
+    USER_LOCKED,
+    USER_UNLOCKED,
+    ROLE_CHANGED,
+    CONFIG_CHANGED
+}
