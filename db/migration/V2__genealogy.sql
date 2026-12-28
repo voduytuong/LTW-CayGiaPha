@@ -24,8 +24,8 @@ CREATE TABLE person (
   avatar_media_id CHAR(36) NULL,
   user_id CHAR(36) NULL,
   note TEXT NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL,
@@ -36,11 +36,11 @@ CREATE TABLE person (
   UNIQUE KEY uk_person_active_user_id (active_user_id),
   CONSTRAINT fk_person_family_id FOREIGN KEY (family_id) REFERENCES family(id) ON DELETE RESTRICT,
   CONSTRAINT fk_person_branch_id FOREIGN KEY (branch_id) REFERENCES branch(id) ON DELETE RESTRICT,
-  CONSTRAINT ck_person_1 CHECK (gender IN ('MALE','FEMALE','OTHER')),
-  CONSTRAINT ck_person_2 CHECK (is_deceased OR birth_date IS NOT NULL),
-  CONSTRAINT ck_person_3 CHECK (death_date IS NULL OR birth_date IS NULL OR death_date >= birth_date),
-  CONSTRAINT ck_person_4 CHECK (death_lunar_day BETWEEN 1 AND 30),
-  CONSTRAINT ck_person_5 CHECK (death_lunar_month BETWEEN 1 AND 12)
+  CONSTRAINT ck_person_gender CHECK (gender IN ('MALE','FEMALE','OTHER')),
+  CONSTRAINT ck_person_living_birth_date CHECK (is_deceased OR birth_date IS NOT NULL),
+  CONSTRAINT ck_person_death_after_birth CHECK (death_date IS NULL OR birth_date IS NULL OR death_date >= birth_date),
+  CONSTRAINT ck_person_death_lunar_day CHECK (death_lunar_day BETWEEN 1 AND 30),
+  CONSTRAINT ck_person_death_lunar_month CHECK (death_lunar_month BETWEEN 1 AND 12)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE parent_child (
@@ -49,8 +49,8 @@ CREATE TABLE parent_child (
   child_id CHAR(36) NOT NULL,
   parent_role VARCHAR(10) NOT NULL,
   kind VARCHAR(12) NOT NULL DEFAULT 'BIOLOGICAL',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL,
@@ -62,9 +62,9 @@ CREATE TABLE parent_child (
   UNIQUE KEY uk_parent_child_bio_role_key (bio_role_key),
   CONSTRAINT fk_parent_child_parent_id FOREIGN KEY (parent_id) REFERENCES person(id) ON DELETE RESTRICT,
   CONSTRAINT fk_parent_child_child_id FOREIGN KEY (child_id) REFERENCES person(id) ON DELETE RESTRICT,
-  CONSTRAINT ck_parent_child_1 CHECK (parent_role IN ('FATHER','MOTHER')),
-  CONSTRAINT ck_parent_child_2 CHECK (kind IN ('BIOLOGICAL','ADOPTED','STEP')),
-  CONSTRAINT ck_parent_child_3 CHECK (parent_id <> child_id)
+  CONSTRAINT ck_parent_child_parent_role CHECK (parent_role IN ('FATHER','MOTHER')),
+  CONSTRAINT ck_parent_child_kind CHECK (kind IN ('BIOLOGICAL','ADOPTED','STEP')),
+  CONSTRAINT ck_parent_child_distinct_persons CHECK (parent_id <> child_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE marriage (
@@ -74,8 +74,8 @@ CREATE TABLE marriage (
   status VARCHAR(10) NOT NULL DEFAULT 'MARRIED',
   start_date DATE NULL,
   end_date DATE NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL,
@@ -83,8 +83,8 @@ CREATE TABLE marriage (
   INDEX idx_marriage_person2_id (person2_id),
   CONSTRAINT fk_marriage_person1_id FOREIGN KEY (person1_id) REFERENCES person(id) ON DELETE RESTRICT,
   CONSTRAINT fk_marriage_person2_id FOREIGN KEY (person2_id) REFERENCES person(id) ON DELETE RESTRICT,
-  CONSTRAINT ck_marriage_1 CHECK (status IN ('MARRIED','DIVORCED','WIDOWED')),
-  CONSTRAINT ck_marriage_2 CHECK (person1_id <> person2_id)
+  CONSTRAINT ck_marriage_status CHECK (status IN ('MARRIED','DIVORCED','WIDOWED')),
+  CONSTRAINT ck_marriage_distinct_persons CHECK (person1_id <> person2_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE death_report (
@@ -95,8 +95,8 @@ CREATE TABLE death_report (
   confirmer_id CHAR(36) NULL,
   death_date DATE NOT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
   created_by CHAR(36) NULL,
   updated_by CHAR(36) NULL,
   deleted_at DATETIME NULL,
@@ -106,5 +106,5 @@ CREATE TABLE death_report (
   UNIQUE KEY uk_death_report_pending_key (pending_key),
   CONSTRAINT fk_death_report_family_id FOREIGN KEY (family_id) REFERENCES family(id) ON DELETE RESTRICT,
   CONSTRAINT fk_death_report_person_id FOREIGN KEY (person_id) REFERENCES person(id) ON DELETE RESTRICT,
-  CONSTRAINT ck_death_report_1 CHECK (status IN ('PENDING','CONFIRMED','EXPIRED'))
+  CONSTRAINT ck_death_report_status CHECK (status IN ('PENDING','CONFIRMED','EXPIRED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
