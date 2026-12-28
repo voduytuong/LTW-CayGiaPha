@@ -55,6 +55,14 @@ class FileTypeDetectorTest {
     }
 
     @Test
+    void detect_wavWithRiffHeader_isRejected() throws IOException {
+        byte[] wav = "RIFF\u0024\u0000\u0000\u0000WAVEfmt ".getBytes(StandardCharsets.ISO_8859_1);
+        Optional<DetectedFileType> result = detector.detect(new ByteArrayInputStream(wav));
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
     void detect_validPdf_returnsApplicationPdf() throws IOException {
         byte[] pdf = "%PDF-1.7\n1 0 obj".getBytes(StandardCharsets.US_ASCII);
         Optional<DetectedFileType> result = detector.detect(new ByteArrayInputStream(pdf));
@@ -102,5 +110,22 @@ class FileTypeDetectorTest {
         assertEquals("hop-ho.png", detector.sanitizeOriginalName("C:\\Users\\demo\\hop-ho.png", "png"));
         assertEquals("file.jpg", detector.sanitizeOriginalName("...", "jpg"));
         assertEquals("file.pdf", detector.sanitizeOriginalName(null, "pdf"));
+    }
+
+    @Test
+    void sanitizeOriginalName_stripsDoubleExtensionAndBidiOverride() {
+        assertEquals("vet.jpg", detector.sanitizeOriginalName("vet.jpg.exe", "jpg"));
+        assertEquals("anh-gia-pha.png", detector.sanitizeOriginalName("anh\u202E-gia-pha.png.exe", "png"));
+    }
+
+    @Test
+    void sanitizeOriginalName_longNameWithEmoji_keepsExtensionAndValidUtf16() {
+        String longEmojiName = "\uD83D\uDE00".repeat(160) + ".jpg";
+        String cleaned = detector.sanitizeOriginalName(longEmojiName, "jpg");
+
+        assertTrue(cleaned.length() <= 255);
+        assertTrue(cleaned.endsWith(".jpg"));
+        String stem = cleaned.substring(0, cleaned.length() - 4);
+        assertFalse(Character.isHighSurrogate(stem.charAt(stem.length() - 1)));
     }
 }

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class FileTypeDetector {
 
     private static final int HEADER_BUFFER_SIZE = 16;
+    private static final int MAX_FILENAME_LENGTH = 255;
 
     private static final Set<String> ALLOWED_IMAGE_MIMES = Set.of(
             "image/jpeg",
@@ -39,6 +40,7 @@ public class FileTypeDetector {
     /**
      * Đọc các byte đầu của luồng dữ liệu và trả về định dạng thật nếu thuộc nhóm được phép
      * (JPG, PNG, WEBP, PDF). Trả về {@link Optional#empty()} nếu tệp rỗng hoặc không hợp lệ.
+     * Lưu ý: người gọi phải mở lại luồng mới từ MultipartFile khi lưu tệp xuống ổ đĩa.
      */
     public Optional<DetectedFileType> detect(InputStream inputStream) throws IOException {
         if (inputStream == null) {
@@ -103,30 +105,60 @@ public class FileTypeDetector {
     }
 
     /**
-     * Làm sạch tên tệp gốc để lưu metadata hiển thị, chặn ký tự điều hướng thư mục (path traversal).
+     * Làm sạch tên tệp gốc để lưu metadata hiển thị:
+     * - Chặn path traversal, ký tự điều khiển và ký tự định dạng ẩn Unicode (kể cả U+202E).
+     * - Bỏ toàn bộ đuôi cũ (kể cả đuôi kép như vet.jpg.exe) và gắn đuôi theo định dạng thật.
+     * - Cắt phần tên an toàn theo ranh giới ký tự Unicode trước khi gắn đuôi để không quá 255 ký tự.
      */
-    public String sanitizeOriginalName(String originalName, String fallbackExtension) {
+    public String sanitizeOriginalName(String originalName, String detectedExtension) {
+        String ext = normalizeExtension(detectedExtension);
+        String suffix = ext.isEmpty() ? "" : "." + ext;
         if (originalName == null || originalName.isBlank()) {
-            return "file." + fallbackExtension;
+            return "file" + suffix;
         }
+
         // Chỉ giữ tên tệp sau dấu '/' hoặc '\' cuối cùng
         String base = originalName.replace('\\', '/');
         int lastSlash = base.lastIndexOf('/');
         if (lastSlash >= 0) {
             base = base.substring(lastSlash + 1);
         }
-        // Loại bỏ ký tự điều khiển và ký tự không an toàn
-        String cleaned = base.replaceAll("[\\p{Cntrl}<>:\"|?*]", "").trim();
+
+        // Loại bỏ ký tự điều khiển (\p{Cc}), ký tự định dạng ẩn Unicode (\p{Cf} gồm U+202E) và ký tự cấm
+        String cleaned = base.replaceAll("[\\p{Cc}\\p{Cf}<>:\"|?*]", "").trim();
         while (cleaned.startsWith(".")) {
-            cleaned = cleaned.substring(1);
+            cleaned = cleaned.substring(1).trim();
         }
-        if (cleaned.isEmpty()) {
-            return "file." + fallbackExtension;
+
+        // Bỏ mọi phần mở rộng cũ (chặn đuôi kép như vet.jpg.exe -> lấy phần tên gốc "vet")
+        int firstDot = cleaned.indexOf('.');
+        String stem = (firstDot >= 0 ? cleaned.substring(0, firstDot) : cleaned).trim();
+        if (stem.isEmpty()) {
+            stem = "file";
         }
-        if (cleaned.length() > 255) {
-            cleaned = cleaned.substring(0, 255);
+
+        // Cắt phần tên trước khi gắn đuôi, tránh cắt đôi surrogate pair (emoji)
+        int maxStemLength = Math.max(1, MAX_FILENAME_LENGTH - suffix.length());
+        stem = truncateSafely(stem, maxStemLength);
+        return stem + suffix;
+    }
+
+    private String normalizeExtension(String extension) {
+        if (extension == null) {
+            return "";
         }
-        return cleaned;
+        return extension.replaceAll("[^a-zA-Z0-9]", "").toLowerCase(Locale.ROOT);
+    }
+
+    private String truncateSafely(String value, int maxChars) {
+        if (value.length() <= maxChars) {
+            return value;
+        }
+        int end = maxChars;
+        if (end > 0 && Character.isHighSurrogate(value.charAt(end - 1))) {
+            end--;
+        }
+        return value.substring(0, end);
     }
 
     private int readFully(InputStream in, byte[] buffer) throws IOException {
