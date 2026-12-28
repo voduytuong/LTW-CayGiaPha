@@ -4,9 +4,13 @@ const sample = {
   name: 'Họ Nguyễn (mẫu)',
   description: 'Dòng họ dùng để dựng giao diện.',
   branches: [
-    { id: 'b1', name: 'Chi 1', parentBranchId: null },
-    { id: 'b2', name: 'Chi 2', parentBranchId: null },
-    { id: 'b3', name: 'Nhánh 1.1', parentBranchId: 'b1' },
+    { id: 'a1b2c3d4-e5f6-4789-8abc-123456789001', name: 'Chi 1', parentBranchId: null },
+    { id: 'a1b2c3d4-e5f6-4789-8abc-123456789002', name: 'Chi 2', parentBranchId: null },
+    {
+      id: 'a1b2c3d4-e5f6-4789-8abc-123456789003',
+      name: 'Nhánh 1.1',
+      parentBranchId: 'a1b2c3d4-e5f6-4789-8abc-123456789001',
+    },
   ],
 };
 const $ = (s) => document.querySelector(s);
@@ -25,8 +29,19 @@ for (const b of sample.branches) {
   tr.insertCell().append(btn);
 }
 async function copy(btn, text) {
-  await navigator.clipboard.writeText(text);
+  const label = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    window.prompt('Trình duyệt chưa cho chép tự động. Hãy chép mã này:', text);
+    return;
+  }
   btn.textContent = 'Đã chép';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = label;
+    btn.disabled = false;
+  }, 2000);
 }
 $('#family').elements.name.value = sample.name;
 $('#family').elements.description.value = sample.description;
