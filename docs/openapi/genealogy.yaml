@@ -2902,6 +2902,10 @@ components:
         description:
           type: string
           nullable: true
+        originPersonName: { type: string, nullable: true, readOnly: true }
+        headPersonName: { type: string, nullable: true, readOnly: true }
+        headHasAccount: { type: boolean, readOnly: true }
+        memberCount: { type: integer, minimum: 0, readOnly: true }
         createdAt:
           type: string
           format: date-time
