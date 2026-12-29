@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng ký tài khoản | Cây gia phả</title>
+    <meta
+      name="description"
+      content="Tạo tài khoản để lập gia phả cho dòng họ, hoặc gia nhập dòng họ bằng mã do người thân gửi."
+    />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <!-- login.css giữ phần chung của hai trang: khung, ô nhập, nút, báo lỗi. -->
+    <link rel="stylesheet" href="/assets/css/pages/login.css" />
+    <link rel="stylesheet" href="/assets/css/pages/register.css" />
+    <script type="module" src="/assets/js/pages/register.js"></script>
+  </head>
+  <body class="auth-page">
+    <!-- Thanh trên và chân trang viết tạm ở đây, thay bằng layout.js khi khung chung có trên main. -->
+    <header class="auth-header">
+      <a class="auth-brand" href="/index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v5m0 0H6v4m6-4h6v4M9 4h6M4 13h4v6H4zm12 0h4v6h-4z" />
+        </svg>
+        Cây gia phả
+      </a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        Menu
+      </button>
+      <nav id="menu" aria-label="Trang công khai">
+        <a href="/index.html">Trang chủ</a>
+        <a href="/terms.html">Điều khoản</a>
+        <a class="auth-header-action" href="/login.html" data-keep-return>Đăng nhập</a>
+      </nav>
+    </header>
+
+    <main class="register">
+      <form id="register-form" class="auth-form" method="post" novalidate>
+        <div class="form-title">
+          <h1>Đăng ký tài khoản</h1>
+          <p>Trường có dấu * là bắt buộc.</p>
+        </div>
+        <p class="form-alert" role="alert" hidden></p>
+
+        <div class="field wide">
+          <label for="fullName">Họ và tên *</label>
+          <input
+            id="fullName"
+            name="fullName"
+            required
+            data-missing="Bạn chưa nhập họ tên"
+            maxlength="150"
+            autocomplete="name"
+            aria-describedby="fullName-error"
+          />
+          <p class="field-error" id="fullName-error" hidden></p>
+        </div>
+
+        <div class="field wide">
+          <label for="email">Email *</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            data-missing="Bạn chưa nhập email"
+            maxlength="255"
+            autocomplete="email"
+            aria-describedby="email-error email-hint"
+          />
+          <p class="field-error" id="email-error" hidden></p>
+          <p class="field-hint" id="email-hint">Dùng để đăng nhập, không đổi được về sau.</p>
+        </div>
+
+        <div class="field">
+          <label for="password">Mật khẩu *</label>
+          <div class="password-box">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              data-missing="Bạn chưa nhập mật khẩu"
+              autocomplete="new-password"
+              aria-describedby="password-error password-hint"
+            />
+            <button type="button" class="password-toggle" aria-controls="password">Hiện</button>
+          </div>
+          <p class="field-error" id="password-error" hidden></p>
+          <p class="field-hint" id="password-hint">Từ 8 đến 72 ký tự.</p>
+        </div>
+
+        <div class="field">
+          <label for="passwordAgain">Nhập lại mật khẩu *</label>
+          <div class="password-box">
+            <input
+              id="passwordAgain"
+              name="passwordAgain"
+              type="password"
+              required
+              data-missing="Bạn chưa nhập lại mật khẩu"
+              autocomplete="new-password"
+              aria-describedby="passwordAgain-error"
+            />
+            <button type="button" class="password-toggle" aria-controls="passwordAgain">
+              Hiện
+            </button>
+          </div>
+          <p class="field-error" id="passwordAgain-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="dateOfBirth">Ngày sinh *</label>
+          <input
+            id="dateOfBirth"
+            name="dateOfBirth"
+            type="text"
+            inputmode="numeric"
+            placeholder="dd/mm/yyyy"
+            required
+            data-missing="Bạn chưa nhập ngày sinh"
+            maxlength="10"
+            autocomplete="off"
+            aria-describedby="dateOfBirth-error dateOfBirth-hint"
+          />
+          <p class="field-error" id="dateOfBirth-error" hidden></p>
+          <p class="field-hint" id="dateOfBirth-hint">Người đăng ký từ 16 tuổi trở lên.</p>
+        </div>
+
+        <div class="field">
+          <label for="phone">Số điện thoại</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            maxlength="20"
+            autocomplete="tel"
+            aria-describedby="phone-error phone-hint"
+          />
+          <p class="field-error" id="phone-error" hidden></p>
+          <p class="field-hint" id="phone-hint">Không bắt buộc.</p>
+        </div>
+
+        <label class="terms wide">
+          <input type="checkbox" id="terms" autocomplete="off" />
+          <span>
+            Tôi đồng ý với
+            <a href="/terms.html" target="_blank" rel="noopener">Điều khoản</a> và
+            <a href="/privacy.html" target="_blank" rel="noopener">Chính sách bảo mật</a>
+          </span>
+        </label>
+
+        <button type="submit" class="submit-button wide" disabled>Đăng ký</button>
+        <p class="switch-page wide">
+          Đã có tài khoản? <a href="/login.html" data-keep-return>Đăng nhập</a>
+        </p>
+      </form>
+    </main>
+
+    <footer class="auth-footer">
+      <a href="/terms.html">Điều khoản</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <span>© 2026 Nhóm 2</span>
+    </footer>
+  </body>
+</html>
