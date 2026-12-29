@@ -10,7 +10,11 @@
  *   try { ... } catch (error) {
  *     // error.message: câu báo tiếng Việt; error.details: { tênTrường: câu báo } để hiện dưới từng ô
  *   }
+ *
+ * Access token hết hạn thì tự làm mới rồi gửi lại yêu cầu. Phiên hết hạn hoặc tài khoản bị khóa thì về trang đăng nhập.
  */
+
+import { endSession, refreshSession } from './auth.js';
 
 const BASE_URL = '/api/v1';
 
@@ -57,7 +61,23 @@ export const api = {
   getBlob: (path) => request('GET', path.replace(/^\/api\/v1(?=\/)/, ''), undefined, readBlob),
 };
 
-async function request(method, path, body, readFile = null) {
+async function request(method, path, body, readFile) {
+  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+  try {
+    return await send(method, path, body, readFile);
+  } catch (error) {
+    if (error.code === 'AUTH_002' && path !== '/auth/refresh') {
+      await refreshSession(token);
+      return send(method, path, body, readFile);
+    }
+    if (error.code === 'AUTH_003' && path !== '/auth/login') {
+      endSession('locked');
+    }
+    throw error;
+  }
+}
+
+async function send(method, path, body, readFile) {
   const headers = { Accept: 'application/json' };
   const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
   if (accessToken) {
