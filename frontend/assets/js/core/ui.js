@@ -1,3 +1,13 @@
+/**
+ * Toast và hộp xác nhận dùng chung. Trang phải gắn components.css.
+ *
+ *   showToast('Đã lưu thay đổi');            // tự ẩn sau 4 giây
+ *   showToast('Không lưu được', 'error');    // ở lại đến khi bấm Đóng
+ *
+ *   // Tên nút là động từ cụ thể, câu hỏi nêu rõ hậu quả
+ *   if (await showConfirm('Chi 2 sẽ bị xóa, không lấy lại được.', 'Xóa Chi 2?', 'Xóa chi')) { ... }
+ */
+
 // Thông báo dùng chung
 export function showToast(message, type = 'success') {
   let container = document.getElementById('appToastContainer');
@@ -47,7 +57,7 @@ export function showToast(message, type = 'success') {
 }
 
 // Hộp thoại xác nhận dùng chung
-export function showConfirm(message, title = 'Xác nhận') {
+export function showConfirm(message, title = 'Xác nhận', confirmText = 'Xác nhận') {
   return new Promise((resolve) => {
     const dialog = document.createElement('dialog');
     dialog.className = 'dialog';
@@ -73,7 +83,7 @@ export function showConfirm(message, title = 'Xác nhận') {
     const confirm = document.createElement('button');
     confirm.className = 'btn btn-primary';
     confirm.value = 'confirm';
-    confirm.textContent = 'Xác nhận';
+    confirm.textContent = confirmText;
 
     footer.append(cancel, confirm);
     dialog.append(heading, body, footer);

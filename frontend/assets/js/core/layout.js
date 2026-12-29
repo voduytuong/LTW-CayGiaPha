@@ -1,3 +1,19 @@
+/**
+ * Khung dùng chung: thanh trên, thanh bên, thanh đáy trên điện thoại; trang công khai có thanh trên và chân trang.
+ *
+ * Trang gắn trong <head>, theo thứ tự: tokens.css, base.css, components.css, layout.css, rồi
+ *   <script src="/assets/vendor/lucide/lucide.min.js"></script>
+ *
+ *   import { initMemberLayout } from '../core/layout.js';
+ *
+ *   const { user, membership } = await initMemberLayout();   // trang trong dòng họ, tự kiểm đăng nhập
+ *   renderPublicLayout();                                    // trang công khai
+ *   updateUnreadCount(3);                                    // số trên chuông, 0 thì ẩn
+ *
+ * Trang cần có sẵn thẻ <main>. Nội dung rộng tối đa 1200 px; trang cần hết chiều rộng, ví dụ cây gia phả, thì ghi
+ * <main class="full-width">.
+ */
+
 import { logout, getUser } from './auth.js';
 import { requireMember } from './guard.js';
 
@@ -25,9 +41,76 @@ function createLink(label, href, icon, className) {
   symbol.setAttribute('data-lucide', icon);
   symbol.setAttribute('aria-hidden', 'true');
 
-  link.append(symbol, document.createTextNode(label));
+  const text = document.createElement('span');
+  text.className = 'link-label';
+  text.textContent = label;
+
+  link.append(symbol, text);
 
   return link;
+}
+
+// Nút tài khoản, bấm vào hiện Hồ sơ, Đổi mật khẩu, Đăng xuất
+function createAccountMenu(user) {
+  const account = document.createElement('div');
+  account.className = 'account';
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'header-action';
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', 'accountMenu');
+
+  const symbol = document.createElement('i');
+  symbol.setAttribute('data-lucide', 'user-circle');
+  symbol.setAttribute('aria-hidden', 'true');
+
+  const name = document.createElement('span');
+  name.className = 'link-label';
+  name.textContent = user?.fullName || 'Tài khoản';
+  button.append(symbol, name);
+
+  const menu = document.createElement('div');
+  menu.className = 'account-menu';
+  menu.id = 'accountMenu';
+  menu.hidden = true;
+
+  const logoutButton = document.createElement('button');
+  logoutButton.type = 'button';
+  logoutButton.className = 'sidebar-link';
+
+  const logoutSymbol = document.createElement('i');
+  logoutSymbol.setAttribute('data-lucide', 'log-out');
+  logoutSymbol.setAttribute('aria-hidden', 'true');
+  logoutButton.append(logoutSymbol, document.createTextNode('Đăng xuất'));
+  logoutButton.addEventListener('click', logout);
+
+  menu.append(
+    createLink('Hồ sơ', '/profile.html', 'user', 'sidebar-link'),
+    createLink('Đổi mật khẩu', '/profile.html#password', 'key-round', 'sidebar-link'),
+    logoutButton,
+  );
+  account.append(button, menu);
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+
+  button.addEventListener('click', () => setOpen(menu.hidden));
+  document.addEventListener('click', (event) => {
+    if (!account.contains(event.target)) {
+      setOpen(false);
+    }
+  });
+  account.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+
+  return account;
 }
 
 // Khởi tạo giao diện dùng chung
@@ -50,7 +133,8 @@ export function renderLayout({ user, membership } = {}) {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'header-action menu-toggle';
-  toggle.textContent = '☰ Menu';
+  toggle.textContent = '☰';
+  toggle.setAttribute('aria-label', 'Menu');
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', 'appSidebar');
 
@@ -63,20 +147,10 @@ export function renderLayout({ user, membership } = {}) {
 
   notificationLink.append(badge);
   actions.append(
-    createLink('Tìm kiếm', '/persons.html', 'search', 'header-action'),
-
+    createLink('Tìm kiếm', '/persons.html', 'search', 'header-action header-search'),
     notificationLink,
-
-    createLink(user?.fullName || 'Tài khoản', '/profile.html', 'user-circle', 'header-action'),
+    createAccountMenu(user),
   );
-
-  const logoutButton = document.createElement('button');
-  logoutButton.type = 'button';
-  logoutButton.className = 'header-action';
-  logoutButton.textContent = 'Đăng xuất';
-  logoutButton.addEventListener('click', logout);
-
-  actions.append(logoutButton);
   header.append(toggle, logo, actions);
 
   // Sidebar
@@ -101,6 +175,7 @@ export function renderLayout({ user, membership } = {}) {
 
   for (const [label, href, icon] of items) {
     const link = createLink(label, href, icon, 'sidebar-link');
+    link.title = label; // Máy tính bảng chỉ hiện biểu tượng
 
     if (location.pathname === href) {
       link.classList.add('active');
@@ -122,19 +197,6 @@ export function renderLayout({ user, membership } = {}) {
   main.before(header, layout);
   content.append(main);
   layout.append(sidebar, content);
-
-  // Footer
-  const footer = document.createElement('footer');
-  footer.className = 'app-footer';
-
-  footer.innerHTML = `
-        <p>Website cây gia phả tương tác</p>
-        <a href="/terms.html">Điều khoản</a>
-        |
-        <a href="/privacy.html">Chính sách bảo mật</a>
-    `;
-
-  layout.after(footer);
 
   // Đóng mở menu trên điện thoại
   toggle.addEventListener('click', () => {
@@ -172,12 +234,12 @@ export function renderLayout({ user, membership } = {}) {
   });
 
   mobileNav.append(more);
-  footer.after(mobileNav);
+  layout.after(mobileNav);
+  document.body.classList.add('has-mobile-nav');
+
   // Hiển thị biểu tượng Lucide
   window.lucide?.createIcons();
 }
-// Hiển thị biểu tượng Lucide
-window.lucide?.createIcons();
 
 // Cập nhật số thông báo chưa đọc
 export function updateUnreadCount(count) {
@@ -190,18 +252,24 @@ export function updateUnreadCount(count) {
   badge.textContent = total > 99 ? '99+' : String(total);
   badge.hidden = total === 0;
 }
+
+// Thanh trên và chân trang của trang công khai
 export function renderPublicLayout() {
   const main = document.querySelector('main');
 
   if (!main || document.querySelector('.app-header')) return;
 
   const header = document.createElement('header');
-  header.className = 'app-header';
+  header.className = 'app-header app-header-public';
 
-  header.append(
-    createLink('Cây gia phả', '/index.html', 'network', 'app-logo'),
-    createLink('Đăng nhập', '/login.html', 'user-circle', 'header-action'),
+  const publicActions = document.createElement('div');
+  publicActions.className = 'header-actions';
+  publicActions.append(
+    createLink('Đăng nhập', '/login.html', 'log-in', 'header-action'),
+    createLink('Đăng ký', '/register.html', 'user-plus', 'header-action'),
   );
+
+  header.append(createLink('Cây gia phả', '/index.html', 'network', 'app-logo'), publicActions);
 
   const footer = document.createElement('footer');
   footer.className = 'app-footer';
@@ -210,6 +278,7 @@ export function renderPublicLayout() {
         <p>Website cây gia phả tương tác</p>
         <a href="/terms.html">Điều khoản</a> |
         <a href="/privacy.html">Chính sách bảo mật</a>
+        <p>© 2026 Nhóm 2</p>
     `;
 
   main.before(header);
@@ -217,6 +286,8 @@ export function renderPublicLayout() {
 
   window.lucide?.createIcons();
 }
+
+// Kiểm đăng nhập, dòng họ rồi dựng khung
 export async function initMemberLayout() {
   const session = await requireMember();
 

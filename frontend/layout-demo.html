@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
@@ -26,33 +26,6 @@
       </div>
     </main>
 
-    <script type="module">
-      import { renderLayout } from './assets/js/core/layout.js';
-      import { showToast, showConfirm } from './assets/js/core/ui.js';
-
-      document.getElementById('testToast').addEventListener('click', () => {
-        showToast('Lưu thông tin thành công!');
-      });
-
-      document.getElementById('testConfirm').addEventListener('click', async () => {
-        const accepted = await showConfirm('Bạn có muốn tiếp tục không?');
-
-        if (accepted) {
-          showToast('Đã xác nhận!');
-        } else {
-          showToast('Đã hủy thao tác!', 'warning');
-        }
-      });
-      renderLayout({
-        user: {
-          fullName: 'Nguyễn Văn A',
-        },
-        membership: {
-          familyName: 'Dòng họ Nguyễn',
-          role: 'BRANCH_ADMIN',
-          familyHead: true,
-        },
-      });
-    </script>
+    <script type="module" src="assets/js/pages/layout-demo.js"></script>
   </body>
 </html>
