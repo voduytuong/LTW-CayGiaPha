@@ -21,17 +21,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
+    /** Thuộc tính của yêu cầu, giữ lỗi mà bộ lọc gặp khi đọc token. */
+    static final String LOGIN_ERROR = SecurityErrorHandler.class.getName() + ".LOGIN_ERROR";
+
     private final ObjectMapper objectMapper;
 
     public SecurityErrorHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
-    /** Chưa đăng nhập. */
+    /** Chưa đăng nhập, hoặc token không dùng được: hết hạn (AUTH_002), tài khoản bị khóa (AUTH_003). */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
-        write(response, new ApiException(ErrorCode.AUTH_002));
+        write(response, request.getAttribute(LOGIN_ERROR) instanceof ApiException loginError
+                ? loginError : new ApiException(ErrorCode.AUTH_002));
     }
 
     /** Đã đăng nhập nhưng bị từ chối. */

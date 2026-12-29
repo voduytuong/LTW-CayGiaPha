@@ -1,6 +1,9 @@
 package com.giapha.common.config;
 
+import com.giapha.common.security.JwtAuthenticationFilter;
+import com.giapha.common.security.JwtService;
 import com.giapha.common.security.SecurityErrorHandler;
+import com.giapha.modules.auth.api.UserQuery;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -10,10 +13,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Mọi đường dẫn đều cần đăng nhập, trừ danh sách công khai dưới đây (SRS 5.7).
- * Bộ lọc đọc access token gắn vào đây trong Thứ 4, 30/12.
+ * Mọi đường dẫn đều cần đăng nhập bằng access token, trừ danh sách công khai dưới đây (SRS 5.7).
  */
 @Configuration
 public class SecurityConfig {
@@ -28,8 +31,8 @@ public class SecurityConfig {
     private static final String[] PUBLIC_PATHS = {"/actuator/health", "/swagger/**"};
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler,
+                                                   JwtService jwtService, UserQuery userQuery) throws Exception {
         return http
                 // Dùng Bearer token, không dùng cookie nên không cần CSRF và phiên phía máy chủ.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -41,6 +44,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userQuery),
+                        UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(errorHandler)
                         .accessDeniedHandler(errorHandler))

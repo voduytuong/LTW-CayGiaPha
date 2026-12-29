@@ -37,7 +37,8 @@ return PageResponse.of(page);         // danh sách phân trang, page là Page<D
 ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(data));   // tạo mới trả 201
 ```
 
-- Ba hàm quyền theo dòng họ đang **từ chối tất cả** cho tới tối Thứ 4, 30/12. Cứ gọi trước, chữ ký không đổi.
+- Người chưa được duyệt vào dòng họ nào nhận `PERM_002`; người của dòng họ khác hoặc không đủ vai trò nhận `PERM_001`. Quản trị viên qua được cả bốn hàm (SRS-07).
+- `requireManager` không tự kiểm tra chi có thuộc dòng họ hay không: đọc chi theo cả `familyId` và `branchId` trước khi gọi.
 - Cần giờ hiện tại thì nhận `Clock` qua hàm dựng, không gọi `Instant.now()`, để kiểm thử đặt được thời điểm.
 - Tìm tên không dấu: lưu `TextNormalizer.toSearchName(fullName)` vào cột `search_name`, và chuẩn hóa từ khóa bằng đúng hàm đó.
 - Không ghi mật khẩu, token, mã đặt lại vào log hoặc `detail` của nhật ký.
