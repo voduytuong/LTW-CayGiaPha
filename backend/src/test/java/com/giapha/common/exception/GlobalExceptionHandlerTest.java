@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 /** Mọi lỗi phải ra đúng dạng {success, error: {code, message, details}}. */
 class GlobalExceptionHandlerTest {
@@ -135,6 +137,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void brokenMultipartIsBadRequestNotServerError() throws Exception {
+        mvc.perform(post("/broken-upload"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"success\": false, \"error\": {\"code\": \"VALID_001\"}}"));
+    }
+
+    @Test
+    void tooLargeUploadIsStillReportedAsFile001() throws Exception {
+        mvc.perform(post("/too-large-upload"))
+                .andExpect(status().isPayloadTooLarge())
+                .andExpect(content().json("{\"success\": false, \"error\": {\"code\": \"FILE_001\"}}"));
+    }
+
+    @Test
     void unsupportedMethodIsReportedAsNotFound() throws Exception {
         mvc.perform(delete("/empty"))
                 .andExpect(status().isNotFound())
@@ -198,6 +214,16 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/list")
         ApiResponse<Integer> list(@RequestParam("size") @Max(value = 100, message = "Tối đa 100") int size) {
             return ApiResponse.ok(size);
+        }
+
+        @PostMapping("/broken-upload")
+        void brokenUpload() {
+            throw new MultipartException("no multipart boundary was found");
+        }
+
+        @PostMapping("/too-large-upload")
+        void tooLargeUpload() {
+            throw new MaxUploadSizeExceededException(10);
         }
 
         @GetMapping("/crash")

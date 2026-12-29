@@ -9,6 +9,8 @@ spring:
 app:
   jwt:
     secret: ${random.uuid}${random.uuid}
+  storage:
+    uploads-dir: ${java.io.tmpdir}/giapha-test-uploads
   # Không tạo Quản trị viên khi kiểm thử khởi động, dù máy đang đặt ADMIN_EMAIL, ADMIN_PASSWORD.
   admin:
     email: ""

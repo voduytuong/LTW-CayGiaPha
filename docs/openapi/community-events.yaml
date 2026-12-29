@@ -710,6 +710,10 @@ paths:
                   type: string
                   description: Mục đích sử dụng tệp (tham chiếu logic)
                   enum: [POST, EVENT, AVATAR, HERITAGE]
+                familyId:
+                  type: string
+                  format: uuid
+                  description: Chỉ Quản trị viên gửi và bắt buộc phải gửi (SRS-07). Thành viên không cần gửi, tệp luôn thuộc dòng họ của mình.
       responses:
         '201':
           description: Tải tệp thành công
@@ -729,6 +733,7 @@ paths:
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: './common.yaml#/components/responses/NotFound' }
         '413': { $ref: './common.yaml#/components/responses/PayloadTooLarge' }
         '415': { $ref: './common.yaml#/components/responses/UnsupportedMediaType' }
         '500': { $ref: './common.yaml#/components/responses/ServerError' }

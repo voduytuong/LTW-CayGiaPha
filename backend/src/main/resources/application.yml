@@ -27,6 +27,11 @@ spring:
     locations: ${FLYWAY_LOCATIONS}
     # Trỏ sai thư mục thì báo lỗi, không khởi động với cơ sở dữ liệu trống.
     fail-on-missing-locations: true
+  servlet:
+    multipart:
+      # Trần 10 MB cho PDF; ảnh kiểm tra tiếp theo upload.max_image_mb trong ConfigQuery (NFR-20).
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 app:
   jwt:
@@ -36,9 +41,15 @@ app:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  # Thư mục lưu tệp tải lên (gắn volume uploads trong Docker, NFR-20).
+  storage:
+    uploads-dir: ${UPLOADS_DIR:/app/uploads}
 
 server:
   port: 8080
+  tomcat:
+    # Tên tệp tiếng Việt dài vượt mức mặc định 512 byte sẽ bị báo nhầm là tệp quá lớn.
+    max-part-header-size: 2KB
   error:
     include-message: never
     include-stacktrace: never

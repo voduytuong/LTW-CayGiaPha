@@ -18,6 +18,9 @@ public enum AuditAction {
     ROLE_CHANGED,
     CONFIG_CHANGED,
 
+    // Tệp tải lên
+    MEDIA_UPLOADED,
+
     // Dòng họ
     FAMILY_CREATED,
     FAMILY_UPDATED,
