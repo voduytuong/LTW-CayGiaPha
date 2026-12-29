@@ -65,7 +65,7 @@ Quy tắc bắt buộc:
 1. **Đi đúng lớp:** Controller → Service → Repository. Controller không gọi Repository.
 2. **Module chỉ gọi nhau qua `api/`.** Không dùng Service, Repository, Entity và không truy vấn bảng của module khác.
 3. **Controller không trả Entity.** Đổi sang DTO trước khi trả.
-4. **Kiểm tra quyền ở Service** bằng `PermissionGuard`. Mọi hàm Repository của bảng thuộc dòng họ nhận `family_id` làm tham số.
+4. **Kiểm tra quyền ở Service** bằng `PermissionGuard`. Truy vấn danh sách, tìm kiếm phải lọc theo `family_id` đã được kiểm tra quyền. Với một bản ghi, đọc theo `id` rồi kiểm tra quyền theo `family_id` (và chi) của chính bản ghi đó trước khi trả hoặc sửa; không dùng `family_id` do trình duyệt gửi lên (mẫu: `BranchService`).
 5. **Ghi nhiều bảng thì bọc trong một `@Transactional`.** Mỗi thao tác ghi gọi `AuditLogger` trong cùng giao dịch.
 6. **Lỗi nghiệp vụ ném `ApiException`** kèm mã lỗi. Không tự tạo phản hồi lỗi trong Controller.
 7. **Muốn báo cho người dùng thì gọi `NotificationCommand`.** Không module nào tự mở kết nối SSE.
