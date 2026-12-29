@@ -47,6 +47,9 @@ app:
 
 server:
   port: 8080
+  tomcat:
+    # Tên tệp tiếng Việt dài vượt mức mặc định 512 byte sẽ bị báo nhầm là tệp quá lớn.
+    max-part-header-size: 2KB
   error:
     include-message: never
     include-stacktrace: never

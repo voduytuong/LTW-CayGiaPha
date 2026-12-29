@@ -36,8 +36,9 @@ public class MediaController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<MediaResponse> uploadMedia(
             @RequestParam(value = "file", required = false) MultipartFile file,
-            @RequestParam(value = "purpose", required = false) String purpose) {
-        return ApiResponse.ok(mediaService.upload(file, purpose));
+            @RequestParam(value = "purpose", required = false) String purpose,
+            @RequestParam(value = "familyId", required = false) UUID familyId) {
+        return ApiResponse.ok(mediaService.upload(file, purpose, familyId));
     }
 
     @GetMapping("/{id}/content")

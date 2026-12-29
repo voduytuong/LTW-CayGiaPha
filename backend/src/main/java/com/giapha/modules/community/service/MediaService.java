@@ -1,7 +1,10 @@
 package com.giapha.modules.community.service;
 
+import com.giapha.common.audit.AuditAction;
+import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
+import com.giapha.common.security.AuthenticatedUser;
 import com.giapha.common.security.CurrentUser;
 import com.giapha.common.security.PermissionGuard;
 import com.giapha.modules.auth.api.ConfigQuery;
@@ -12,6 +15,7 @@ import com.giapha.modules.community.dto.MediaResponse;
 import com.giapha.modules.community.entity.Media;
 import com.giapha.modules.community.repository.MediaRepository;
 import com.giapha.modules.community.service.FileTypeDetector.DetectedFileType;
+import com.giapha.modules.genealogy.api.FamilyQuery;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.LinkedHashSet;
@@ -41,22 +45,31 @@ public class MediaService implements MediaQuery {
     private final ConfigQuery configQuery;
     private final MembershipQuery memberships;
     private final PermissionGuard guard;
+    private final FamilyQuery families;
+    private final AuditLogger auditLogger;
 
     public MediaService(MediaRepository mediaRepository, MediaStorage mediaStorage,
                         FileTypeDetector fileTypeDetector, ConfigQuery configQuery,
-                        MembershipQuery memberships, PermissionGuard guard) {
+                        MembershipQuery memberships, PermissionGuard guard,
+                        FamilyQuery families, AuditLogger auditLogger) {
         this.mediaRepository = mediaRepository;
         this.mediaStorage = mediaStorage;
         this.fileTypeDetector = fileTypeDetector;
         this.configQuery = configQuery;
         this.memberships = memberships;
         this.guard = guard;
+        this.families = families;
+        this.auditLogger = auditLogger;
     }
 
-    /** Tải lên ảnh (tối đa theo upload.max_image_mb) hoặc PDF (tối đa 10 MB) và lưu tên UUID. */
+    /**
+     * Tải lên ảnh (tối đa theo upload.max_image_mb) hoặc PDF (tối đa 10 MB) và lưu tên UUID.
+     *
+     * @param requestedFamilyId chỉ dùng cho Quản trị viên, vì họ không thuộc dòng họ nào (SRS-07)
+     */
     @Transactional
-    public MediaResponse upload(MultipartFile file, String purpose) {
-        UUID familyId = requireCallerFamilyId();
+    public MediaResponse upload(MultipartFile file, String purpose, UUID requestedFamilyId) {
+        UUID familyId = resolveFamilyId(requestedFamilyId);
         guard.requireMember(familyId);
 
         String normalizedPurpose = normalizePurpose(purpose);
@@ -79,6 +92,7 @@ public class MediaService implements MediaQuery {
         try {
             Media saved = mediaRepository.saveAndFlush(new Media(
                     familyId, ownerType, storageKey, safeOriginalName, detected.mimeType(), file.getSize()));
+            auditLogger.log(AuditAction.MEDIA_UPLOADED, "MEDIA", saved.getId(), familyId, null);
             return MediaResponse.from(saved);
         } catch (RuntimeException ex) {
             mediaStorage.deleteQuietly(storageKey);
@@ -125,9 +139,16 @@ public class MediaService implements MediaQuery {
     public record MediaContent(Resource resource, String mimeType, String originalName, long fileSize) {
     }
 
-    private UUID requireCallerFamilyId() {
-        UUID userId = CurrentUser.require().userId();
-        MembershipView membership = memberships.getMembership(userId);
+    /** Thành viên luôn tải vào dòng họ của mình, không theo mã do trình duyệt gửi lên (SRS 5.5). */
+    private UUID resolveFamilyId(UUID requestedFamilyId) {
+        AuthenticatedUser user = CurrentUser.require();
+        if (user.isSystemAdmin()) {
+            if (requestedFamilyId == null) {
+                throw ApiException.invalidField("familyId", "Quản trị viên cần chọn dòng họ");
+            }
+            return families.getFamily(requestedFamilyId).id();
+        }
+        MembershipView membership = memberships.getMembership(user.userId());
         if (membership == null) {
             throw new ApiException(ErrorCode.PERM_002);
         }

@@ -12,6 +12,7 @@ import com.giapha.modules.community.service.MediaStorage;
 import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,8 @@ class MediaApiIntegrationTest {
     private JdbcTemplate jdbc;
     @Autowired
     private MediaStorage mediaStorage;
+    @Autowired
+    private EntityManager entityManager;
 
     private final List<String> storedKeys = new ArrayList<>();
 
@@ -153,6 +156,63 @@ class MediaApiIntegrationTest {
                 "SELECT storage_key FROM media WHERE id = ?", String.class, mediaId);
         storedKeys.add(storageKey);
         assertThat(storageKey).matches("[0-9a-f-]{36}\\.pdf");
+    }
+
+    @Test
+    void upload_isAuditedWithActorAndFamily() throws Exception {
+        UUID family = insertFamily("Họ Đỗ");
+        UUID member = insertMember(family, "MEMBER");
+
+        String mediaId = uploadPng(member, "MEMBER", null);
+        entityManager.flush();
+
+        assertThat(jdbc.queryForMap("SELECT action, target_type, family_id, actor_user_id FROM audit_log"
+                + " WHERE target_id = ?", mediaId))
+                .containsEntry("action", "MEDIA_UPLOADED")
+                .containsEntry("target_type", "MEDIA")
+                .containsEntry("family_id", family.toString())
+                .containsEntry("actor_user_id", member.toString());
+    }
+
+    @Test
+    void upload_systemAdminChoosesFamily_memberCannot() throws Exception {
+        UUID familyA = insertFamily("Họ Bùi");
+        UUID familyB = insertFamily("Họ Đặng");
+        UUID admin = insertUserOnly();
+        UUID memberA = insertMember(familyA, "MEMBER");
+        MockMultipartFile png = new MockMultipartFile("file", "a.png", "image/png", validPng());
+
+        mvc.perform(multipart("/api/v1/media").file(png).with(TestLogin.as(admin, "SYSTEM_ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALID_001"))
+                .andExpect(jsonPath("$.error.details.familyId").exists());
+        mvc.perform(multipart("/api/v1/media").file(png).param("familyId", UUID.randomUUID().toString())
+                        .with(TestLogin.as(admin, "SYSTEM_ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("NOT_FOUND_001"));
+
+        assertThat(familyOf(uploadPng(admin, "SYSTEM_ADMIN", familyB))).isEqualTo(familyB.toString());
+        // Thành viên gửi mã dòng họ khác thì tệp vẫn thuộc dòng họ của mình.
+        assertThat(familyOf(uploadPng(memberA, "MEMBER", familyB))).isEqualTo(familyA.toString());
+    }
+
+    private String uploadPng(UUID userId, String role, UUID familyId) throws Exception {
+        var request = multipart("/api/v1/media")
+                .file(new MockMultipartFile("file", "a.png", "image/png", validPng()))
+                .param("purpose", "POST");
+        if (familyId != null) {
+            request.param("familyId", familyId.toString());
+        }
+        String body = mvc.perform(request.with(TestLogin.as(userId, role)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String mediaId = JsonPath.read(body, "$.data.id");
+        storedKeys.add(jdbc.queryForObject("SELECT storage_key FROM media WHERE id = ?", String.class, mediaId));
+        return mediaId;
+    }
+
+    private String familyOf(String mediaId) {
+        return jdbc.queryForObject("SELECT family_id FROM media WHERE id = ?", String.class, mediaId);
     }
 
     private UUID insertFamily(String name) {

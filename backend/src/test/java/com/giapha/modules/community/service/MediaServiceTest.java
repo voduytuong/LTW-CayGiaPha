@@ -8,6 +8,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.giapha.common.audit.AuditAction;
+import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.AuthenticatedUser;
@@ -19,6 +21,8 @@ import com.giapha.modules.community.dto.MediaResponse;
 import com.giapha.modules.community.entity.Media;
 import com.giapha.modules.community.repository.MediaRepository;
 import com.giapha.modules.community.service.MediaService.MediaContent;
+import com.giapha.modules.genealogy.api.FamilyQuery;
+import com.giapha.modules.genealogy.api.FamilyQuery.FamilyView;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -51,6 +55,8 @@ class MediaServiceTest {
     private final ConfigQuery configQuery = mock(ConfigQuery.class);
     private final MembershipQuery memberships = mock(MembershipQuery.class);
     private final PermissionGuard guard = mock(PermissionGuard.class);
+    private final FamilyQuery families = mock(FamilyQuery.class);
+    private final AuditLogger auditLogger = mock(AuditLogger.class);
     private final FileTypeDetector detector = new FileTypeDetector();
 
     private MediaStorage mediaStorage;
@@ -62,7 +68,8 @@ class MediaServiceTest {
     @BeforeEach
     void setUp() {
         mediaStorage = new MediaStorage(tempDir);
-        mediaService = new MediaService(mediaRepository, mediaStorage, detector, configQuery, memberships, guard);
+        mediaService = new MediaService(mediaRepository, mediaStorage, detector, configQuery, memberships, guard,
+                families, auditLogger);
 
         AuthenticatedUser caller = new AuthenticatedUser(userId, UUID.randomUUID(), Set.of("MEMBER"));
         SecurityContextHolder.getContext()
@@ -89,7 +96,7 @@ class MediaServiceTest {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "25.12.2026 họp họ.jpg", "image/jpeg", content);
 
-        MediaResponse response = mediaService.upload(file, "POST");
+        MediaResponse response = mediaService.upload(file, "POST", null);
 
         assertThat(response.id()).isNotNull();
         assertThat(response.url()).isEqualTo("/api/v1/media/" + response.id() + "/content");
@@ -113,7 +120,7 @@ class MediaServiceTest {
         byte[] exeBytes = new byte[]{0x4D, 0x5A, (byte) 0x90, 0x00, 0x03, 0x00, 0x00, 0x00};
         MockMultipartFile fakeJpg = new MockMultipartFile("file", "photo.jpg", "image/jpeg", exeBytes);
 
-        assertThatThrownBy(() -> mediaService.upload(fakeJpg, "POST"))
+        assertThatThrownBy(() -> mediaService.upload(fakeJpg, "POST", null))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.FILE_002));
         assertNoFilesStored();
@@ -124,7 +131,7 @@ class MediaServiceTest {
         byte[] oversizedJpeg = validJpeg(5 * BYTES_PER_MB + 1);
         MockMultipartFile file = new MockMultipartFile("file", "big.jpg", "image/jpeg", oversizedJpeg);
 
-        assertThatThrownBy(() -> mediaService.upload(file, "POST"))
+        assertThatThrownBy(() -> mediaService.upload(file, "POST", null))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.FILE_001));
         assertNoFilesStored();
@@ -135,7 +142,7 @@ class MediaServiceTest {
         when(configQuery.getString("upload.allowed_image_types")).thenReturn("png,webp");
         MockMultipartFile file = new MockMultipartFile("file", "a.jpg", "image/jpeg", validJpeg(256));
 
-        assertThatThrownBy(() -> mediaService.upload(file, "POST"))
+        assertThatThrownBy(() -> mediaService.upload(file, "POST", null))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.FILE_002));
         assertNoFilesStored();
@@ -147,7 +154,7 @@ class MediaServiceTest {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "gia-pha-1990.pdf", "application/pdf", pdfBytes);
 
-        MediaResponse response = mediaService.upload(file, "HERITAGE");
+        MediaResponse response = mediaService.upload(file, "HERITAGE", null);
 
         assertThat(response.mimeType()).isEqualTo("application/pdf");
         assertThat(response.fileSize()).isEqualTo(pdfBytes.length);
@@ -159,7 +166,7 @@ class MediaServiceTest {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "tailieu.pdf", "application/pdf", hugePdf);
 
-        assertThatThrownBy(() -> mediaService.upload(file, "HERITAGE"))
+        assertThatThrownBy(() -> mediaService.upload(file, "HERITAGE", null))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.FILE_001));
         assertNoFilesStored();
@@ -170,7 +177,7 @@ class MediaServiceTest {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "tailieu.pdf", "application/pdf", validPdf(1024));
 
-        assertThatThrownBy(() -> mediaService.upload(file, "POST"))
+        assertThatThrownBy(() -> mediaService.upload(file, "POST", null))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.FILE_002));
         assertNoFilesStored();
@@ -181,9 +188,58 @@ class MediaServiceTest {
         when(memberships.getMembership(userId)).thenReturn(null);
         MockMultipartFile file = new MockMultipartFile("file", "a.jpg", "image/jpeg", validJpeg(128));
 
-        assertThatThrownBy(() -> mediaService.upload(file, "POST"))
+        assertThatThrownBy(() -> mediaService.upload(file, "POST", null))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.PERM_002));
+    }
+
+    @Test
+    void upload_isAudited() {
+        MockMultipartFile file = new MockMultipartFile("file", "a.jpg", "image/jpeg", validJpeg(128));
+
+        MediaResponse response = mediaService.upload(file, "POST", null);
+
+        verify(auditLogger).log(AuditAction.MEDIA_UPLOADED, "MEDIA", response.id(), familyId, null);
+    }
+
+    @Test
+    void upload_auditFails_removesStoredFile() throws IOException {
+        doThrow(new IllegalStateException("không ghi được nhật ký"))
+                .when(auditLogger).log(any(), any(), any(), any(), any());
+        MockMultipartFile file = new MockMultipartFile("file", "a.jpg", "image/jpeg", validJpeg(128));
+
+        assertThatThrownBy(() -> mediaService.upload(file, "POST", null)).isInstanceOf(IllegalStateException.class);
+        assertNoFilesStored();
+    }
+
+    @Test
+    void upload_bySystemAdmin_requiresExistingFamily() {
+        loginAsSystemAdmin();
+        MockMultipartFile file = new MockMultipartFile("file", "a.jpg", "image/jpeg", validJpeg(128));
+
+        assertThatThrownBy(() -> mediaService.upload(file, "POST", null))
+                .isInstanceOfSatisfying(ApiException.class, ex -> {
+                    assertThat(ex.getCode()).isEqualTo(ErrorCode.VALID_001);
+                    assertThat(ex.getDetails()).containsKey("familyId");
+                });
+
+        when(families.getFamily(familyId)).thenReturn(new FamilyView(familyId, "Họ Nguyễn", null));
+        mediaService.upload(file, "POST", familyId);
+
+        ArgumentCaptor<Media> captor = ArgumentCaptor.forClass(Media.class);
+        verify(mediaRepository).saveAndFlush(captor.capture());
+        assertThat(captor.getValue().getFamilyId()).isEqualTo(familyId);
+    }
+
+    @Test
+    void upload_byMember_ignoresRequestedFamily() {
+        MockMultipartFile file = new MockMultipartFile("file", "a.jpg", "image/jpeg", validJpeg(128));
+
+        mediaService.upload(file, "POST", UUID.randomUUID());
+
+        ArgumentCaptor<Media> captor = ArgumentCaptor.forClass(Media.class);
+        verify(mediaRepository).saveAndFlush(captor.capture());
+        assertThat(captor.getValue().getFamilyId()).isEqualTo(familyId);
     }
 
     @Test
@@ -224,6 +280,13 @@ class MediaServiceTest {
         assertThatThrownBy(() -> mediaStorage.loadAsResource("../secret.txt"))
                 .isInstanceOfSatisfying(ApiException.class,
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.NOT_FOUND_001));
+    }
+
+    private void loginAsSystemAdmin() {
+        UUID adminId = UUID.randomUUID();
+        AuthenticatedUser admin = new AuthenticatedUser(adminId, UUID.randomUUID(), Set.of("MEMBER", "SYSTEM_ADMIN"));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(admin, null, List.of()));
     }
 
     private void assertNoFilesStored() throws IOException {
