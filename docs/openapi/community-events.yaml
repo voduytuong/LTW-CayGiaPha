@@ -53,7 +53,7 @@ paths:
       summary: Danh sách bài viết trên bảng tin (lọc theo quyền xem)
       description: |
         FR-65, FR-66. Chỉ trả về bài viết trong dòng họ hiện tại và đúng phạm vi đối tượng xem (`audience`, `branchId`).
-        Bài viết đang bị ẩn (`hidden_at != null`) không trả về cho thành viên thường.
+        Bài viết đang bị ẩn (`hidden_at != null`) không trả về cho thành viên thường. Luôn xếp bài mới nhất trước.
       parameters:
         - name: branchId
           in: query
@@ -66,9 +66,19 @@ paths:
           required: false
           schema:
             $ref: '#/components/schemas/PostAudience'
+        - name: postType
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/PostType'
+        - name: familyId
+          in: query
+          required: false
+          description: Chỉ Quản trị viên gửi và bắt buộc phải gửi (SRS-07). Thành viên không cần gửi, bảng tin luôn là của dòng họ mình.
+          schema:
+            $ref: './common.yaml#/components/schemas/UuidId'
         - $ref: './common.yaml#/components/parameters/Page'
         - $ref: './common.yaml#/components/parameters/Size'
-        - $ref: './common.yaml#/components/parameters/Sort'
       responses:
         '200':
           description: Danh sách bài viết phân trang
@@ -96,6 +106,12 @@ paths:
                     createdAt: '2026-12-24T01:00:00Z'
                   commentCount: 2
                   reactionCount: 12
+                  myReaction: LIKE
+                  reactionCounts:
+                    LIKE: 8
+                    LOVE: 3
+                    HAHA: 1
+                    SAD: 0
                   createdAt: '2026-12-24T01:00:00Z'
                 page: 0
                 size: 20
@@ -113,6 +129,13 @@ paths:
       description: |
         FR-65, FR-66, UC13. Cho phép chọn đối tượng được xem và đính kèm `mediaIds` đã tải qua `POST /media`.
         Tạo mới thành công trả `201 Created` (SRS-10).
+      parameters:
+        - name: familyId
+          in: query
+          required: false
+          description: Chỉ Quản trị viên gửi và bắt buộc phải gửi (SRS-07). Bài của thành viên luôn thuộc dòng họ mình.
+          schema:
+            $ref: './common.yaml#/components/schemas/UuidId'
       requestBody:
         required: true
         content:
@@ -153,6 +176,12 @@ paths:
                     createdAt: '2026-12-24T01:00:00Z'
                   commentCount: 2
                   reactionCount: 12
+                  myReaction: LIKE
+                  reactionCounts:
+                    LIKE: 8
+                    LOVE: 3
+                    HAHA: 1
+                    SAD: 0
                   createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
@@ -194,6 +223,12 @@ paths:
                     createdAt: '2026-12-24T01:00:00Z'
                   commentCount: 2
                   reactionCount: 12
+                  myReaction: LIKE
+                  reactionCounts:
+                    LIKE: 8
+                    LOVE: 3
+                    HAHA: 1
+                    SAD: 0
                   createdAt: '2026-12-24T01:00:00Z'
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -244,6 +279,12 @@ paths:
                     createdAt: '2026-12-24T01:00:00Z'
                   commentCount: 2
                   reactionCount: 12
+                  myReaction: LIKE
+                  reactionCounts:
+                    LIKE: 8
+                    LOVE: 3
+                    HAHA: 1
+                    SAD: 0
                   createdAt: '2026-12-24T01:00:00Z'
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
@@ -255,6 +296,7 @@ paths:
       tags: [Posts]
       operationId: deletePost
       summary: Xóa mềm bài viết (tác giả hoặc người quản lý dòng họ/chi)
+      description: Ảnh của bài cũng bị xóa mềm, không mở được qua `/media/{id}/content` nữa.
       responses:
         '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
@@ -2282,6 +2324,11 @@ components:
             $ref: './common.yaml#/components/schemas/MediaSummary'
         commentCount: { type: integer, minimum: 0 }
         reactionCount: { type: integer, minimum: 0 }
+        myReaction: { type: string, nullable: true }
+        reactionCounts:
+          type: object
+          description: Số lượt theo LIKE, LOVE, HAHA, SAD
+          additionalProperties: { type: integer, minimum: 0 }
         createdAt: { $ref: './common.yaml#/components/schemas/IsoDateTimeUtc' }
 
     CommentRequest:
