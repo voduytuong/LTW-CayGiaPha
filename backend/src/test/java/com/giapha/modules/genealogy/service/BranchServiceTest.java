@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.giapha.common.audit.AuditLogger;
+import com.giapha.common.security.PermissionGuard;
+import com.giapha.modules.auth.api.MembershipQuery;
 import com.giapha.modules.genealogy.entity.Branch;
 import com.giapha.modules.genealogy.repository.BranchRepository;
+import com.giapha.modules.genealogy.repository.FamilyRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +29,8 @@ class BranchServiceTest {
         when(repository.findByFamilyIdAndDeletedAtIsNull(familyId))
                 .thenReturn(List.of(root, child, grandChild, other));
 
-        assertThat(new BranchService(repository).getSubtreeIds(root.getId()))
+        assertThat(new BranchService(repository, mock(FamilyRepository.class), mock(MembershipQuery.class),
+                mock(PermissionGuard.class), mock(AuditLogger.class)).getSubtreeIds(root.getId()))
                 .containsExactlyInAnyOrder(root.getId(), child.getId(), grandChild.getId());
     }
 

@@ -31,6 +31,36 @@ public class Branch extends BaseEntity {
     protected Branch() {
     }
 
+    public Branch(UUID familyId, String name, UUID parentBranchId, UUID originPersonId,
+                  UUID headPersonId, String description) {
+        this.familyId = familyId;
+        this.name = name;
+        this.parentBranchId = parentBranchId;
+        this.originPersonId = originPersonId;
+        this.headPersonId = headPersonId;
+        this.description = description;
+    }
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void moveTo(UUID parentBranchId) {
+        this.parentBranchId = parentBranchId;
+    }
+
+    public void assignHead(UUID headPersonId) {
+        this.headPersonId = headPersonId;
+    }
+
+    public void describe(String description) {
+        this.description = description;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
     public UUID getFamilyId() {
         return familyId;
     }

@@ -35,6 +35,12 @@ public class MembershipService implements MembershipQuery, MembershipCommand {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean hasActiveBranchMembers(UUID branchId) {
+        return repository.existsActiveByBranchId(branchId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public boolean hasActiveMembers(UUID familyId) {
         return repository.existsActiveByFamilyId(familyId);
     }

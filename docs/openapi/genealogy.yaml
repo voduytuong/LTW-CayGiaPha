@@ -2934,6 +2934,7 @@ components:
           nullable: true
         description:
           type: string
+          maxLength: 2000
           nullable: true
     CreateFamilyRequest:
       type: object
@@ -2984,6 +2985,7 @@ components:
           nullable: true
         description:
           type: string
+          maxLength: 2000
           nullable: true
     UpdateFamilyRequest:
       type: object
