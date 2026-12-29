@@ -10,4 +10,11 @@
   --success: #23653c;
   --warning: #805300;
   --error: #a12626;
+
+  /* Màu phụ. Hai màu viền chỉ để trang trí, quá nhạt cho viền ô nhập: ô nhập dùng --muted như .form-control */
+  --border: #e5dccb; /* viền thẻ, đường kẻ */
+  --border-strong: #cfc4b2; /* viền nút phụ, nút lọc */
+  --surface-soft: #efe7d8; /* nền nhãn trung tính, khung xương khi tải, mục đang rê chuột */
+  --primary-hover: #701f1f; /* nút chính khi rê chuột */
+  --error-soft: #faeae8; /* nền nhãn hoặc khối báo lỗi, chữ dùng --error hoặc --primary */
 }
