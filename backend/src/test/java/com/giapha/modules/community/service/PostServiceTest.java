@@ -99,7 +99,7 @@ class PostServiceTest {
     @Test
     void create_normalPostWithOwnImage_attachesMediaAndLogsAudit() {
         Media media = media(familyId, userId, "image/jpeg", null);
-        when(mediaRepository.findAllById(any())).thenReturn(List.of(media));
+        when(mediaRepository.findActiveForUpdate(any())).thenReturn(List.of(media));
 
         PostResponse response = postService.create(
                 new PostRequest(PostType.NORMAL, PostAudience.FAMILY, null, "  Họp họ đầu xuân  ",
@@ -153,7 +153,7 @@ class PostServiceTest {
     @Test
     void create_mediaOfAnotherUserOrFamily_throwsPerm001() {
         Media otherUsersMedia = media(familyId, UUID.randomUUID(), "image/png", null);
-        when(mediaRepository.findAllById(any())).thenReturn(List.of(otherUsersMedia));
+        when(mediaRepository.findActiveForUpdate(any())).thenReturn(List.of(otherUsersMedia));
 
         assertThatThrownBy(() -> postService.create(
                 new PostRequest(PostType.NORMAL, PostAudience.FAMILY, null, "Kèm ảnh người khác",
@@ -163,7 +163,7 @@ class PostServiceTest {
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.PERM_001));
 
         Media otherFamilyMedia = media(UUID.randomUUID(), userId, "image/png", null);
-        when(mediaRepository.findAllById(any())).thenReturn(List.of(otherFamilyMedia));
+        when(mediaRepository.findActiveForUpdate(any())).thenReturn(List.of(otherFamilyMedia));
 
         assertThatThrownBy(() -> postService.create(
                 new PostRequest(PostType.NORMAL, PostAudience.FAMILY, null, "Kèm ảnh họ khác",
@@ -176,7 +176,7 @@ class PostServiceTest {
     @Test
     void create_pdfOrAlreadyAttachedMedia_throwsValid001() {
         Media pdfMedia = media(familyId, userId, "application/pdf", null);
-        when(mediaRepository.findAllById(any())).thenReturn(List.of(pdfMedia));
+        when(mediaRepository.findActiveForUpdate(any())).thenReturn(List.of(pdfMedia));
 
         assertThatThrownBy(() -> postService.create(
                 new PostRequest(PostType.NORMAL, PostAudience.FAMILY, null, "Kèm PDF",
@@ -186,7 +186,7 @@ class PostServiceTest {
                         ex -> assertThat(ex.getCode()).isEqualTo(ErrorCode.VALID_001));
 
         Media usedMedia = media(familyId, userId, "image/jpeg", UUID.randomUUID());
-        when(mediaRepository.findAllById(any())).thenReturn(List.of(usedMedia));
+        when(mediaRepository.findActiveForUpdate(any())).thenReturn(List.of(usedMedia));
 
         assertThatThrownBy(() -> postService.create(
                 new PostRequest(PostType.NORMAL, PostAudience.FAMILY, null, "Ảnh đã gắn",
@@ -199,7 +199,7 @@ class PostServiceTest {
     @Test
     void update_notAuthor_throwsPerm001() {
         Post post = post(familyId, UUID.randomUUID(), PostType.NORMAL);
-        when(postRepository.findByIdAndDeletedAtIsNull(post.getId())).thenReturn(Optional.of(post));
+        when(postRepository.findActiveForUpdate(post.getId())).thenReturn(Optional.of(post));
 
         assertThatThrownBy(() -> postService.update(post.getId(),
                 new PostRequest(PostType.NORMAL, PostAudience.FAMILY, null, "Sửa trộm", null)))
@@ -210,7 +210,7 @@ class PostServiceTest {
     @Test
     void delete_nonAuthorRequiresManagerPermission() {
         Post post = post(familyId, UUID.randomUUID(), PostType.NORMAL);
-        when(postRepository.findByIdAndDeletedAtIsNull(post.getId())).thenReturn(Optional.of(post));
+        when(postRepository.findActiveForUpdate(post.getId())).thenReturn(Optional.of(post));
         doThrow(new ApiException(ErrorCode.PERM_001)).when(guard).requireManager(familyId, null);
 
         assertThatThrownBy(() -> postService.delete(post.getId()))

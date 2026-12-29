@@ -144,7 +144,7 @@ public class PostService implements PostQuery {
     @Transactional
     public PostResponse update(UUID postId, PostRequest request) {
         AuthenticatedUser caller = CurrentUser.require();
-        Post post = findActive(postId);
+        Post post = lockActive(postId);
         guard.requireMember(post.getFamilyId());
         if (!post.getAuthorId().equals(caller.userId())) {
             throw new ApiException(ErrorCode.PERM_001);
@@ -173,17 +173,22 @@ public class PostService implements PostQuery {
         return toResponse(saved, enrichment);
     }
 
-    /** Xóa mềm bài viết (tác giả hoặc người quản lý dòng họ/chi – FR-65). */
+    /** Xóa mềm bài viết cùng ảnh của bài (tác giả hoặc người quản lý dòng họ/chi – FR-65). */
     @Transactional
     public void delete(UUID postId) {
         UUID callerId = CurrentUser.require().userId();
-        Post post = findActive(postId);
+        Post post = lockActive(postId);
         guard.requireMember(post.getFamilyId());
         if (!post.getAuthorId().equals(callerId)) {
             guard.requireManager(post.getFamilyId(), post.getBranchId());
         }
         post.softDelete();
         postRepository.saveAndFlush(post);
+        List<Media> images = mediaRepository
+                .findByFamilyIdAndOwnerTypeAndOwnerIdAndDeletedAtIsNullOrderByCreatedAtAsc(
+                        post.getFamilyId(), OWNER_TYPE_POST, post.getId());
+        images.forEach(Media::softDelete);
+        mediaRepository.saveAll(images);
         auditLogger.log(AuditAction.POST_DELETED, OWNER_TYPE_POST, post.getId(), post.getFamilyId(), null);
     }
 
@@ -242,10 +247,8 @@ public class PostService implements PostQuery {
         }
 
         Map<UUID, Media> found = new HashMap<>();
-        for (Media media : mediaRepository.findAllById(uniqueIds)) {
-            if (!media.isDeleted()) {
-                found.put(media.getId(), media);
-            }
+        for (Media media : mediaRepository.findActiveForUpdate(uniqueIds)) {
+            found.put(media.getId(), media);
         }
 
         List<Media> validated = new ArrayList<>(uniqueIds.size());
@@ -384,6 +387,12 @@ public class PostService implements PostQuery {
 
     private Post findActive(UUID postId) {
         return postRepository.findByIdAndDeletedAtIsNull(postId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+    }
+
+    /** Như {@link #findActive} nhưng giữ khóa tới hết giao dịch, dùng khi sắp ghi. */
+    private Post lockActive(UUID postId) {
+        return postRepository.findActiveForUpdate(postId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
     }
 

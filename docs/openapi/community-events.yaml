@@ -53,7 +53,7 @@ paths:
       summary: Danh sách bài viết trên bảng tin (lọc theo quyền xem)
       description: |
         FR-65, FR-66. Chỉ trả về bài viết trong dòng họ hiện tại và đúng phạm vi đối tượng xem (`audience`, `branchId`).
-        Bài viết đang bị ẩn (`hidden_at != null`) không trả về cho thành viên thường.
+        Bài viết đang bị ẩn (`hidden_at != null`) không trả về cho thành viên thường. Luôn xếp bài mới nhất trước.
       parameters:
         - name: branchId
           in: query
@@ -79,7 +79,6 @@ paths:
             $ref: './common.yaml#/components/schemas/UuidId'
         - $ref: './common.yaml#/components/parameters/Page'
         - $ref: './common.yaml#/components/parameters/Size'
-        - $ref: './common.yaml#/components/parameters/Sort'
       responses:
         '200':
           description: Danh sách bài viết phân trang
@@ -130,6 +129,13 @@ paths:
       description: |
         FR-65, FR-66, UC13. Cho phép chọn đối tượng được xem và đính kèm `mediaIds` đã tải qua `POST /media`.
         Tạo mới thành công trả `201 Created` (SRS-10).
+      parameters:
+        - name: familyId
+          in: query
+          required: false
+          description: Chỉ Quản trị viên gửi và bắt buộc phải gửi (SRS-07). Bài của thành viên luôn thuộc dòng họ mình.
+          schema:
+            $ref: './common.yaml#/components/schemas/UuidId'
       requestBody:
         required: true
         content:
@@ -290,6 +296,7 @@ paths:
       tags: [Posts]
       operationId: deletePost
       summary: Xóa mềm bài viết (tác giả hoặc người quản lý dòng họ/chi)
+      description: Ảnh của bài cũng bị xóa mềm, không mở được qua `/media/{id}/content` nữa.
       responses:
         '200': { $ref: './common.yaml#/components/responses/EmptySuccess' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }

@@ -12,6 +12,9 @@ import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -193,6 +196,50 @@ class PostApiIntegrationTest {
                         + " AND action IN ('POST_CREATED', 'POST_UPDATED', 'POST_DELETED')",
                 Integer.class, postId);
         assertThat(auditCount).isEqualTo(3);
+    }
+
+    @Test
+    void postsOfTheSameSecondKeepOneOrderAcrossPages() throws Exception {
+        UUID family = insertFamily("Họ Nguyễn");
+        UUID member = insertMember(family, null, "MEMBER", "Nguyễn Văn Thành");
+        for (int i = 0; i < 30; i++) {
+            insertPost(family, member);
+        }
+
+        List<String> ids = new ArrayList<>();
+        for (int page = 0; page < 5; page++) {
+            ids.addAll(JsonPath.read(mvc.perform(get("/api/v1/posts").param("size", "7")
+                            .param("page", String.valueOf(page)).with(TestLogin.as(member, "MEMBER")))
+                    .andReturn().getResponse().getContentAsString(), "$.data[*].id"));
+        }
+
+        // Cùng created_at thì xếp theo mã; không có thứ tự cố định thì sang trang có thể trùng hoặc sót bài.
+        assertThat(ids).hasSize(30).doesNotHaveDuplicates().isSortedAccordingTo(Comparator.reverseOrder());
+    }
+
+    @Test
+    void deletingAPostAlsoDeletesItsImages() throws Exception {
+        UUID family = insertFamily("Họ Nguyễn");
+        UUID member = insertMember(family, null, "MEMBER", "Nguyễn Văn Thành");
+        UUID postId = insertPost(family, member);
+        UUID image = insertMedia(family, member, "image/jpeg", postId);
+        UUID imageOfOtherPost = insertMedia(family, member, "image/jpeg", insertPost(family, member));
+
+        mvc.perform(delete("/api/v1/posts/" + postId).with(TestLogin.as(member, "MEMBER")))
+                .andExpect(status().isOk());
+
+        entityManager.flush();
+        assertThat(jdbc.queryForList("SELECT id FROM media WHERE family_id = ? AND deleted_at IS NOT NULL",
+                String.class, family.toString())).containsExactly(image.toString())
+                .doesNotContain(imageOfOtherPost.toString());
+    }
+
+    private UUID insertPost(UUID familyId, UUID authorId) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO post (id, family_id, author_id, content, created_at, updated_at)"
+                        + " VALUES (?, ?, ?, 'Bài thử', '2026-12-29 10:00:00', '2026-12-29 10:00:00')",
+                id.toString(), familyId.toString(), authorId.toString());
+        return id;
     }
 
     private UUID insertFamily(String name) {
