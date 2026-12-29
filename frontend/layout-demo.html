@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Layout</title>
+
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+
+    <script src="assets/vendor/lucide/lucide.min.js"></script>
+</head>
+<body>
+    <main>
+        <h1>Tổng quan dòng họ</h1>
+
+        <div class="card">
+            <h2>Chào mừng bạn!</h2>
+            <p>Đây là trang kiểm thử giao diện dùng chung.</p>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="testToast">
+                    Kiểm tra Toast
+                </button>
+
+                <button class="btn btn-outline" id="testConfirm">
+                    Kiểm tra Confirm
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">import { renderLayout } from "./assets/js/core/layout.js";
+        import { showToast, showConfirm } from "./assets/js/core/ui.js";
+
+        document.getElementById("testToast").addEventListener("click", () => {
+            showToast("Lưu thông tin thành công!");
+        });
+
+        document.getElementById("testConfirm").addEventListener("click", async () => {
+            const accepted = await showConfirm("Bạn có muốn tiếp tục không?");
+
+            if (accepted) {
+                showToast("Đã xác nhận!");
+            } else {
+                showToast("Đã hủy thao tác!", "warning");
+            }
+        });
+                renderLayout({
+            user: {
+                fullName: "Nguyễn Văn A"
+            },
+            membership: {
+                familyName: "Dòng họ Nguyễn",
+                role: "BRANCH_ADMIN",
+                familyHead: true
+            }
+        });</script>
+</body>
+</html>
