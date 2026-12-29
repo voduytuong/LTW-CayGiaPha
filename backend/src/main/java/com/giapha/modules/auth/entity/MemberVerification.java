@@ -29,6 +29,9 @@ public class MemberVerification extends BaseEntity {
     @Column(name = "status", nullable = false, length = 20)
     private String status;
 
+    @Column(name = "reject_reason")
+    private String rejectReason;
+
     protected MemberVerification() {
     }
 
@@ -51,5 +54,13 @@ public class MemberVerification extends BaseEntity {
 
     public MemberRole getRole() {
         return role;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getRejectReason() {
+        return rejectReason;
     }
 }

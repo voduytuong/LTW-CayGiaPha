@@ -9,3 +9,7 @@ spring:
 app:
   jwt:
     secret: ${random.uuid}${random.uuid}
+  # Không tạo Quản trị viên khi kiểm thử khởi động, dù máy đang đặt ADMIN_EMAIL, ADMIN_PASSWORD.
+  admin:
+    email: ""
+    password: ""

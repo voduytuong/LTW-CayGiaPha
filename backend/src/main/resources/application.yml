@@ -32,6 +32,10 @@ app:
   jwt:
     # Khóa ký access token, ít nhất 32 byte.
     secret: ${JWT_SECRET}
+  # Quản trị viên đầu tiên, chỉ tạo khi hệ thống chưa có ai (FR-88). Bỏ trống thì không tạo.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
 
 server:
   port: 8080
