@@ -17,6 +17,8 @@ const REFRESH_TOKEN_KEY = 'giapha.refreshToken';
 const USER_KEY = 'giapha.user';
 const LOGIN_PAGE = '/login.html';
 const PAGES_BEFORE_LOGIN = [LOGIN_PAGE, '/register.html'];
+const JOIN_PAGE = '/join-family.html';
+const PAGES_BEFORE_JOINING = [JOIN_PAGE, '/pending.html'];
 
 export async function login(email, password) {
   const { user, ...tokens } = await api.post('/auth/login', { email, password });
@@ -71,7 +73,11 @@ async function refreshOnce(staleToken) {
   }
   const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
   try {
-    saveTokens(await api.post('/auth/refresh', { refreshToken: refreshToken ?? '' }));
+    const tokens = await api.post('/auth/refresh', { refreshToken: refreshToken ?? '' });
+    // Thẻ khác vừa đăng xuất hoặc đổi tài khoản trong lúc chờ thì không ghi đè.
+    if (localStorage.getItem(REFRESH_TOKEN_KEY) === refreshToken) {
+      saveTokens(tokens);
+    }
   } catch (error) {
     if (error.code !== 'AUTH_002' && error.code !== 'VALID_001') {
       throw error; // Mất mạng, máy chủ lỗi hoặc quá nhiều lần: phiên vẫn còn, lần sau thử lại.
@@ -96,6 +102,13 @@ export function endSession(reason) {
   goToLogin(reason);
 }
 
+/** Người dùng không còn thuộc dòng họ nào (PERM_002). */
+export function goToJoinFamily() {
+  if (!PAGES_BEFORE_JOINING.includes(location.pathname)) {
+    location.replace(JOIN_PAGE);
+  }
+}
+
 /** Mở trang đăng nhập và nhớ trang đang xem để quay lại. */
 export function goToLogin(reason = null) {
   const query = new URLSearchParams();
@@ -115,14 +128,21 @@ export function goToLogin(reason = null) {
  */
 export function returnPath(query) {
   if (query.get('joinCode')) {
-    return `/join-family.html?${new URLSearchParams({ joinCode: query.get('joinCode') })}`;
+    return `${JOIN_PAGE}?${new URLSearchParams({ joinCode: query.get('joinCode') })}`;
   }
   const next = query.get('next');
   if (!next?.startsWith('/')) {
     return null;
   }
-  const url = new URL(next, location.origin);
-  return url.origin === location.origin && !PAGES_BEFORE_LOGIN.includes(url.pathname)
+  let url;
+  try {
+    url = new URL(next, location.origin);
+  } catch {
+    return null;
+  }
+  // '/.//xau.example' cùng địa chỉ nhưng pathname là '//xau.example', trình duyệt hiểu là máy chủ khác.
+  const isOurPage = url.origin === location.origin && !url.pathname.startsWith('//');
+  return isOurPage && !PAGES_BEFORE_LOGIN.includes(url.pathname)
     ? url.pathname + url.search + url.hash
     : null;
 }

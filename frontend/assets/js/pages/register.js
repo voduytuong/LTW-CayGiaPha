@@ -1,4 +1,6 @@
 import { api } from '../core/api.js';
+import { isLoggedIn } from '../core/auth.js';
+import { openFirstPage } from '../core/guard.js';
 import {
   findBasicErrors,
   isOldEnough,
@@ -11,6 +13,11 @@ import {
 const form = document.querySelector('#register-form');
 const terms = document.querySelector('#terms');
 const { button, showAlert, showErrors, setBusy } = setUpAuthForm(form);
+
+// Đang đăng nhập mà đăng ký tiếp thì sau đó sẽ vào nhầm tài khoản cũ.
+if (isLoggedIn()) {
+  openFirstPage();
+}
 
 const updateButton = () => {
   button.disabled = !terms.checked;
@@ -30,6 +37,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   setBusy('Đang đăng ký...');
+  terms.disabled = true; // Bấm vào ô này sẽ mở lại nút, gửi được hai lần.
   try {
     const user = await api.post('/users', {
       fullName: form.fullName.value,
@@ -39,9 +47,10 @@ form.addEventListener('submit', async (event) => {
       phone: form.phone.value,
     });
     sessionStorage.setItem('giapha.newEmail', user.email);
-    location.assign(withReturnPath('/login.html'));
+    location.replace(withReturnPath('/login.html'));
   } catch (error) {
     setBusy('');
+    terms.disabled = false;
     showRegisterError(error);
   }
 });

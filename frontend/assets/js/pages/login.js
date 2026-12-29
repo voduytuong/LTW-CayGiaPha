@@ -1,5 +1,5 @@
-import { isLoggedIn, login, returnPath } from '../core/auth.js';
-import { homePath } from '../core/guard.js';
+import { isLoggedIn, login } from '../core/auth.js';
+import { openFirstPage } from '../core/guard.js';
 import { findBasicErrors, setUpAuthForm } from './auth-form.js';
 
 const LOCKED = 'Tài khoản đã bị khóa. Hãy liên hệ Trưởng họ hoặc Quản trị viên.';
@@ -10,14 +10,13 @@ const REASONS = {
 const DEFAULT_WAIT_SECONDS = 60;
 const TOAST_MILLISECONDS = 4000;
 
-const query = new URLSearchParams(location.search);
 const form = document.querySelector('#login-form');
 const { button, showAlert, showErrors, setBusy } = setUpAuthForm(form);
 
 if (isLoggedIn()) {
-  openNextPage();
+  openFirstPage();
 } else {
-  showAlert(REASONS[query.get('reason')] ?? '');
+  showAlert(REASONS[new URLSearchParams(location.search).get('reason')] ?? '');
   welcomeNewAccount();
 }
 
@@ -33,7 +32,7 @@ form.addEventListener('submit', async (event) => {
   setBusy('Đang đăng nhập...');
   try {
     await login(form.email.value, form.password.value);
-    await openNextPage();
+    await openFirstPage();
   } catch (error) {
     setBusy('');
     showLoginError(error);
@@ -72,12 +71,6 @@ function waitBeforeRetry(seconds) {
     }
   };
   tick();
-}
-
-/** Trang đang xem dở, trang gia nhập nếu có mã dòng họ, còn lại là trang chính của người dùng. */
-async function openNextPage() {
-  const path = returnPath(query) ?? (await homePath().catch(() => '/dashboard.html'));
-  location.replace(path);
 }
 
 /** Vừa đăng ký xong: điền sẵn email. Email đi qua sessionStorage, không nằm trên địa chỉ trang. */

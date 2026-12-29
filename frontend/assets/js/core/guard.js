@@ -13,7 +13,7 @@
  */
 
 import { api } from './api.js';
-import { getUser, goToLogin, isLoggedIn } from './auth.js';
+import { getUser, goToLogin, isLoggedIn, returnPath } from './auth.js';
 
 const FORBIDDEN_PAGE = '/403.html';
 
@@ -49,7 +49,24 @@ export async function requireSystemAdmin() {
   return isSystemAdmin(user) ? { user, membership: null } : leaveTo(FORBIDDEN_PAGE);
 }
 
-/** Trang đầu tiên sau khi đăng nhập. */
+/** Mở trang cần quay lại, không có thì trang chính của người đang đăng nhập. */
+export async function openFirstPage() {
+  const path = returnPath(new URLSearchParams(location.search)) ?? (await findHomePath());
+  if (path) {
+    location.replace(path);
+  }
+}
+
+/** Null khi phiên vừa hết hạn: api.js đang chuyển về trang đăng nhập. */
+async function findHomePath() {
+  try {
+    return await homePath();
+  } catch {
+    return isLoggedIn() ? '/dashboard.html' : null;
+  }
+}
+
+/** Trang chính của người đang đăng nhập. */
 export async function homePath() {
   if (isSystemAdmin(getUser())) {
     return '/admin/users.html';

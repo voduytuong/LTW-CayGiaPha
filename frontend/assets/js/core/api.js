@@ -14,7 +14,7 @@
  * Access token hết hạn thì tự làm mới rồi gửi lại yêu cầu. Phiên hết hạn hoặc tài khoản bị khóa thì về trang đăng nhập.
  */
 
-import { endSession, refreshSession } from './auth.js';
+import { endSession, goToJoinFamily, refreshSession } from './auth.js';
 
 const BASE_URL = '/api/v1';
 
@@ -72,6 +72,9 @@ async function request(method, path, body, readFile) {
     }
     if (error.code === 'AUTH_003' && path !== '/auth/login') {
       endSession('locked');
+    }
+    if (error.code === 'PERM_002') {
+      goToJoinFamily();
     }
     throw error;
   }
