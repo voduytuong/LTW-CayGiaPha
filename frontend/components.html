@@ -144,6 +144,47 @@
             </table>
         </div>
 
+        <hr>
+
+        <h2>5. Dialog</h2>
+
+        <button class="btn btn-primary" id="openDialog">
+            Mở hộp thoại
+        </button>
+
+        <dialog class="dialog" id="demoDialog"
+                aria-labelledby="dialogTitle">
+
+            <h3 class="dialog-title" id="dialogTitle">
+                Xác nhận thao tác
+            </h3>
+
+            <div class="dialog-body">
+                Bạn có chắc chắn muốn thực hiện thao tác này không?
+            </div>
+
+            <form method="dialog" class="dialog-footer">
+                <button class="btn btn-outline" value="cancel">
+                    Hủy bỏ
+                </button>
+
+                <button class="btn btn-primary" value="confirm">
+                    Xác nhận
+                </button>
+            </form>
+
+        </dialog>
+
     </main>
+
+    <script>
+            const openDialog = document.getElementById("openDialog");
+            const demoDialog = document.getElementById("demoDialog");
+
+            openDialog.addEventListener("click", function () {
+                demoDialog.showModal();
+            });
+    </script>
+
 </body>
 </html>
