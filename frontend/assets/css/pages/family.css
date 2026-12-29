@@ -1,0 +1,29 @@
+.family-page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.family-page form,
+.family-page label {
+  display: grid;
+  gap: 0.5rem;
+}
+.family-page :is(input, textarea) {
+  min-height: 44px;
+  font: inherit;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+.family-page button {
+  min-height: 44px;
+}
+.family-page code {
+  overflow-wrap: anywhere;
+}
+.family-page .scroll {
+  overflow-x: auto;
+}
+.family-page :is(th, td) {
+  text-align: left;
+  padding: 0.5rem;
+}

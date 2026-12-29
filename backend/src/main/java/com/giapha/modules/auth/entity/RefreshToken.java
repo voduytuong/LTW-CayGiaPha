@@ -40,6 +40,10 @@ public class RefreshToken extends BaseEntity {
         return revokedAt == null && !isDeleted() && now.isBefore(expiresAt);
     }
 
+    public UUID getUserId() {
+        return userId;
+    }
+
     public String getTokenHash() {
         return tokenHash;
     }

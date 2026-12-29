@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.giapha.support.IntegrationTest;
+import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -33,6 +35,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -41,7 +44,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Đăng ký, đăng nhập (FR-01, FR-02): TC-AUTH-01 đến TC-AUTH-06.
+ * Đăng ký, đăng nhập, làm mới token, đăng xuất (FR-01 đến FR-04): TC-AUTH-01 đến TC-AUTH-06, TC-AUTH-08, TC-AUTH-09.
  * Không bọc giao dịch của kiểm thử, để thấy đúng dữ liệu còn lại sau khi API trả lỗi; dữ liệu thử tự xóa sau mỗi ca.
  */
 @IntegrationTest
@@ -53,6 +56,9 @@ class AuthApiIntegrationTest {
     private static final String PASSWORD = "MatKhau@2026";
     private static final String WRONG_LOGIN = """
             {"success": false, "error": {"code": "AUTH_001", "message": "Email hoặc mật khẩu không đúng", "details": null}}
+            """;
+    private static final String LOGIN_AGAIN = """
+            {"success": false, "error": {"code": "AUTH_002", "message": "Phiên đăng nhập đã hết hạn", "details": null}}
             """;
     private static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
 
@@ -314,7 +320,8 @@ class AuthApiIntegrationTest {
         register(Map.of("password", "ngắn")).andExpect(status().isBadRequest());
         register(Map.of("password", secret)).andExpect(status().isCreated());
         login(email, secret + "x").andExpect(status().isUnauthorized());
-        JsonNode data = json.readTree(login(email, secret).andReturn().getResponse().getContentAsString()).get("data");
+        JsonNode data = data(login(email, secret));
+        refresh(data.get("refreshToken").asText()).andExpect(status().isOk());
 
         String auditDetails = String.join("\n", jdbc.queryForList(
                 "SELECT COALESCE(CAST(detail AS CHAR), '') FROM audit_log", String.class));
@@ -324,7 +331,154 @@ class AuthApiIntegrationTest {
         }
     }
 
+    // ---------- Làm mới token ----------
+
+    /** TC-AUTH-08. */
+    @Test
+    void refreshReturnsNewPairAndOldTokenStopsWorking() throws Exception {
+        JsonNode first = registerAndLogin();
+
+        JsonNode second = data(refresh(first.get("refreshToken").asText()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.user").doesNotExist()));
+
+        assertThat(second.get("refreshToken").asText()).isNotEqualTo(first.get("refreshToken").asText());
+        assertThat(claimsOf(second).get("sub")).isEqualTo(claimsOf(first).get("sub"));
+        assertThat(claimsOf(second).get("roles")).isEqualTo(claimsOf(first).get("roles"));
+        assertThat(claimsOf(second).get("sid")).isNotEqualTo(claimsOf(first).get("sid"));
+        refresh(first.get("refreshToken").asText()).andExpect(status().isUnauthorized())
+                .andExpect(content().json(LOGIN_AGAIN, true));
+        refresh(second.get("refreshToken").asText()).andExpect(status().isOk());
+
+        assertThat(jdbc.queryForList("SELECT token_hash FROM refresh_token t JOIN users u ON u.id = t.user_id"
+                + " WHERE u.email = ?", String.class, email)).hasSize(3)
+                .allSatisfy(hash -> assertThat(hash).matches("[0-9a-f]{64}"));
+    }
+
+    @Test
+    void twoRefreshesAtTheSameTimeSucceedOnlyOnce() throws Exception {
+        String refreshToken = registerAndLogin().get("refreshToken").asText();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<Integer>> calls = Stream.generate(() -> pool.submit(() -> {
+                start.await();
+                return refresh(refreshToken).andReturn().getResponse().getStatus();
+            })).limit(2).toList();
+            start.countDown();
+
+            assertThat(List.of(calls.get(0).get(), calls.get(1).get())).containsExactlyInAnyOrder(200, 401);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(usableSessions()).isEqualTo(1);
+    }
+
+    @Test
+    void expiredAndUnknownRefreshTokensAreRejected() throws Exception {
+        String refreshToken = registerAndLogin().get("refreshToken").asText();
+        jdbc.update("UPDATE refresh_token t JOIN users u ON u.id = t.user_id"
+                + " SET t.expires_at = UTC_TIMESTAMP() - INTERVAL 1 SECOND WHERE u.email = ?", email);
+
+        for (String token : List.of(refreshToken, "khong-phai-token")) {
+            refresh(token).andExpect(status().isUnauthorized()).andExpect(content().json(LOGIN_AGAIN, true));
+        }
+    }
+
+    @Test
+    void lockedAccountCannotRefresh() throws Exception {
+        String refreshToken = registerAndLogin().get("refreshToken").asText();
+        jdbc.update("UPDATE users SET status = 'LOCKED', lock_reason = 'Kiểm thử' WHERE email = ?", email);
+
+        refresh(refreshToken).andExpect(status().isForbidden()).andExpect(jsonPath("$.error.code").value("AUTH_003"));
+    }
+
+    @Test
+    void refreshWithoutTokenIsBadRequest() throws Exception {
+        for (String body : List.of("{}", "{\"refreshToken\": \" \"}")) {
+            send("/api/v1/auth/refresh", body).andExpect(status().isBadRequest()).andExpect(content().json("""
+                    {"success": false, "error": {"code": "VALID_001", "message": "Dữ liệu không hợp lệ",
+                     "details": {"refreshToken": "Không được để trống"}}}
+                    """, true));
+        }
+    }
+
+    /** SRS-03: 30 lần mỗi phút cho mỗi địa chỉ IP, đếm cả lần gửi token sai. */
+    @Test
+    void refreshIsLimitedPerAddress() throws Exception {
+        for (int i = 0; i < 30; i++) {
+            refreshFrom("203.0.113.30").andExpect(status().isUnauthorized());
+        }
+
+        String retryAfter = refreshFrom("203.0.113.30").andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("RATE_001"))
+                .andReturn().getResponse().getHeader(HttpHeaders.RETRY_AFTER);
+        assertThat(Integer.parseInt(retryAfter)).isBetween(1, 60);
+        refreshFrom("203.0.113.31").andExpect(status().isUnauthorized());
+
+        // Viết đường dẫn ở dạng mã hóa vẫn tới đúng API này nên cũng phải bị đếm.
+        mvc.perform(post(URI.create("/api/v1/auth/%72efresh")).header("X-Real-IP", "203.0.113.30")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\": \"khong-phai-token\"}"))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    // ---------- Đăng xuất ----------
+
+    /** TC-AUTH-09. Chỉ thu hồi phiên của thiết bị đang dùng. */
+    @Test
+    void logoutEndsOnlyTheCurrentSession() throws Exception {
+        JsonNode phone = registerAndLogin();
+        JsonNode laptop = data(login(email, PASSWORD));
+
+        logout(phone).andExpect(status().isOk())
+                .andExpect(content().json("{\"success\": true, \"data\": null}", true));
+
+        refresh(phone.get("refreshToken").asText()).andExpect(status().isUnauthorized())
+                .andExpect(content().json(LOGIN_AGAIN, true));
+        refresh(laptop.get("refreshToken").asText()).andExpect(status().isOk());
+    }
+
+    @Test
+    void logoutTwiceIsHarmlessButNeedsLogin() throws Exception {
+        JsonNode session = registerAndLogin();
+
+        logout(session).andExpect(status().isOk());
+        logout(session).andExpect(status().isOk());
+        mvc.perform(delete("/api/v1/auth/sessions/current")).andExpect(status().isUnauthorized());
+    }
+
     // ---------- Hàm hỗ trợ ----------
+
+    private JsonNode registerAndLogin() throws Exception {
+        register(Map.of()).andExpect(status().isCreated());
+        return data(login(email, PASSWORD).andExpect(status().isOk()));
+    }
+
+    private ResultActions refresh(String refreshToken) throws Exception {
+        return send("/api/v1/auth/refresh", json.writeValueAsString(Map.of("refreshToken", refreshToken)));
+    }
+
+    private ResultActions refreshFrom(String ip) throws Exception {
+        return mvc.perform(post("/api/v1/auth/refresh").header("X-Real-IP", ip)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\": \"khong-phai-token\"}"));
+    }
+
+    private ResultActions logout(JsonNode session) throws Exception {
+        return mvc.perform(delete("/api/v1/auth/sessions/current")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.get("accessToken").asText()));
+    }
+
+    private JsonNode data(ResultActions response) throws Exception {
+        return json.readTree(response.andReturn().getResponse().getContentAsString()).get("data");
+    }
+
+    private JsonNode claimsOf(JsonNode session) throws Exception {
+        return json.readTree(Base64.getUrlDecoder().decode(session.get("accessToken").asText().split("\\.")[1]));
+    }
+
+    private int usableSessions() {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM refresh_token t JOIN users u ON u.id = t.user_id"
+                + " WHERE u.email = ? AND t.revoked_at IS NULL", Integer.class, email);
+    }
 
     private ResultActions register(Map<String, String> changes) throws Exception {
         Map<String, String> body = new HashMap<>(Map.of("fullName", "Nguyễn Văn An", "email", email,

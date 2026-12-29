@@ -644,4 +644,4 @@ Chạy bằng Flyway theo thứ tự V1 → V5. Migration đã gộp thì không
 
 ### Dữ liệu mẫu
 
-Tệp `R__seed_demo.sql`, chỉ dùng dữ liệu giả (email `@example.com`). Gồm 2 dòng họ để thử cách ly dữ liệu; tài khoản Quản trị viên, Trưởng họ, Trưởng chi, Thành viên và tài khoản chưa vào họ; một dòng họ có ít nhất 3 đời, 2 chi, đủ quan hệ cha mẹ và hôn nhân; vài yêu cầu gia nhập, sự kiện giỗ và bài đăng. Hạn có trên `main`: Thứ 4 tuần 2.
+Tệp `R__seed_demo.sql`, chỉ dùng dữ liệu giả (email `@example.com`). Không tạo Quản trị viên (hệ thống tự tạo từ .env khi khởi động, FR-88). Gồm 2 dòng họ để thử cách ly dữ liệu; tài khoản Trưởng họ, Trưởng chi, Thành viên và tài khoản chưa vào họ; một dòng họ có ít nhất 3 đời, 2 chi, đủ quan hệ cha mẹ và hôn nhân; vài yêu cầu gia nhập, sự kiện giỗ và bài đăng. Hạn có trên `main`: Thứ 4 tuần 2.

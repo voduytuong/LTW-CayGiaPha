@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,10 +12,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -108,6 +111,26 @@ class AdminApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().json("{\"error\": {\"details\": {\"app.color\": \"Khóa cấu hình không tồn tại\"}}}"));
         update("{\"items\": []}").andExpect(status().isBadRequest());
+    }
+
+    /** TC-AUTH-24. Nhật ký chỉ thêm: không có API nào sửa hoặc xóa, kể cả với Quản trị viên. */
+    @Test
+    void auditLogCannotBeChangedThroughApi() throws Exception {
+        update("{\"items\": [{\"key\": \"upload.max_image_mb\", \"value\": \"4\"}]}").andExpect(status().isOk());
+        entityManager.flush();
+        String logId = jdbc.queryForObject("SELECT id FROM audit_log WHERE actor_user_id = ?", String.class,
+                adminId.toString());
+
+        for (String path : List.of("/api/v1/admin/audit-logs", "/api/v1/admin/audit-logs/" + logId)) {
+            for (HttpMethod method : List.of(HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE)) {
+                mvc.perform(request(method, path).with(TestLogin.as(adminId, "SYSTEM_ADMIN"))
+                                .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .andExpect(status().is4xxClientError());
+            }
+        }
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_log WHERE id = ?", Integer.class, logId))
+                .isEqualTo(1);
     }
 
     private ResultActions update(String body) throws Exception {

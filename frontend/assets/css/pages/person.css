@@ -1,0 +1,360 @@
+.person {
+  --line: color-mix(in srgb, var(--secondary, CanvasText) 18%, var(--surface, Canvas));
+  --tint: color-mix(in srgb, var(--primary, CanvasText) 7%, var(--surface, Canvas));
+  --dim: var(--muted, GrayText);
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 16px 16px 100px;
+  font:
+    1rem/1.5 Inter,
+    Arial,
+    sans-serif;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.person,
+.person * {
+  box-sizing: border-box;
+}
+.person [hidden] {
+  display: none !important;
+}
+.person :is(h1, h2, p, dl, dd, ul) {
+  margin: 0;
+}
+.person svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+.person a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.person a:hover {
+  text-decoration: underline;
+}
+.person :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+}
+.person :is(button, a, input, select):focus-visible {
+  outline: 3px solid var(--accent, Highlight);
+  outline-offset: 3px;
+}
+.person :is(button, .actions a, input, select) {
+  border: 1px solid var(--line, currentColor);
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--surface, Canvas);
+  min-height: 44px;
+}
+.person :is(button, a, .row, .identity, nav, h2, .headline, .actions, .choices, :where(#blocked)) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.person :is(button, .actions a) {
+  font-weight: 600;
+  cursor: pointer;
+  justify-content: center;
+  font-size: 0.9375rem;
+  color: var(--primary);
+}
+.person button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.person button.danger {
+  color: var(--error);
+}
+.person button.primary {
+  background: var(--primary, ButtonFace);
+  border-color: var(--primary);
+  color: var(--surface, ButtonText);
+}
+.person button.link {
+  padding-inline: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+}
+.person button.link:hover {
+  text-decoration: underline;
+}
+.person :is(button:not(.link, .primary):enabled, .actions a):hover {
+  background: var(--tint);
+  text-decoration: none;
+}
+.person button.primary:hover {
+  filter: brightness(0.9);
+}
+.person nav {
+  font-size: 0.875rem;
+  color: var(--dim);
+  flex-wrap: wrap;
+}
+.person nav a {
+  min-height: 44px;
+}
+.person nav svg {
+  width: 14px;
+}
+.person .identity {
+  margin: 12px 0 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.person .monogram {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--tint);
+  border: 1px solid var(--line, currentColor);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.person .intro {
+  flex: 1;
+  min-width: 0;
+}
+.person .headline {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.person h1 {
+  font-size: clamp(1.75rem, 2.4vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.person #status,
+.person li small {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: color-mix(in srgb, currentColor 8%, var(--surface));
+  color: var(--success);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.person #status::before {
+  content: '';
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.person #status.past,
+.person li small {
+  color: var(--dim);
+}
+.person #meta {
+  margin-top: 5px;
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+.person .identity button {
+  width: 100%;
+}
+.person .sections {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.person section {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface, Canvas);
+  border: 1px solid var(--line, currentColor);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--secondary) 4%, transparent);
+}
+.person h2 {
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.35;
+  gap: 12px;
+}
+.person h2 svg {
+  color: var(--primary);
+  width: 23px;
+  height: 23px;
+}
+.person section h2 {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line, currentColor);
+}
+.person dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  padding-top: 14px;
+}
+.person dt,
+.person li span {
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+.person dd {
+  margin-top: 2px;
+  font-weight: 550;
+}
+.person ul {
+  padding: 7px 0;
+  list-style: none;
+}
+.person li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 52px;
+  gap: 6px 12px;
+}
+.person li + li {
+  border-top: 1px solid var(--line, currentColor);
+}
+.person li span {
+  min-width: 5rem;
+}
+.person li a {
+  min-height: 44px;
+  font-weight: 600;
+}
+.person li small {
+  margin-left: auto;
+}
+.person .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.person section > :is(.row, button) {
+  margin: auto 0 -8px;
+  align-self: stretch;
+  padding-top: 8px;
+}
+.person section > button.link {
+  align-self: flex-start;
+  margin-top: auto;
+  margin-bottom: -8px;
+  padding-top: 16px;
+}
+.person .actions {
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.person .actions > * {
+  width: 100%;
+}
+.person #blocked {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: var(--warning, var(--dim));
+}
+.person .caption {
+  color: var(--dim);
+  font-size: 0.8125rem;
+  margin-top: 20px;
+}
+.person #missing {
+  margin-top: 32px;
+}
+.person #missing a {
+  min-height: 44px;
+}
+.person dialog {
+  width: min(470px, 94vw);
+  max-width: 100%;
+  max-height: 90dvh;
+  padding: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface, Canvas);
+  color: inherit;
+}
+.person dialog::backdrop {
+  background: color-mix(in srgb, var(--text, CanvasText) 42%, transparent);
+}
+.person #panel-body {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 24px;
+}
+.person label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.person :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.person .choices {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.person #notice {
+  position: fixed;
+  bottom: 92px;
+  right: 16px;
+  max-width: calc(100% - 32px);
+  background: var(--text, CanvasText);
+  color: var(--surface, Canvas);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+@media (min-width: 540px) {
+  .person .identity button,
+  .person .actions > * {
+    width: auto;
+  }
+  .person .actions > * {
+    flex: 1 1 40%;
+  }
+}
+@media (min-width: 768px) {
+  .person {
+    padding: 20px 24px 40px;
+  }
+  .person .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .person .monogram {
+    width: 72px;
+    height: 72px;
+    font-size: 1.625rem;
+  }
+  .person #notice {
+    bottom: 24px;
+    right: 24px;
+  }
+  .person #blocked {
+    justify-content: flex-end;
+  }
+}
+@media (min-width: 1100px) {
+  .person {
+    padding-inline: 32px;
+  }
+  .person section {
+    padding: 20px 24px;
+  }
+  .person .actions > * {
+    flex: none;
+  }
+  .person #toggle-death {
+    margin-left: auto;
+  }
+}

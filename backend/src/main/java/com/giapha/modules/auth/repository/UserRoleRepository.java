@@ -14,4 +14,10 @@ public interface UserRoleRepository extends JpaRepository<UserRole, UUID> {
             where ur.userId = :userId and ur.deletedAt is null
             """)
     Set<RoleName> findRoleNamesByUserId(UUID userId);
+
+    @Query("""
+            select count(ur) > 0 from UserRole ur join Role r on r.id = ur.roleId join User u on u.id = ur.userId
+            where r.code = :role and ur.deletedAt is null and u.deletedAt is null
+            """)
+    boolean existsActiveUserWithRole(RoleName role);
 }
