@@ -14,6 +14,7 @@ import com.giapha.modules.auth.entity.UserRole;
 import com.giapha.modules.auth.entity.UserStatus;
 import com.giapha.modules.auth.repository.RoleRepository;
 import com.giapha.modules.auth.repository.UserRepository;
+import com.giapha.modules.auth.repository.UserRepository.ContactView;
 import com.giapha.modules.auth.repository.UserRepository.NameView;
 import com.giapha.modules.auth.repository.UserRoleRepository;
 import java.util.Collection;
@@ -82,6 +83,16 @@ public class UserService implements UserQuery {
         }
         return userRepository.findNamesByIds(Set.copyOf(userIds)).stream()
                 .collect(Collectors.toMap(NameView::getId, NameView::getFullName));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UserContact> getContacts(Collection<UUID> userIds) {
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+        return userRepository.findContactsByIds(Set.copyOf(userIds)).stream()
+                .collect(Collectors.toMap(ContactView::getId, c -> new UserContact(c.getEmail(), c.getPhone())));
     }
 
     /** Hai người đăng ký cùng email cùng lúc đều qua được bước tìm email; chỉ mục UNIQUE chặn người sau. */
