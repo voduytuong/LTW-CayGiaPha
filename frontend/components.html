@@ -174,7 +174,32 @@
             </form>
 
         </dialog>
+        <hr>
 
+        <h2>6. Toast</h2>
+
+        <div class="btn-group">
+            <button class="btn btn-primary"
+                    onclick="showToast('Lưu thành công!', 'success')">
+                Thành công
+            </button>
+
+            <button class="btn btn-secondary"
+                    onclick="showToast('Đã xảy ra lỗi!', 'error')">
+                Báo lỗi
+            </button>
+
+            <button class="btn btn-outline"
+                    onclick="showToast('Vui lòng kiểm tra dữ liệu!', 'warning')">
+                Cảnh báo
+            </button>
+        </div>
+
+        <div id="toastContainer"
+             class="toast-container"
+             role="status"
+             aria-live="polite">
+        </div>
     </main>
 
     <script>
@@ -184,6 +209,28 @@
             openDialog.addEventListener("click", function () {
                 demoDialog.showModal();
             });
+            function showToast(message, type = "success") {
+                const container = document.getElementById("toastContainer");
+
+                const toast = document.createElement("div");
+
+                toast.className = "toast toast-" + type;
+
+                const labels = {
+                    success: "Thành công",
+                    error: "Lỗi",
+                    warning: "Cảnh báo"
+                };
+
+                toast.textContent = (labels[type] || "Thông báo")
+                    + ": " + message;
+
+                container.appendChild(toast);
+
+                setTimeout(function () {
+                    toast.remove();
+                }, 3000);
+            }
     </script>
 
 </body>

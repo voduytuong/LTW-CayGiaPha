@@ -210,3 +210,39 @@ textarea.form-control {
     flex-wrap: wrap;
     gap: var(--space-1);
 }
+/* =========================
+   6. TOAST
+   ========================= */
+
+.toast-container {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: min(360px, calc(100% - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    z-index: 1000;
+}
+
+.toast {
+    padding: var(--space-2);
+    background-color: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--primary);
+    overflow-wrap: anywhere;
+}
+
+.toast-success {
+    border-left-color: var(--success);
+}
+
+.toast-error {
+    border-left-color: var(--error);
+}
+
+.toast-warning {
+    border-left-color: var(--warning);
+}
