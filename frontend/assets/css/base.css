@@ -1,5 +1,12 @@
-
 @import url("./tokens.css");
+
+@font-face {
+    font-family: "Inter";
+    src: url("../vendor/fonts/inter/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
 
 /* 1. Chuẩn hóa kích thước phần tử */
 *,
