@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Components - Cây gia phả</title>
+
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+
+<body>
+    <main style="max-width: 900px; margin: auto; padding: 24px;">
+
+        <h1>Bộ giao diện dùng chung</h1>
+        <p class="text-muted">Website cây gia phả tương tác</p>
+
+        <hr>
+
+        <h2>1. Button</h2>
+
+        <div class="btn-group">
+            <button class="btn btn-primary">Lưu thông tin</button>
+            <button class="btn btn-secondary">Quay lại</button>
+            <button class="btn btn-outline">Hủy bỏ</button>
+            <button class="btn btn-primary" disabled>Không khả dụng</button>
+        </div>
+
+        <hr>
+
+        <h2>2. Form & Input</h2>
+
+        <div class="form-group">
+            <label class="form-label" for="fullName">Họ và tên</label>
+            <input class="form-control" id="fullName"
+                   placeholder="Nhập họ và tên">
+            <span class="form-hint">Nhập đầy đủ họ và tên.</span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="gender">Giới tính</label>
+            <select class="form-control" id="gender">
+                <option>Nam</option>
+                <option>Nữ</option>
+                <option>Khác</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" id="email"
+                   type="email" value="nguyenvana"
+                   aria-invalid="true"
+                   aria-describedby="emailError">
+            <span class="form-error" id="emailError">
+                Email không hợp lệ.
+            </span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="note">Ghi chú</label>
+            <textarea class="form-control" id="note"
+                      placeholder="Nhập ghi chú"></textarea>
+        </div>
+
+    </main>
+</body>
+</html>
