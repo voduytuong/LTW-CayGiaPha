@@ -85,9 +85,7 @@ function resolveNotificationUrl(item) {
       return '/announcements.html';
     case 'CONTENT_REPORT_CREATED':
       return '/reports.html';
-    case 'CONTENT_REPORT_RESOLVED':
-    case 'CONTENT_MODERATED':
-      return '/notifications.html';
+    // CONTENT_REPORT_RESOLVED, CONTENT_MODERATED: nội dung đã nằm ngay trong thông báo, không có trang để mở
     default:
       return null;
   }
@@ -120,8 +118,17 @@ async function fetchUnreadCount() {
   updateUnreadIndicators(result?.unreadCount ?? 0);
 }
 
-async function loadNotifications() {
-  setLoading(true);
+let latestLoad = 0;
+
+/**
+ * Tải trang đang xem. Lần tải cũ về sau lần mới, ví dụ khi đổi bộ lọc nhanh, thì bị bỏ qua.
+ * keepList: giữ danh sách trên màn hình trong lúc tải, dùng sau khi đánh dấu đã đọc.
+ */
+async function loadNotifications({ keepList = false } = {}) {
+  const load = ++latestLoad;
+  if (!keepList) {
+    setLoading(true);
+  }
   try {
     const [pageResult, unreadResult] = await Promise.all([
       api.getPage('/notifications', {
@@ -131,14 +138,25 @@ async function loadNotifications() {
       }),
       api.get('/notifications/unread-count'),
     ]);
+    if (load !== latestLoad) {
+      return;
+    }
 
     state.items = Array.isArray(pageResult.items) ? pageResult.items : [];
     state.page = pageResult.page ?? 0;
     state.totalPages = pageResult.totalPages ?? 0;
+    if (state.items.length === 0 && state.page > 0) {
+      state.page = Math.max(0, state.totalPages - 1);
+      await loadNotifications({ keepList });
+      return;
+    }
     setLoading(false);
     updateUnreadIndicators(unreadResult?.unreadCount ?? 0);
     renderList();
   } catch (error) {
+    if (load !== latestLoad) {
+      return;
+    }
     setLoading(false);
     els.notifErrorText.textContent =
       error?.message || 'Không thể tải danh sách thông báo. Vui lòng thử lại.';
@@ -154,17 +172,12 @@ async function markSingleRead(item, focusIndex) {
     await api.patch(`/notifications/${encodeURIComponent(item.id)}/read`);
     item.isRead = true;
     if (state.activeFilter === 'UNREAD') {
-      state.items = state.items.filter((n) => n.id !== item.id);
-      if (state.items.length === 0 && state.page > 0) {
-        state.page -= 1;
-        await loadNotifications();
-        showToast('Đã đánh dấu thông báo là đã đọc');
-        els.pageTitle.focus();
-        return;
-      }
+      // Dòng vừa đọc rời khỏi bộ lọc, tải lại để thông báo của trang sau dồn lên thay chỗ.
+      await loadNotifications({ keepList: true });
+    } else {
+      updateUnreadIndicators(state.unreadCount - 1);
+      renderList();
     }
-    updateUnreadIndicators(Math.max(0, state.unreadCount - 1));
-    renderList();
     showToast('Đã đánh dấu thông báo là đã đọc');
 
     // Trỏ lại bàn phím vào nút Đánh dấu đã đọc kế tiếp; hết nút thì trỏ vào tiêu đề trang
@@ -175,7 +188,9 @@ async function markSingleRead(item, focusIndex) {
     } else {
       els.pageTitle.focus();
     }
-    await fetchUnreadCount();
+    if (state.activeFilter !== 'UNREAD') {
+      await fetchUnreadCount();
+    }
   } catch (error) {
     showToast(error?.message || 'Không thể cập nhật trạng thái thông báo', 'error');
   }
@@ -301,7 +316,7 @@ function renderList() {
 
 function bindEvents() {
   els.markAllReadBtn.addEventListener('click', markAllRead);
-  els.retryNotifBtn.addEventListener('click', loadNotifications);
+  els.retryNotifBtn.addEventListener('click', () => loadNotifications());
 
   els.prevPageBtn.addEventListener('click', () => {
     if (state.page > 0) {
