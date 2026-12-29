@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng nhập | Cây gia phả</title>
+    <meta
+      name="description"
+      content="Đăng nhập để xem cây gia phả, lịch giỗ và bảng tin của dòng họ bạn."
+    />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/pages/login.css" />
+    <script type="module" src="/assets/js/pages/login.js"></script>
+  </head>
+  <body class="auth-page">
+    <!-- Thanh trên và chân trang viết tạm ở đây, thay bằng layout.js khi khung chung có trên main. -->
+    <header class="auth-header">
+      <a class="auth-brand" href="/index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v5m0 0H6v4m6-4h6v4M9 4h6M4 13h4v6H4zm12 0h4v6h-4z" />
+        </svg>
+        Cây gia phả
+      </a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        Menu
+      </button>
+      <nav id="menu" aria-label="Trang công khai">
+        <a href="/index.html">Trang chủ</a>
+        <a href="/terms.html">Điều khoản</a>
+        <a class="auth-header-action" href="/register.html" data-keep-return>Đăng ký</a>
+      </nav>
+    </header>
+
+    <main class="login">
+      <!-- Phả đồ sơn son thếp vàng: mỗi bài vị là một người, ô nét đứt là chỗ của người đang đăng nhập. -->
+      <figure class="login-art">
+        <svg viewBox="0 0 440 480" aria-hidden="true">
+          <defs>
+            <g id="tablet">
+              <path d="M-19 78V14Q-19 8-13 8Q-9-4 0-6Q9-4 13 8Q19 8 19 14V78Z" />
+              <path d="M-25 78H25M-19 85H19" />
+              <path class="name" d="M0 20V64" />
+            </g>
+            <path
+              id="cloud"
+              d="M0 0H64M10 0C2-14 20-24 28-13C34-28 56-22 52-8C62-12 70-2 62 0M28-13C22-6 32-2 35-8"
+            />
+          </defs>
+          <g class="clouds">
+            <use href="#cloud" x="34" y="66" />
+            <use href="#cloud" x="342" y="66" />
+          </g>
+          <path
+            class="links"
+            d="M220 121V148M90 172V148H350V172M220 148V172M90 257V290M50 314V290H130V314M220 257V314M350 257V290M310 314V290H390V314"
+          />
+          <use href="#tablet" x="220" y="36" />
+          <use href="#tablet" x="90" y="178" />
+          <use href="#tablet" x="220" y="178" />
+          <use href="#tablet" x="350" y="178" />
+          <use href="#tablet" x="50" y="320" />
+          <use href="#tablet" x="130" y="320" />
+          <use href="#tablet" x="310" y="320" />
+          <use href="#tablet" x="390" y="320" />
+          <path
+            class="your-place"
+            transform="translate(220 320)"
+            d="M-19 78V14Q-19 8-13 8Q-9-4 0-6Q9-4 13 8Q19 8 19 14V78Z"
+          />
+        </svg>
+        <figcaption>Trong gia phả luôn có một chỗ dành cho bạn.</figcaption>
+      </figure>
+
+      <form id="login-form" class="auth-form" method="post" novalidate>
+        <h1>Đăng nhập</h1>
+        <p class="form-alert" role="alert" hidden></p>
+
+        <div class="field">
+          <label for="email">Email *</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            data-missing="Bạn chưa nhập email"
+            maxlength="255"
+            autocomplete="username"
+            aria-describedby="email-error"
+          />
+          <p class="field-error" id="email-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Mật khẩu *</label>
+          <div class="password-box">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              data-missing="Bạn chưa nhập mật khẩu"
+              autocomplete="current-password"
+              aria-describedby="password-error"
+            />
+            <button type="button" class="password-toggle" aria-controls="password">Hiện</button>
+          </div>
+          <p class="field-error" id="password-error" hidden></p>
+        </div>
+
+        <a class="forgot-link" href="/reset-password.html">Quên mật khẩu?</a>
+        <button type="submit" class="submit-button">Đăng nhập</button>
+        <p class="switch-page">
+          Chưa có tài khoản? <a href="/register.html" data-keep-return>Đăng ký</a>
+        </p>
+      </form>
+    </main>
+
+    <p class="toast" id="toast" role="status" hidden></p>
+
+    <footer class="auth-footer">
+      <a href="/terms.html">Điều khoản</a>
+      <a href="/privacy.html">Chính sách bảo mật</a>
+      <span>© 2026 Nhóm 2</span>
+    </footer>
+  </body>
+</html>

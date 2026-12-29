@@ -1,0 +1,13 @@
+/* Bảng màu chung, theo docs/ui/design-tokens.md. Trang chỉ dùng biến, không viết mã màu riêng. */
+:root {
+  --primary: #8b2929; /* đỏ son: nút chính, liên kết */
+  --secondary: #65452f; /* nâu gỗ */
+  --accent: #e6c77b; /* vàng đồng: điểm nhấn trên nền đỏ, không dùng cho chữ trên nền sáng */
+  --background: #fff9ef;
+  --surface: #ffffff;
+  --text: #292929;
+  --muted: #555555;
+  --success: #23653c;
+  --warning: #805300;
+  --error: #a12626;
+}
