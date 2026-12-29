@@ -4,14 +4,14 @@
 SET NAMES utf8mb4;
 START TRANSACTION;
 INSERT INTO users (id, email, password_hash, full_name, search_name, date_of_birth, created_at, updated_at) VALUES
-  ('00000006-0000-4000-8000-000000000001', 'truongho@example.com', '$2a$10$cSvGk4AFQWKt4iHA8NRdzOvTBAX5utcLvriyc6cq/Byfsxn0eGRPm', 'Nguyễn Văn Bình', 'nguyen van binh', '1950-07-07', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
-  ('00000006-0000-4000-8000-000000000002', 'truongchi@example.com', '$2a$10$cSvGk4AFQWKt4iHA8NRdzOvTBAX5utcLvriyc6cq/Byfsxn0eGRPm', 'Nguyễn Văn Quang', 'nguyen van quang', '1952-07-19', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
-  ('00000006-0000-4000-8000-000000000003', 'thanhvien@example.com', '$2a$10$cSvGk4AFQWKt4iHA8NRdzOvTBAX5utcLvriyc6cq/Byfsxn0eGRPm', 'Nguyễn Văn Lan', 'nguyen van lan', '1954-06-03', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
-  ('00000006-0000-4000-8000-000000000004', 'truongho.b@example.com', '$2a$10$cSvGk4AFQWKt4iHA8NRdzOvTBAX5utcLvriyc6cq/Byfsxn0eGRPm', 'Trần Văn Hiếu', 'tran van hieu', '1972-11-05', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
-  ('00000006-0000-4000-8000-000000000005', 'choduyet@example.com', '$2a$10$cSvGk4AFQWKt4iHA8NRdzOvTBAX5utcLvriyc6cq/Byfsxn0eGRPm', 'Người chờ duyệt', 'nguoi cho duyet', '1980-01-01', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
-  ('00000006-0000-4000-8000-000000000006', 'chuavao@example.com', '$2a$10$cSvGk4AFQWKt4iHA8NRdzOvTBAX5utcLvriyc6cq/Byfsxn0eGRPm', 'Người chưa vào họ', 'nguoi chua vao ho', '1980-01-01', UTC_TIMESTAMP(), UTC_TIMESTAMP())
+  ('00000006-0000-4000-8000-000000000001', 'truongho@example.com', '$2a$10$GSRGQBOoRw00eLkN71fbR.06A9sCbcajqlMvwyUOrK6uApsrSrdF6', 'Nguyễn Văn Bình', 'nguyen van binh', '1950-07-07', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  ('00000006-0000-4000-8000-000000000002', 'truongchi@example.com', '$2a$10$GSRGQBOoRw00eLkN71fbR.06A9sCbcajqlMvwyUOrK6uApsrSrdF6', 'Nguyễn Văn Quang', 'nguyen van quang', '1952-07-19', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  ('00000006-0000-4000-8000-000000000003', 'thanhvien@example.com', '$2a$10$GSRGQBOoRw00eLkN71fbR.06A9sCbcajqlMvwyUOrK6uApsrSrdF6', 'Nguyễn Văn Lan', 'nguyen van lan', '1954-06-03', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  ('00000006-0000-4000-8000-000000000004', 'truongho.b@example.com', '$2a$10$GSRGQBOoRw00eLkN71fbR.06A9sCbcajqlMvwyUOrK6uApsrSrdF6', 'Trần Văn Hiếu', 'tran van hieu', '1972-11-05', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  ('00000006-0000-4000-8000-000000000005', 'choduyet@example.com', '$2a$10$GSRGQBOoRw00eLkN71fbR.06A9sCbcajqlMvwyUOrK6uApsrSrdF6', 'Người chờ duyệt', 'nguoi cho duyet', '1980-01-01', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  ('00000006-0000-4000-8000-000000000006', 'chuavao@example.com', '$2a$10$GSRGQBOoRw00eLkN71fbR.06A9sCbcajqlMvwyUOrK6uApsrSrdF6', 'Người chưa vào họ', 'nguoi chua vao ho', '1980-01-01', UTC_TIMESTAMP(), UTC_TIMESTAMP())
 AS moi ON DUPLICATE KEY UPDATE
-  full_name = moi.full_name, search_name = moi.search_name, date_of_birth = moi.date_of_birth;
+  full_name = moi.full_name, search_name = moi.search_name, date_of_birth = moi.date_of_birth, password_hash = moi.password_hash;
 
 INSERT INTO family (id, name, description, created_at, updated_at) VALUES
   ('00000001-0000-4000-8000-000000000001', 'Họ Nguyễn (mẫu)', 'Dữ liệu mẫu, không phải người thật.', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
