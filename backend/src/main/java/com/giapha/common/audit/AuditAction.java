@@ -28,5 +28,10 @@ public enum AuditAction {
     // Chi họ
     BRANCH_CREATED,
     BRANCH_UPDATED,
-    BRANCH_DELETED
+    BRANCH_DELETED,
+
+    // Hồ sơ thành viên
+    PERSON_CREATED,
+    PERSON_UPDATED,
+    PERSON_DELETED
 }

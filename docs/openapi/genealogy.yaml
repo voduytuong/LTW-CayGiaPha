@@ -875,7 +875,8 @@ paths:
       - Thành viên
       operationId: updatePerson
       summary: FR-23 · Sửa hồ sơ hoặc gỡ đánh dấu đã mất do nhầm
-      description: UC10, UC20. Chính chủ đã gắn tài khoản hoặc quản lý trong phạm vi với hồ sơ chưa gắn. Kiểm tra
+      description: UC10, UC20. Bỏ qua branchId để giữ chi cũ, gửi null để bỏ chi nếu có quyền.
+        Chính chủ đã gắn tài khoản hoặc quản lý trong phạm vi với hồ sơ chưa gắn. Kiểm tra
         lại thứ tự sinh, ngày mất, chi, search_name. SRS-08, QT-54. Gỡ báo nhầm là thao tác riêng trên hồ sơ đã
         mất, sau khi xác nhận. Áp dụng phạm vi FR-29 cho Trưởng chi trong chi và chi con, Trưởng họ trong họ hoặc
         Quản trị viên. Không cấp quyền sửa thay các trường khác. Kiểm tra hồ sơ có ngày sinh đầy đủ để trở lại trạng
@@ -987,6 +988,7 @@ paths:
       operationId: deletePerson
       summary: FR-24 · Xóa mềm
       description: UC20. Quản lý trong phạm vi. Chỉ ghi deleted_at sau khi gỡ hết quan hệ. Không xóa tài khoản.
+        Chi đang ghi người này là người lập chi hoặc người đứng đầu thì để trống mục đó.
       parameters:
       - name: id
         in: path
@@ -2473,6 +2475,7 @@ components:
           format: uuid
         note:
           type: string
+          maxLength: 2000
         birthLunarDate:
           $ref: '#/components/schemas/LunarDate'
         isDeceased:
@@ -2546,6 +2549,7 @@ components:
           format: uuid
         note:
           type: string
+          maxLength: 2000
         id:
           type: string
           format: uuid
@@ -2826,11 +2830,13 @@ components:
         branchId:
           type: string
           format: uuid
+          nullable: true
         avatarMediaId:
           type: string
           format: uuid
         note:
           type: string
+          maxLength: 2000
         birthLunarDate:
           $ref: '#/components/schemas/LunarDate'
       oneOf:
