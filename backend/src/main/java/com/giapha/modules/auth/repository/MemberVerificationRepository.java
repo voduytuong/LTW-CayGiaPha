@@ -13,6 +13,11 @@ public interface MemberVerificationRepository extends JpaRepository<MemberVerifi
             + "where m.userId = :userId and m.status = 'APPROVED' and m.deletedAt is null")
     Optional<MemberVerification> findApprovedByUserId(UUID userId);
 
+    /** Yêu cầu đang chờ hoặc đã duyệt, không có thì yêu cầu gần nhất đã kết thúc. */
+    @Query("select m from MemberVerification m where m.userId = :userId and m.deletedAt is null "
+            + "order by case when m.status in ('PENDING', 'APPROVED') then 0 else 1 end, m.createdAt desc limit 1")
+    Optional<MemberVerification> findLatestByUserId(UUID userId);
+
     @Query("select count(m) > 0 from MemberVerification m "
             + "where m.userId = :userId and m.status in ('PENDING', 'APPROVED') and m.deletedAt is null")
     boolean existsActiveByUserId(UUID userId);

@@ -4,8 +4,10 @@ import com.giapha.common.audit.AuditAction;
 import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
+import com.giapha.common.security.CurrentUser;
 import com.giapha.modules.auth.dto.LoginRequest;
 import com.giapha.modules.auth.dto.NewPassword;
+import com.giapha.modules.auth.dto.RefreshTokenRequest;
 import com.giapha.modules.auth.dto.TokenResponse;
 import com.giapha.modules.auth.entity.RoleName;
 import com.giapha.modules.auth.entity.User;
@@ -19,7 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Đăng nhập (FR-02). */
+/** Đăng nhập, làm mới phiên, đăng xuất (FR-02 đến FR-04). */
 @Service
 public class AuthService {
 
@@ -72,6 +74,27 @@ public class AuthService {
         user.recordLogin(clock.instant());
         auditLogger.logAs(user.getId(), auditRole, AuditAction.LOGIN_SUCCESS, USER, user.getId(), null);
         return tokens;
+    }
+
+    /**
+     * Đổi refresh token lấy cặp token mới, trong một giao dịch: không cấp được token mới thì token cũ vẫn còn
+     * dùng được. Vai trò đọc lại từ cơ sở dữ liệu.
+     */
+    @Transactional
+    public TokenResponse refresh(RefreshTokenRequest request) {
+        UUID userId = tokenService.consume(request.refreshToken());
+        User user = userRepository.findActiveById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.AUTH_002));
+        if (!user.isActive()) {
+            throw new ApiException(ErrorCode.AUTH_003);
+        }
+        TokenResponse tokens = tokenService.issue(user, userRoleRepository.findRoleNamesByUserId(userId));
+        return new TokenResponse(tokens.accessToken(), tokens.refreshToken(), null);
+    }
+
+    /** Thu hồi phiên của thiết bị đang dùng, các thiết bị khác vẫn đăng nhập. */
+    public void logout() {
+        tokenService.revoke(CurrentUser.require().sessionId());
     }
 
     private boolean passwordMatches(String password, User user) {

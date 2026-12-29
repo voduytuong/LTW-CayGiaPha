@@ -35,7 +35,10 @@ export const api = {
 
   /** Dùng cho danh sách có phân trang; page bắt đầu từ 0. */
   getPage: async (path, params) => {
-    const { data, page, size, totalPages, totalElements } = await request('GET', path + toQuery(params));
+    const { data, page, size, totalPages, totalElements } = await request(
+      'GET',
+      path + toQuery(params),
+    );
     return { items: data, page, size, totalPages, totalElements };
   },
 
@@ -44,9 +47,17 @@ export const api = {
   put: async (path, body) => (await request('PUT', path, body)).data,
   patch: async (path, body) => (await request('PATCH', path, body)).data,
   delete: async (path) => (await request('DELETE', path)).data,
+
+  /**
+   * Tải ảnh hoặc tệp phải đăng nhập mới xem được, trả Blob. Nhận cả url có sẵn /api/v1 trong dữ liệu API trả về.
+   *
+   *   image.src = URL.createObjectURL(await api.getBlob(media.url));
+   *   // không dùng nữa thì URL.revokeObjectURL(image.src)
+   */
+  getBlob: (path) => request('GET', path.replace(/^\/api\/v1(?=\/)/, ''), undefined, readBlob),
 };
 
-async function request(method, path, body) {
+async function request(method, path, body, readFile = null) {
   const headers = { Accept: 'application/json' };
   const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
   if (accessToken) {
@@ -62,18 +73,25 @@ async function request(method, path, body) {
   try {
     response = await fetch(BASE_URL + path, { method, headers, body: payload });
   } catch {
-    throw new ApiError({
-      status: 0,
-      code: 'NETWORK',
-      message: 'Không kết nối được máy chủ, hãy kiểm tra mạng rồi thử lại',
-    });
+    throw networkError();
   }
 
+  if (response.ok && readFile) {
+    return readFile(response);
+  }
   const result = await readJson(response);
   if (response.ok && result?.success) {
     return result;
   }
   throw toApiError(response, result);
+}
+
+async function readBlob(response) {
+  try {
+    return await response.blob();
+  } catch {
+    throw networkError();
+  }
 }
 
 /** Trả null khi phản hồi không phải JSON, ví dụ trang lỗi 502 của Nginx. */
@@ -83,6 +101,14 @@ async function readJson(response) {
   } catch {
     return null;
   }
+}
+
+function networkError() {
+  return new ApiError({
+    status: 0,
+    code: 'NETWORK',
+    message: 'Không kết nối được máy chủ, hãy kiểm tra mạng rồi thử lại',
+  });
 }
 
 function toApiError(response, result) {

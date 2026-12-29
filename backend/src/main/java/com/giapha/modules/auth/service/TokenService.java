@@ -1,5 +1,7 @@
 package com.giapha.modules.auth.service;
 
+import com.giapha.common.exception.ApiException;
+import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.JwtService;
 import com.giapha.modules.auth.api.ConfigQuery;
 import com.giapha.modules.auth.dto.TokenResponse;
@@ -14,14 +16,16 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Cấp access token và refresh token. */
+/** Cấp, dùng và thu hồi token của các phiên đăng nhập. */
 @Service
 public class TokenService {
 
@@ -55,6 +59,27 @@ public class TokenService {
         UserSummary summary = new UserSummary(user.getId(), user.getEmail(), user.getFullName(),
                 roles.stream().sorted().toList());
         return new TokenResponse(accessToken, refreshToken, summary);
+    }
+
+    /**
+     * Dùng refresh token để làm mới phiên. Token chỉ dùng được một lần nên bị thu hồi ngay (FR-03).
+     *
+     * @return tài khoản sở hữu phiên; ném AUTH_002 khi token không tồn tại, hết hạn hoặc đã dùng
+     */
+    @Transactional
+    public UUID consume(String refreshToken) {
+        Instant now = clock.instant();
+        return refreshTokenRepository.findByTokenHash(sha256(refreshToken))
+                .filter(session -> session.isUsable(now))
+                .filter(session -> refreshTokenRepository.revokeIfActive(session.getId(), now) == 1)
+                .map(RefreshToken::getUserId)
+                .orElseThrow(() -> new ApiException(ErrorCode.AUTH_002));
+    }
+
+    /** Kết thúc một phiên; không báo lỗi khi phiên đã kết thúc từ trước. */
+    @Transactional
+    public void revoke(UUID sessionId) {
+        refreshTokenRepository.revokeIfActive(sessionId, clock.instant());
     }
 
     private String newRefreshToken() {
