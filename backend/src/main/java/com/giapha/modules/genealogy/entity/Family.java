@@ -18,6 +18,19 @@ public class Family extends BaseEntity {
     protected Family() {
     }
 
+    public Family(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void describe(String description) {
+        this.description = description;
+    }
+
     public String getName() {
         return name;
     }

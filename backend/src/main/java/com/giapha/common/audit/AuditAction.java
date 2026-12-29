@@ -16,5 +16,10 @@ public enum AuditAction {
     USER_LOCKED,
     USER_UNLOCKED,
     ROLE_CHANGED,
-    CONFIG_CHANGED
+    CONFIG_CHANGED,
+
+    // Dòng họ
+    FAMILY_CREATED,
+    FAMILY_UPDATED,
+    FAMILY_DELETED
 }
