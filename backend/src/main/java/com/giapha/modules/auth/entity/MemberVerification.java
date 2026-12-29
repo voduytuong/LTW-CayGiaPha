@@ -32,6 +32,15 @@ public class MemberVerification extends BaseEntity {
     protected MemberVerification() {
     }
 
+    public static MemberVerification familyHead(UUID userId, UUID familyId) {
+        MemberVerification m = new MemberVerification();
+        m.userId = userId;
+        m.familyId = familyId;
+        m.role = MemberRole.BRANCH_ADMIN;
+        m.status = "APPROVED";
+        return m;
+    }
+
     public UUID getFamilyId() {
         return familyId;
     }
