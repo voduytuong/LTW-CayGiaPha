@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
-/** Là lớp thường để phân biệt "không gửi" (giữ nguyên) với "gửi null" (bỏ chi cha, bỏ trưởng chi). */
+/** Là lớp thường để phân biệt "không gửi" (giữ nguyên) với "gửi null" (bỏ chi cha, trưởng chi, mô tả). */
 public class BranchUpdateRequest {
 
     @Pattern(regexp = "(?s).*\\S.*", message = "Nhập tên chi")
@@ -18,6 +18,7 @@ public class BranchUpdateRequest {
     private UUID headPersonId;
     private boolean parentBranchIdSet;
     private boolean headPersonIdSet;
+    private boolean descriptionSet;
 
     public String getName() {
         return name;
@@ -33,6 +34,7 @@ public class BranchUpdateRequest {
 
     public void setDescription(String description) {
         this.description = description;
+        this.descriptionSet = true;
     }
 
     public UUID getParentBranchId() {
@@ -59,5 +61,9 @@ public class BranchUpdateRequest {
 
     public boolean isHeadPersonIdSet() {
         return headPersonIdSet;
+    }
+
+    public boolean isDescriptionSet() {
+        return descriptionSet;
     }
 }

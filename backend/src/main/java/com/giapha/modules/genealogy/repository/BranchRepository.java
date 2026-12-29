@@ -13,6 +13,10 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
 
     List<Branch> findByFamilyIdAndDeletedAtIsNull(UUID familyId);
 
+    /** Chỉ lấy mã dòng họ, không nạp chi vào Hibernate, để khóa dòng họ trước rồi mới đọc chi. */
+    @Query("select b.familyId from Branch b where b.id = :id and b.deletedAt is null")
+    Optional<UUID> findFamilyId(UUID id);
+
     @Query(value = "select count(*) from person where branch_id = :branchId and deleted_at is null",
             nativeQuery = true)
     long countPersons(UUID branchId);

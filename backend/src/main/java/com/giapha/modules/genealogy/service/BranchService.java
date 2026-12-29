@@ -14,9 +14,11 @@ import com.giapha.modules.genealogy.entity.Branch;
 import com.giapha.modules.genealogy.repository.BranchRepository;
 import com.giapha.modules.genealogy.repository.FamilyRepository;
 import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -47,6 +49,7 @@ public class BranchService implements BranchQuery {
         requireFamily(familyId);
         guard.requireMember(familyId);
         return branchRepository.findByFamilyIdAndDeletedAtIsNull(familyId).stream()
+                .sorted(Comparator.comparing(Branch::getCreatedAt).thenComparing(Branch::getName))
                 .map(this::toResponse)
                 .toList();
     }
@@ -60,9 +63,8 @@ public class BranchService implements BranchQuery {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public BranchResponse create(UUID familyId, BranchRequest request) {
-        requireFamily(familyId);
+        lockFamily(familyId);
         guard.requireManager(familyId, request.parentBranchId());
-        familyRepository.lockById(familyId);
         requireParent(familyId, request.parentBranchId());
         requirePerson(familyId, request.originPersonId());
         requirePerson(familyId, request.headPersonId());
@@ -75,12 +77,12 @@ public class BranchService implements BranchQuery {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public BranchResponse update(UUID branchId, BranchUpdateRequest request) {
-        Branch branch = find(branchId);
+        Branch branch = lockAndFind(branchId);
         UUID familyId = branch.getFamilyId();
         guard.requireManager(familyId, branchId);
-        familyRepository.lockById(familyId);
-        if (request.isParentBranchIdSet()) {
-            UUID parentId = request.getParentBranchId();
+        UUID parentId = request.getParentBranchId();
+        // Biểu mẫu có thể gửi lại chi cha đang có; chỉ kiểm quyền với chi cha khi thật sự đổi.
+        if (request.isParentBranchIdSet() && !Objects.equals(parentId, branch.getParentBranchId())) {
             guard.requireManager(familyId, parentId);
             requireParent(familyId, parentId);
             if (parentId != null && getSubtreeIds(branchId).contains(parentId)) {
@@ -95,7 +97,7 @@ public class BranchService implements BranchQuery {
             requirePerson(familyId, request.getHeadPersonId());
             branch.assignHead(request.getHeadPersonId());
         }
-        if (request.getDescription() != null) {
+        if (request.isDescriptionSet()) {
             branch.describe(blankToNull(request.getDescription()));
         }
         Branch saved = branchRepository.saveAndFlush(branch);
@@ -106,9 +108,8 @@ public class BranchService implements BranchQuery {
     /** Không xóa chi còn chi con, người trên cây hoặc tài khoản (FR-18). */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void delete(UUID branchId) {
-        Branch branch = find(branchId);
+        Branch branch = lockAndFind(branchId);
         guard.requireManager(branch.getFamilyId(), branchId);
-        familyRepository.lockById(branch.getFamilyId());
         if (getSubtreeIds(branchId).size() > 1
                 || branchRepository.countPersons(branchId) > 0
                 || memberships.hasActiveBranchMembers(branchId)) {
@@ -157,6 +158,20 @@ public class BranchService implements BranchQuery {
 
     private String personName(UUID personId) {
         return personId == null ? null : branchRepository.findPersonName(personId).orElse(null);
+    }
+
+    /**
+     * Khóa dòng họ rồi mới đọc chi. PermissionGuard và getSubtreeIds nạp cả cây chi, nếu nạp trước khi khóa thì
+     * Hibernate dùng lại bản cũ đó và không thấy thay đổi của yêu cầu vừa xong trước.
+     */
+    private Branch lockAndFind(UUID branchId) {
+        lockFamily(branchRepository.findFamilyId(branchId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001)));
+        return find(branchId);
+    }
+
+    private void lockFamily(UUID familyId) {
+        familyRepository.lockById(familyId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
     }
 
     private void requireFamily(UUID familyId) {
