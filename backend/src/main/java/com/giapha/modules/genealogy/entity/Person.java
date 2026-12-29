@@ -24,8 +24,9 @@ public class Person extends BaseEntity {
     private LocalDate birthDate;
     private Short birthYear;
 
-    // Chỉ để lọc đúng quyền trước khi phân trang, không tạo thêm cột trong V2.
-    @org.hibernate.annotations.Formula("date_add(coalesce(birth_date, str_to_date(concat(birth_year, '-12-31'), '%Y-%m-%d')), interval 16 year)")
+    // Chỉ để lọc đúng quyền trước khi phân trang, không tạo thêm cột trong V2. Năm dưới 1000 tính như năm 1000,
+    // vì str_to_date đọc năm 2 chữ số thành 20xx.
+    @org.hibernate.annotations.Formula("date_add(coalesce(birth_date, str_to_date(concat(greatest(birth_year, 1000), '-12-31'), '%Y-%m-%d')), interval 16 year)")
     private LocalDate sixteenthBirthday;
     private String birthplace;
     @Column(length = 100)

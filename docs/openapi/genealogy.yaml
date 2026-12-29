@@ -988,6 +988,7 @@ paths:
       operationId: deletePerson
       summary: FR-24 · Xóa mềm
       description: UC20. Quản lý trong phạm vi. Chỉ ghi deleted_at sau khi gỡ hết quan hệ. Không xóa tài khoản.
+        Chi đang ghi người này là người lập chi hoặc người đứng đầu thì để trống mục đó.
       parameters:
       - name: id
         in: path

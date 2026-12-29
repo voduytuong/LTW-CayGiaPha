@@ -25,7 +25,13 @@ public record PersonRequest(
             @Max(value = 12, message = "Tháng âm từ 1 đến 12") Integer month,
             @NotNull(message = "Thiếu năm âm") @Min(value = 1800, message = "Năm âm từ 1800 đến 2199")
             @Max(value = 2199, message = "Năm âm từ 1800 đến 2199") Integer year,
-            @NotNull(message = "Cần xác định tháng nhuận") Boolean leap) {}
+            @NotNull(message = "Cần xác định tháng nhuận") Boolean leap) {
+
+        @JsonAnySetter
+        public void rejectUnknown(String field, Object value) {
+            throw new IllegalArgumentException("Trường không được phép trong ngày âm");
+        }
+    }
 
     @JsonAnySetter
     public void rejectUnknown(String field, Object value) {

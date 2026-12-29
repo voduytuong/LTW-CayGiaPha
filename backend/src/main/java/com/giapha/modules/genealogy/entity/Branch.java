@@ -53,6 +53,19 @@ public class Branch extends BaseEntity {
         this.headPersonId = headPersonId;
     }
 
+    /** Bỏ người lập chi, người đứng đầu nếu là người này. Trả về true khi chi có thay đổi. */
+    public boolean forgetPerson(UUID personId) {
+        boolean origin = personId.equals(originPersonId);
+        boolean head = personId.equals(headPersonId);
+        if (origin) {
+            originPersonId = null;
+        }
+        if (head) {
+            headPersonId = null;
+        }
+        return origin || head;
+    }
+
     public void describe(String description) {
         this.description = description;
     }

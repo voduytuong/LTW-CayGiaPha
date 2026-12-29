@@ -11,7 +11,9 @@ import com.giapha.modules.genealogy.dto.PersonFilter;
 import com.giapha.modules.genealogy.dto.PersonRequest;
 import com.giapha.modules.genealogy.dto.PersonUpdateRequest;
 import com.giapha.modules.genealogy.dto.PersonResponse;
+import com.giapha.modules.genealogy.entity.Branch;
 import com.giapha.modules.genealogy.entity.Person;
+import com.giapha.modules.genealogy.repository.BranchRepository;
 import com.giapha.modules.genealogy.repository.FamilyRepository;
 import com.giapha.modules.genealogy.repository.PersonRelations;
 import com.giapha.modules.genealogy.repository.PersonRepository;
@@ -35,6 +37,7 @@ public class PersonService {
     private final FamilyRepository families;
     private final PersonRelations relations;
     private final BranchQuery branches;
+    private final BranchRepository branchRepository;
     private final PermissionGuard guard;
     private final AuditLogger audit;
     private final PersonPrivacyPolicy privacy;
@@ -43,12 +46,14 @@ public class PersonService {
     private final Clock clock;
 
     public PersonService(PersonRepository people, FamilyRepository families, PersonRelations relations,
-                         BranchQuery branches, PermissionGuard guard, AuditLogger audit,
+                         BranchQuery branches, BranchRepository branchRepository,
+                         PermissionGuard guard, AuditLogger audit,
                          PersonPrivacyPolicy privacy, PersonAccess access, PersonDates dates, Clock clock) {
         this.people = people;
         this.families = families;
         this.relations = relations;
         this.branches = branches;
+        this.branchRepository = branchRepository;
         this.guard = guard;
         this.audit = audit;
         this.privacy = privacy;
@@ -114,6 +119,12 @@ public class PersonService {
         p.softDelete();
         people.saveAndFlush(p);
         audit.log(AuditAction.PERSON_DELETED, "PERSON", p.getId(), p.getFamilyId(), null);
+        // Chi không được trỏ tới người đã xóa (FR-18, FR-24).
+        for (Branch branch : branchRepository.findByFamilyIdAndDeletedAtIsNull(p.getFamilyId())) {
+            if (branch.forgetPerson(p.getId())) {
+                audit.log(AuditAction.BRANCH_UPDATED, "BRANCH", branch.getId(), p.getFamilyId(), null);
+            }
+        }
     }
 
     private PersonResponse write(Person p, PersonRequest request, AuditAction action) {
@@ -132,8 +143,9 @@ public class PersonService {
         if (request.avatarMediaId() != null && !request.avatarMediaId().equals(p.getAvatarMediaId())) {
             throw ApiException.invalidField("avatarMediaId", "Chưa hỗ trợ thay ảnh qua biểu mẫu này");
         }
-        p.edit(request.fullName(), request.gender(), birth.date(), birth.year(), request.birthplace(),
-                request.currentProvince(), request.currentAddress(), request.branchId(), p.getAvatarMediaId(), request.note());
+        p.edit(request.fullName(), request.gender(), birth.date(), birth.year(), blankToNull(request.birthplace()),
+                blankToNull(request.currentProvince()), blankToNull(request.currentAddress()), request.branchId(),
+                p.getAvatarMediaId(), blankToNull(request.note()));
         Person saved = people.saveAndFlush(p);
         audit.log(action, "PERSON", saved.getId(), saved.getFamilyId(), null);
         return response(saved);
@@ -142,6 +154,10 @@ public class PersonService {
     private PersonResponse response(Person p) {
         UUID family = p.getFamilyId();
         return privacy.project(family, List.of(p), access.scope(family, today()), relations.load(family)).get(0);
+    }
+
+    private static String blankToNull(String text) {
+        return text == null || text.isBlank() ? null : text;
     }
 
     private LocalDate today() {

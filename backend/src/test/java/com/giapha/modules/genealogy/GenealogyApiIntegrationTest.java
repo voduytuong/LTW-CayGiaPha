@@ -283,6 +283,64 @@ class GenealogyApiIntegrationTest {
         }
     }
 
+    @Test
+    void currentMarriageDecidesSpouseGeneration() throws Exception {
+        // Ly hôn người đời 2, nay là vợ người đời 3: tính theo hôn nhân hiện tại, không theo mã hôn nhân.
+        String root = create(DATA);
+        String second = create(DATA);
+        String third = create(DATA);
+        String wife = create(DATA);
+        parent(root, second, "FATHER");
+        parent(second, third, "FATHER");
+        marriage("00000000-0000-4000-8000-000000000000", second, wife, "DIVORCED");
+        marriage("ffffffff-ffff-4fff-8fff-ffffffffffff", third, wife, "MARRIED");
+        send(head, get(PERSON + wife), "").andExpect(jsonPath("$.data.generation").value(3));
+    }
+
+    private void marriage(String id, String person1, String person2, String status) {
+        db.update("insert into marriage(id,person1_id,person2_id,status,created_at,updated_at)"
+                + " values(?,?,?,?,now(),now())", id, person1, person2, status);
+    }
+
+    @Test
+    void blankOptionalTextIsNotStored() throws Exception {
+        String id = create(DATA.replace("Riêng tư", "   ").replace("Huế", "").replace("Nhà A", " "));
+        ResultActions detail = send(head, get(PERSON + id), "").andExpect(status().isOk());
+        for (String key : new String[]{"note", "birthplace", "currentAddress"}) {
+            detail.andExpect(jsonPath("$.data." + key).doesNotHaveJsonPath());
+        }
+    }
+
+    @Test
+    void unknownFieldInLunarDateIsRejected() throws Exception {
+        String lunar = "\"birthLunarDate\":{\"day\":1,\"month\":2,\"year\":2020,\"leap\":false%s}";
+        String person = "{\"fullName\":\"An\",\"gender\":\"MALE\"," + lunar + "}";
+        send(head, post(list), person.formatted("")).andExpect(status().isCreated());
+        send(head, post(list), person.formatted(",\"leapMonth\":true")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALID_001"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 50, 850})
+    void memberFindsAncestorBornBeforeYear1000(int year) throws Exception {
+        create("{\"fullName\":\"Tổ tiên\",\"gender\":\"MALE\",\"birthYear\":" + year + ",\"isDeceased\":true}");
+        send(member, get(list).param("isDeceased", "true"), "").andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void deletingBranchHeadLeavesNoPointerToDeletedPerson() throws Exception {
+        String branch = branch(family, null);
+        String untouched = branch(family, null);
+        String id = create(DATA);
+        db.update("update branch set head_person_id=?, origin_person_id=? where id=?", id, id, branch);
+        send(head, delete(PERSON + id), "").andExpect(status().isOk());
+        em.flush();
+        assertThat(db.queryForMap("select head_person_id, origin_person_id from branch where id=?", branch).values())
+                .containsOnlyNulls();
+        assertThat(db.queryForList("select target_id from audit_log where action='BRANCH_UPDATED' and family_id=?",
+                String.class, family.toString())).containsExactly(branch).doesNotContain(untouched);
+    }
+
     private String create(String json) throws Exception {
         return JsonPath.read(send(head, post(list), json).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(), "$.data.id");

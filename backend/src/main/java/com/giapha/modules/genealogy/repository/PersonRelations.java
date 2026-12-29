@@ -72,7 +72,8 @@ public class PersonRelations {
                 select a.id, a.full_name, b.id, b.full_name, m.id, m.status
                 from marriage m join person a on a.id=m.person1_id join person b on b.id=m.person2_id
                 where a.family_id=? and b.family_id=? and m.deleted_at is null
-                  and a.deleted_at is null and b.deleted_at is null order by m.id
+                  and a.deleted_at is null and b.deleted_at is null
+                order by field(m.status,'MARRIED','WIDOWED','DIVORCED'), m.id
                 """, rs -> {
             UUID a = UUID.fromString(rs.getString(1));
             UUID b = UUID.fromString(rs.getString(3));
@@ -93,7 +94,7 @@ public class PersonRelations {
         private final Map<UUID, UUID> spouses = new HashMap<>();
 
         private void rememberSpouse(UUID person, UUID candidate) {
-            // Các quan hệ cha mẹ đã được nạp trước. Ưu tiên người có gốc trong họ.
+            // Các quan hệ cha mẹ đã được nạp trước. Ưu tiên người có gốc trong họ, rồi tới hôn nhân hiện tại.
             spouses.merge(person, candidate, (old, next) ->
                     !parents.containsKey(old) && parents.containsKey(next) ? next : old);
         }
