@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,8 @@ class PostApiIntegrationTest {
     private MockMvc mvc;
     @Autowired
     private JdbcTemplate jdbc;
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void crudPostWithImageAndAuditLog_worksForOwnerAndBlocksUnauthorizedUsers() throws Exception {
@@ -184,6 +187,7 @@ class PostApiIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("NOT_FOUND_001"));
 
+        entityManager.flush();
         Integer auditCount = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM audit_log WHERE target_type = 'POST' AND target_id = ?"
                         + " AND action IN ('POST_CREATED', 'POST_UPDATED', 'POST_DELETED')",
