@@ -86,6 +86,8 @@ paths:
 
         status APPROVED và branchId null.
 
+        Quản trị viên tạo thì không thành Trưởng họ.
+
         '
       requestBody:
         required: true
@@ -2943,6 +2945,7 @@ components:
           maxLength: 150
         description:
           type: string
+          maxLength: 2000
           nullable: true
     Family:
       type: object
@@ -2990,6 +2993,7 @@ components:
           maxLength: 150
         description:
           type: string
+          maxLength: 2000
           nullable: true
     TreeNode:
       type: object
