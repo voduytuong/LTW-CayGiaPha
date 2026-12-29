@@ -2,8 +2,13 @@ package com.giapha.common.config;
 
 import com.giapha.common.security.JwtAuthenticationFilter;
 import com.giapha.common.security.JwtService;
+import com.giapha.common.security.RateLimitFilter;
+import com.giapha.common.security.RateLimiter;
 import com.giapha.common.security.SecurityErrorHandler;
+import com.giapha.common.web.ClientIpResolver;
 import com.giapha.modules.auth.api.UserQuery;
+import java.time.Clock;
+import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -29,10 +34,14 @@ public class SecurityConfig {
             "/api/v1/auth/password-resets"
     };
     private static final String[] PUBLIC_PATHS = {"/actuator/health", "/swagger/**"};
+    /** Cho mỗi địa chỉ IP. Cả nhà dùng chung một mạng nên không đặt thấp hơn (SRS-03). */
+    private static final int REFRESHES_PER_MINUTE = 30;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler,
-                                                   JwtService jwtService, UserQuery userQuery) throws Exception {
+                                                   JwtService jwtService, UserQuery userQuery,
+                                                   ClientIpResolver ipResolver, Clock clock) throws Exception {
+        RateLimiter refreshLimiter = new RateLimiter(REFRESHES_PER_MINUTE, Duration.ofMinutes(1), clock);
         return http
                 // Dùng Bearer token, không dùng cookie nên không cần CSRF và phiên phía máy chủ.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -44,6 +53,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
+                .addFilterBefore(new RateLimitFilter(refreshLimiter, ipResolver, errorHandler),
+                        UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userQuery),
                         UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(errors -> errors
