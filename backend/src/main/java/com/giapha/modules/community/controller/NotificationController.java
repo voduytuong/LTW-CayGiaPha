@@ -30,7 +30,8 @@ public class NotificationController {
     public PageResponse<NotificationResponse> listNotifications(
             @RequestParam(defaultValue = "false") boolean unreadOnly,
             @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "Số trang phải lớn hơn hoặc bằng 0") int page,
+            @Min(value = 0, message = "Số trang phải lớn hơn hoặc bằng 0")
+            @Max(value = 1_000_000, message = "Số trang quá lớn") int page,
             @RequestParam(defaultValue = "20")
             @Min(value = 1, message = "Kích thước trang tối thiểu là 1")
             @Max(value = 100, message = "Kích thước trang tối đa là 100") int size) {

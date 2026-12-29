@@ -118,6 +118,12 @@ class NotificationApiIntegrationTest {
         mvc.perform(get("/api/v1/notifications").param("size", "200").with(TestLogin.as(userA, "MEMBER")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALID_001"));
+
+        // Số trang quá lớn làm vị trí bắt đầu vượt kiểu int: trả 400, không phải 500.
+        mvc.perform(get("/api/v1/notifications").param("page", String.valueOf(Integer.MAX_VALUE)).param("size", "100")
+                        .with(TestLogin.as(userA, "MEMBER")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.details.page").exists());
     }
 
     private UUID insertFamily(String name) {
