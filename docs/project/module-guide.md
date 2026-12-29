@@ -43,6 +43,7 @@ ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(data));   // tạo
 - Tìm tên không dấu: lưu `TextNormalizer.toSearchName(fullName)` vào cột `search_name`, và chuẩn hóa từ khóa bằng đúng hàm đó.
 - Không ghi mật khẩu, token, mã đặt lại vào log hoặc `detail` của nhật ký.
 - Phía giao diện gọi API bằng `api.get`, `api.getPage`, `api.post`... trong `core/api.js`; cách dùng ghi ở đầu tệp.
+- Ảnh và tệp phải đăng nhập mới xem được nên không đặt thẳng vào `<img src>`: lấy bằng `api.getBlob(media.url)` rồi `URL.createObjectURL`.
 
 ## Chạy và kiểm thử trên máy
 
