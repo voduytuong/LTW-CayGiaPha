@@ -21,5 +21,9 @@ public enum AuditAction {
     // Dòng họ
     FAMILY_CREATED,
     FAMILY_UPDATED,
-    FAMILY_DELETED
+    FAMILY_DELETED,
+    // Chi họ
+    BRANCH_CREATED,
+    BRANCH_UPDATED,
+    BRANCH_DELETED
 }

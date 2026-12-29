@@ -13,4 +13,7 @@ public interface MembershipQuery {
 
     /** Dòng họ còn tài khoản đang chờ duyệt hoặc đã được duyệt. */
     boolean hasActiveMembers(UUID familyId);
+
+    /** Chi còn tài khoản đang chờ duyệt hoặc đã được duyệt. */
+    boolean hasActiveBranchMembers(UUID branchId);
 }

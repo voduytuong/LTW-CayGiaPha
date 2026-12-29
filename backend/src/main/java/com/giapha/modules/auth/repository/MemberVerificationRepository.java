@@ -25,4 +25,8 @@ public interface MemberVerificationRepository extends JpaRepository<MemberVerifi
     @Query("select count(m) > 0 from MemberVerification m "
             + "where m.familyId = :familyId and m.status in ('PENDING', 'APPROVED') and m.deletedAt is null")
     boolean existsActiveByFamilyId(UUID familyId);
+
+    @Query("select count(m) > 0 from MemberVerification m "
+            + "where m.branchId = :branchId and m.status in ('PENDING', 'APPROVED') and m.deletedAt is null")
+    boolean existsActiveByBranchId(UUID branchId);
 }
