@@ -1,0 +1,319 @@
+/* Khung dùng chung, đi cùng layout.js. Mốc màn hình theo SRS Bảng 4.4. */
+:root {
+  --mobile-nav-height: 72px;
+}
+
+/* Header dùng chung */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 64px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.app-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  color: var(--surface);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.header-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--surface);
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.header-action:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.app-header :focus-visible {
+  outline-color: var(--accent);
+}
+
+.app-header .account-menu :focus-visible {
+  outline-color: var(--primary);
+}
+
+/* Số thông báo chưa đọc */
+.notification-badge {
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--text);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Menu tài khoản */
+.account {
+  position: relative;
+}
+
+.account-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 200;
+  min-width: 208px;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.account-menu .sidebar-link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu .sidebar-link:hover {
+  background: var(--background);
+}
+
+/* Khung nội dung */
+.app-layout {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: calc(100vh - 64px);
+}
+
+/* Sidebar */
+.app-sidebar {
+  background: var(--surface);
+  padding: var(--space-2);
+  border-right: 1px solid #ddd;
+}
+
+.sidebar-title {
+  color: var(--secondary);
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar-link:hover {
+  background: var(--background);
+}
+
+.sidebar-link.active {
+  background: var(--primary);
+  color: var(--surface);
+}
+
+/* Nội dung chính */
+.app-content {
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+/* :where để trang đặt được chiều rộng riêng */
+:where(.app-content > main:not(.full-width)) {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+/* Footer, chỉ ở trang công khai */
+.app-footer {
+  padding: var(--space-2);
+  background: var(--secondary);
+  color: var(--surface);
+  text-align: center;
+}
+
+.app-footer a {
+  color: var(--surface);
+}
+
+/* Chỉ hiện trên điện thoại */
+.menu-toggle,
+.mobile-nav {
+  display: none;
+}
+
+/* Máy tính bảng: thanh bên chỉ còn biểu tượng, chữ vẫn đọc được bằng trình đọc màn hình */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-layout {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .app-sidebar {
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .sidebar-title {
+    display: none;
+  }
+
+  .sidebar-nav .sidebar-link {
+    justify-content: center;
+  }
+
+  .sidebar-nav .link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Điện thoại: thanh trên một hàng, thanh đáy 5 mục */
+@media (max-width: 767px) {
+  .app-header {
+    padding: var(--space-1);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    min-width: var(--touch-target);
+    font-size: 24px;
+  }
+
+  .app-logo {
+    margin-right: auto;
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  /* Trang công khai: hai nút chỉ còn chữ cho vừa một hàng */
+  .app-header-public .header-action {
+    white-space: nowrap;
+  }
+
+  .app-header-public .header-action .lucide {
+    display: none;
+  }
+
+  /* Chuông, tài khoản chỉ còn biểu tượng, số chưa đọc nằm ở góc chuông */
+  .has-mobile-nav .header-actions .header-action {
+    min-width: var(--touch-target);
+  }
+
+  .has-mobile-nav .notification-badge {
+    position: absolute;
+    top: 0;
+    left: 22px;
+    line-height: 20px;
+  }
+
+  .has-mobile-nav .header-actions .header-action .link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-layout {
+    display: block;
+  }
+
+  .app-sidebar {
+    display: none;
+    border-right: 0;
+  }
+
+  .app-sidebar.is-open {
+    display: block;
+  }
+
+  .app-content {
+    padding: var(--space-2);
+  }
+
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: var(--mobile-nav-height);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    z-index: 100;
+  }
+
+  .mobile-nav .sidebar-link,
+  .mobile-nav .btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border-radius: 0;
+    font-size: var(--font-size-small);
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .mobile-nav .btn {
+    background: transparent;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .has-mobile-nav {
+    padding-bottom: calc(var(--mobile-nav-height) + var(--space-3));
+  }
+
+  /* Toast nằm trên thanh đáy, không che nút */
+  .has-mobile-nav .toast-container {
+    bottom: calc(var(--mobile-nav-height) + var(--space-2));
+  }
+}
