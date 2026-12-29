@@ -287,3 +287,16 @@ docker compose up -d --build
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): quy ước làm việc của nhóm (đặt tên, nhánh, commit, Pull Request); đọc trước khi mở PR đầu tiên.
 
 Các tệp mã trong `frontend/`, `backend/`, `db/` hiện là khung rỗng; chức năng được bổ sung từ Sprint 2 theo bảng phân công. Tên bảng, API, mã FR và mã lỗi lấy theo Tài liệu đặc tả yêu cầu (SRS) bản Backend Java Spring Boot.
+
+## Tài khoản mẫu
+
+Tạo bởi `db/migration/R__seed_demo.sql`. Mật khẩu gửi riêng trong nhóm.
+
+| Email | Vai trò |
+|---|---|
+| `truongho@example.com` | Trưởng họ |
+| `truongchi@example.com` | Trưởng chi |
+| `thanhvien@example.com` | Thành viên |
+| `truongho.b@example.com` | Trưởng họ thứ hai |
+| `choduyet@example.com` | Đang chờ duyệt |
+| `chuavao@example.com` | Chưa vào dòng họ |
