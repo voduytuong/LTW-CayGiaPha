@@ -23,10 +23,14 @@ public class LunarCalendar {
 
     private final Map<Integer, List<Month>> cache = new ConcurrentHashMap<>();
 
+    /**
+     * Ném IllegalArgumentException nếu ngày thuộc năm âm ngoài khoảng hỗ trợ. Khoảng tính theo năm âm, từ Tết 1800
+     * đến hết tháng Chạp 2199, nên ngày nào đổi được sang âm thì cũng đổi ngược lại được.
+     */
     public LunarDate solarToLunar(LocalDate solar) {
-        checkYear(solar.getYear());
         long jdn = solar.toEpochDay() + JDN_OF_EPOCH;
-        for (int year = solar.getYear(); year >= solar.getYear() - 1; year--) {
+        int firstYear = Math.max(solar.getYear() - 1, MIN_YEAR);
+        for (int year = Math.min(solar.getYear(), MAX_YEAR); year >= firstYear; year--) {
             for (Month m : months(year)) {
                 if (jdn >= m.firstDay() && jdn < m.firstDay() + m.length()) {
                     int day = (int) (jdn - m.firstDay()) + 1;
@@ -34,7 +38,7 @@ public class LunarCalendar {
                 }
             }
         }
-        throw new IllegalStateException("Không đổi được ngày " + solar);
+        throw outOfRange();
     }
 
     /** Ném IllegalArgumentException nếu ngày âm không tồn tại, không tự đổi sang ngày khác. */
@@ -63,9 +67,13 @@ public class LunarCalendar {
 
     private static void checkYear(int year) {
         if (year < MIN_YEAR || year > MAX_YEAR) {
-            throw new IllegalArgumentException(
-                    "Chỉ đổi được từ năm " + MIN_YEAR + " đến " + MAX_YEAR);
+            throw outOfRange();
         }
+    }
+
+    private static IllegalArgumentException outOfRange() {
+        return new IllegalArgumentException(
+                "Chỉ đổi được từ năm âm " + MIN_YEAR + " đến " + MAX_YEAR);
     }
 
     /** Các tháng của một năm âm: ghép từ hai chu kỳ tháng 11 âm liên tiếp. */

@@ -59,4 +59,24 @@ class LunarCalendarTest {
         assertThrows(IllegalArgumentException.class,
                 () -> calendar.solarToLunar(LocalDate.of(1799, 12, 31)));
     }
+
+    @Test
+    void doiNguocDuocMoiNgayTrongKhoangHoTro() {
+        LocalDate first = calendar.lunarToSolar(new LunarDate(1, 1, 1800, false));
+        int length = calendar.monthLength(2199, 12, false);
+        LunarDate lastLunar = new LunarDate(length, 12, 2199, false);
+        LocalDate last = calendar.lunarToSolar(lastLunar);
+
+        assertEquals(LocalDate.of(1800, 1, 25), first);
+        assertEquals(new LunarDate(1, 1, 1800, false), calendar.solarToLunar(first));
+        assertEquals(lastLunar, calendar.solarToLunar(last));
+
+        // Trước Tết 1800 là năm âm 1799, sau tháng Chạp 2199 là năm âm 2200: ngoài khoảng ở cả hai chiều
+        assertThrows(IllegalArgumentException.class,
+                () -> calendar.solarToLunar(first.minusDays(1)));
+        assertThrows(IllegalArgumentException.class,
+                () -> calendar.solarToLunar(last.plusDays(1)));
+        assertThrows(IllegalArgumentException.class,
+                () -> calendar.solarToLunar(LocalDate.MAX));
+    }
 }
