@@ -11,6 +11,8 @@ import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -86,7 +88,7 @@ class GenealogyApiIntegrationTest {
         send(manager, get(PERSON + outside), "").andExpect(jsonPath("$.data.note").doesNotHaveJsonPath());
         forbidden(send(manager, put(PERSON + outside), in(a)));
         forbidden(send(manager, put(PERSON + inside), in(b)));
-        forbidden(send(manager, put(PERSON + inside), DATA));
+        forbidden(send(manager, put(PERSON + inside), DATA.replace("{", "{\"branchId\":null,")));
         forbidden(send(manager, put(PERSON + none), in(a)));
         forbidden(send(manager, post(list), DATA));
         send(head, post(list), in(foreign)).andExpect(status().isNotFound());
@@ -218,6 +220,67 @@ class GenealogyApiIntegrationTest {
         send(head, get(list), "").andExpect(jsonPath("$.totalElements").value(1));
         send(outsider, get(PERSON + child), "").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("PERM_001"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"WIDOWED", "DIVORCED"})
+    void spouseAndChildKeepGeneration(String status) throws Exception {
+        String mother = create(DATA);
+        for (int i = 0; i < 3; i++) {
+            String next = create(DATA);
+            parent(mother, next, "MOTHER");
+            mother = next;
+        }
+        String father = create(DATA);
+        String child = create(DATA);
+        String otherSpouse = create(DATA);
+        if (status.equals("WIDOWED")) {
+            db.update("update person set is_deceased=true where id=?", father);
+        }
+        db.update("insert into marriage(id,person1_id,person2_id,status,created_at,updated_at)"
+                + " values(uuid(),?,?,?,now(),now()),(uuid(),?,?,'DIVORCED',now(),now())",
+                mother, father, status, father, otherSpouse);
+        parent(father, child, "FATHER");
+        parent(mother, child, "MOTHER");
+        send(head, get(PERSON + father), "").andExpect(jsonPath("$.data.generation").value(4));
+        send(head, get(PERSON + child), "").andExpect(jsonPath("$.data.generation").value(5));
+        send(head, get(list).param("generation", "5"), "").andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(child));
+    }
+
+    private void parent(String parent, String child, String role) {
+        db.update("insert into parent_child(id,parent_id,child_id,parent_role,created_at,updated_at)"
+                + " values(uuid(),?,?,?,now(),now())", parent, child, role);
+    }
+
+    @Test
+    void missingBranchKeepsAssignmentAndExplicitNullClearsIt() throws Exception {
+        String a = branch(family, null);
+        String id = create(in(a));
+        String own = create(in(a));
+        db.update("update person set user_id=? where id=?", member.toString(), own);
+        String fourFields = """
+                {"fullName":"Lâm An","gender":"FEMALE","birthDate":"1996-01-18","currentProvince":"Đà Nẵng"}
+                """;
+        send(member, put(PERSON + own), fourFields).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.branchId").value(a));
+        send(head, put(PERSON + id), fourFields).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.branchId").value(a));
+        send(head, put(PERSON + id), DATA.replace("{", "{\"branchId\":null,")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.branchId").doesNotHaveJsonPath());
+        assertThat(db.queryForObject("select branch_id from person where id=?", String.class, id)).isNull();
+    }
+
+    @Test
+    void rejectLongNoteBeforeDatabaseWrite() throws Exception {
+        String id = create(DATA.replace("Riêng tư", "Đ".repeat(2000)));
+        for (int count : new int[]{2001, 70000}) {
+            String payload = DATA.replace("Riêng tư", "Đ".repeat(count));
+            send(head, post(list), payload).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.code").value("VALID_001"));
+            send(head, put(PERSON + id), payload).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.code").value("VALID_001"));
+        }
     }
 
     private String create(String json) throws Exception {

@@ -4,6 +4,7 @@ import com.giapha.common.web.ApiResponse;
 import com.giapha.common.web.PageResponse;
 import com.giapha.modules.genealogy.dto.PersonFilter;
 import com.giapha.modules.genealogy.dto.PersonRequest;
+import com.giapha.modules.genealogy.dto.PersonUpdateRequest;
 import com.giapha.modules.genealogy.dto.PersonResponse;
 import com.giapha.modules.genealogy.service.PersonService;
 import jakarta.validation.Valid;
@@ -42,7 +43,7 @@ public class PersonController {
     }
 
     @PutMapping("/persons/{id}")
-    public ApiResponse<PersonResponse> updatePerson(@PathVariable UUID id, @Valid @RequestBody PersonRequest request) {
+    public ApiResponse<PersonResponse> updatePerson(@PathVariable UUID id, @Valid @RequestBody PersonUpdateRequest request) {
         return ApiResponse.ok(service.update(id, request));
     }
 

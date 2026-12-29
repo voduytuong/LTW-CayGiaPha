@@ -15,7 +15,8 @@ public record PersonRequest(
         @Size(max = 255, message = "Nơi sinh tối đa 255 ký tự") String birthplace,
         @Size(max = 100, message = "Tỉnh thành tối đa 100 ký tự") String currentProvince,
         @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự") String currentAddress,
-        UUID branchId, UUID avatarMediaId, String note, Boolean isDeceased) {
+        UUID branchId, UUID avatarMediaId,
+        @Size(max = 2000, message = "Ghi chú tối đa 2000 ký tự") String note, Boolean isDeceased) {
 
     public record Lunar(
             @NotNull(message = "Thiếu ngày âm") @Min(value = 1, message = "Ngày âm từ 1 đến 30")

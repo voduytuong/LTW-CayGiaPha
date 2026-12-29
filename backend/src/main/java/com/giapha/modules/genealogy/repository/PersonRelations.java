@@ -80,10 +80,9 @@ public class PersonRelations {
             String status = rs.getString(6);
             graph.add(a, new Related(b, rs.getString(4), "Vợ/chồng", marriage, status));
             graph.add(b, new Related(a, rs.getString(2), "Vợ/chồng", marriage, status));
-            if ("MARRIED".equals(status)) {
-                graph.spouses.put(a, b);
-                graph.spouses.put(b, a);
-            }
+            // FR-31: dâu, rể giữ đời cả khi góa hoặc ly hôn.
+            graph.rememberSpouse(a, b);
+            graph.rememberSpouse(b, a);
         }, family, family);
         return graph;
     }
@@ -92,6 +91,12 @@ public class PersonRelations {
         private final Map<UUID, List<Related>> links = new HashMap<>();
         private final Map<UUID, UUID> parents = new LinkedHashMap<>();
         private final Map<UUID, UUID> spouses = new HashMap<>();
+
+        private void rememberSpouse(UUID person, UUID candidate) {
+            // Các quan hệ cha mẹ đã được nạp trước. Ưu tiên người có gốc trong họ.
+            spouses.merge(person, candidate, (old, next) ->
+                    !parents.containsKey(old) && parents.containsKey(next) ? next : old);
+        }
 
         private void add(UUID id, Related related) {
             links.computeIfAbsent(id, ignored -> new ArrayList<>()).add(related);

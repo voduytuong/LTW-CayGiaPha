@@ -9,6 +9,7 @@ import com.giapha.common.security.PermissionGuard;
 import com.giapha.modules.genealogy.api.BranchQuery;
 import com.giapha.modules.genealogy.dto.PersonFilter;
 import com.giapha.modules.genealogy.dto.PersonRequest;
+import com.giapha.modules.genealogy.dto.PersonUpdateRequest;
 import com.giapha.modules.genealogy.dto.PersonResponse;
 import com.giapha.modules.genealogy.entity.Person;
 import com.giapha.modules.genealogy.repository.FamilyRepository;
@@ -84,8 +85,9 @@ public class PersonService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public PersonResponse update(UUID id, PersonRequest request) {
+    public PersonResponse update(UUID id, PersonUpdateRequest update) {
         Person p = lockAndFind(id);
+        PersonRequest request = update.resolve(p.getBranchId());
         UUID family = p.getFamilyId();
         guard.requireMember(family);
         // FR-23: quản lý không sửa thay chính chủ. Chuyển chi luôn cần quyền ở cả hai đầu.
@@ -97,9 +99,6 @@ public class PersonService {
         if (moving) {
             checkBranch(family, request.branchId());
             guard.requireManager(family, request.branchId());
-        }
-        if (request.isDeceased() != null) {
-            throw ApiException.invalidField("isDeceased", "Không đổi tình trạng mất khi sửa thông tin cá nhân");
         }
         return write(p, request, AuditAction.PERSON_UPDATED);
     }
