@@ -882,14 +882,14 @@ paths:
       description: |
         FR-87, UC29. Các khóa được tạo sẵn bằng migration, không phân trang.
 
-        | Khóa | Kiểu | Mặc định |
-        |---|---|---|
-        | `app.name` | STRING | Cây gia phả |
-        | `upload.max_image_mb` | INTEGER | 5 |
-        | `upload.allowed_image_types` | STRING | jpg,png,webp |
-        | `membership.approval_mode` | STRING | MANUAL |
-        | `auth.access_token_minutes` | INTEGER | 15 |
-        | `auth.refresh_token_days` | INTEGER | 7 |
+        | Khóa | Kiểu | Mặc định | Giá trị cho phép |
+        |---|---|---|---|
+        | `app.name` | STRING | Cây gia phả | 1 đến 100 ký tự (SRS-41) |
+        | `upload.max_image_mb` | INTEGER | 5 | 1 đến 5 |
+        | `upload.allowed_image_types` | STRING | jpg,png,webp | Một hoặc nhiều trong jpg, png, webp, cách nhau bằng dấu phẩy |
+        | `membership.approval_mode` | STRING | MANUAL | MANUAL, FAMILY_HEAD_ONLY |
+        | `auth.access_token_minutes` | INTEGER | 15 | 1 đến 60 (SRS-41) |
+        | `auth.refresh_token_days` | INTEGER | 7 | 1 đến 30 (SRS-41) |
 
         `membership.approval_mode` chỉ nhận hai giá trị (SRS-09):
 
@@ -922,7 +922,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/ConfigListResult' }
         '400':
-          description: Khóa không có sẵn hoặc giá trị sai kiểu
+          description: Khóa không có sẵn, giá trị sai kiểu hoặc ngoài khoảng cho phép
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorEnvelope' }
