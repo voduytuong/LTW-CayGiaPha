@@ -1,29 +1,66 @@
 .family-page {
   max-width: 64rem;
   margin: 0 auto;
-  padding: 1rem;
 }
-.family-page form,
-.family-page label {
+.family-page [hidden] {
+  display: none;
+}
+.family-page .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.family-page .tabs [aria-current] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+/* minmax(0, ...) để tên chi dài trong ô chọn không đẩy trang rộng hơn màn hình */
+.family-page .family-top {
   display: grid;
-  gap: 0.5rem;
-}
-.family-page :is(input, textarea) {
-  min-height: 44px;
-  font: inherit;
-  padding: 0.5rem;
-  box-sizing: border-box;
-}
-.family-page button {
-  min-height: 44px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-2);
+  align-items: start;
+  margin-bottom: var(--space-3);
 }
 .family-page code {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background-color: var(--surface-soft);
   overflow-wrap: anywhere;
 }
-.family-page .scroll {
-  overflow-x: auto;
+.family-page #branch {
+  margin-bottom: var(--space-2);
 }
-.family-page :is(th, td) {
-  text-align: left;
-  padding: 0.5rem;
+.family-page td {
+  overflow-wrap: anywhere;
+}
+.family-page td .btn-group {
+  min-width: 12rem;
+}
+@media (max-width: 767px) {
+  .family-page .family-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .family-page thead {
+    display: none;
+  }
+  .family-page :is(tr, td) {
+    display: block;
+  }
+  .family-page tr {
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .family-page .table td {
+    padding: 4px var(--space-2);
+    border-bottom: none;
+  }
+  .family-page td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: bold;
+  }
 }

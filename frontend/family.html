@@ -7,31 +7,85 @@
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
     <link rel="stylesheet" href="assets/css/pages/family.css" />
+    <script src="assets/vendor/lucide/lucide.min.js"></script>
     <script type="module" src="assets/js/pages/family.js"></script>
   </head>
   <body>
     <main class="family-page">
+      <nav class="text-muted" aria-label="Đường dẫn">Trang chủ / Quản lý / Thông tin dòng họ</nav>
+      <h1>Thông tin dòng họ và chi họ</h1>
+      <ul class="tabs">
+        <li aria-current="page">Thông tin dòng họ</li>
+        <li>Duyệt gia nhập</li>
+        <li>Vai trò, trưởng chi</li>
+        <li>Báo cáo vi phạm</li>
+      </ul>
       <p id="status" role="status">Đang tải…</p>
       <div id="content" hidden>
-        <h1>Thông tin dòng họ và chi họ</h1>
-        <button type="button" disabled>+ Tạo chi</button>
-        <form id="family">
-          <h2>Dòng họ</h2>
-          <label>Tên dòng họ <input name="name" required maxlength="150" /></label>
-          <label>Mô tả <textarea name="description" rows="3"></textarea></label>
-          <button disabled>Lưu</button>
-        </form>
-        <section>
-          <h2>Mã dòng họ</h2>
-          <p>Gửi mã này cho người thân để xin gia nhập.</p>
-          <p><code id="code"></code></p>
-          <button type="button" id="copy">Sao chép mã</button>
-          <button type="button" id="copy-link">Sao chép đường dẫn mời</button>
-        </section>
+        <div class="family-top">
+          <form id="family" class="card">
+            <h2 class="card-title">Dòng họ</h2>
+            <label class="form-group">
+              <span class="form-label">Tên dòng họ</span>
+              <input name="name" class="form-control" required maxlength="150" />
+              <small class="form-error error" data-for="name" role="alert"></small>
+            </label>
+            <label class="form-group">
+              <span class="form-label">Mô tả</span>
+              <textarea
+                name="description"
+                class="form-control"
+                rows="3"
+                maxlength="2000"
+              ></textarea>
+              <small class="form-error error" data-for="description" role="alert"></small>
+            </label>
+            <button class="btn btn-primary">Lưu</button>
+          </form>
+          <section class="card">
+            <h2 class="card-title">Mã dòng họ</h2>
+            <p>Gửi mã này cho người thân để xin gia nhập.</p>
+            <p><code id="code"></code></p>
+            <div class="btn-group">
+              <button type="button" id="copy" class="btn btn-outline">Sao chép mã</button>
+              <button type="button" id="copy-link" class="btn btn-outline">
+                Sao chép đường dẫn mời
+              </button>
+            </div>
+          </section>
+        </div>
         <h2 id="count"></h2>
-        <div class="scroll">
-          <table>
+        <form id="branch" class="card">
+          <label class="form-group">
+            <span class="form-label" id="branch-title">Tạo chi</span>
+            <input
+              name="name"
+              class="form-control"
+              required
+              maxlength="150"
+              placeholder="Tên chi"
+            />
+            <small class="form-error error" data-for="name" role="alert"></small>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Chi cha</span>
+            <select name="parentBranchId" class="form-control"></select>
+            <small class="form-error error" data-for="parentBranchId" role="alert"></small>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Mô tả</span>
+            <textarea name="description" class="form-control" rows="2" maxlength="2000"></textarea>
+            <small class="form-error error" data-for="description" role="alert"></small>
+          </label>
+          <div class="btn-group">
+            <button class="btn btn-primary">Lưu chi</button>
+            <button type="reset" class="btn btn-outline">Hủy</button>
+          </div>
+        </form>
+        <div class="table-wrapper">
+          <table class="table">
             <thead>
               <tr>
                 <th>Tên chi</th>

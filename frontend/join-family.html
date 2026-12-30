@@ -15,31 +15,53 @@
       <h1>Bắt đầu</h1>
       <p>Bạn chưa thuộc dòng họ nào. Hãy tạo dòng họ mới hoặc xin gia nhập bằng mã.</p>
       <div class="cards">
-        <form id="join">
-          <h2>Xin gia nhập bằng mã</h2>
-          <label
-            >Mã dòng họ hoặc mã chi *
+        <form id="join" class="card">
+          <h2 class="card-title">Xin gia nhập bằng mã</h2>
+          <label class="form-group"
+            ><span class="form-label">Mã dòng họ hoặc mã chi *</span>
             <input
+              class="form-control"
               name="joinCode"
               required
               autocomplete="off"
               pattern="\s*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s*"
-              title="Mã gồm 36 ký tự, dạng 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64"
-          /></label>
-          <label
-            >Lời nhắn cho người duyệt <textarea name="message" rows="3" maxlength="255"></textarea>
+              title="Mã gồm 36 ký tự, dạng 7f3a9c2e-6b41-4d85-9a72-1c8e5b0f3d64" /><small
+              class="form-error error"
+              data-for="joinCode"
+              role="alert"
+            ></small
+          ></label>
+          <label class="form-group"
+            ><span class="form-label">Lời nhắn cho người duyệt</span>
+            <textarea class="form-control" name="message" rows="3" maxlength="255"></textarea
+            ><small class="form-error error" data-for="message" role="alert"></small>
           </label>
-          <button>Gửi yêu cầu</button>
+          <button class="btn btn-primary" disabled>Gửi yêu cầu</button>
+          <p>Chức năng xin gia nhập sẽ có ở tuần 3.</p>
         </form>
-        <form id="create">
-          <h2>Tạo dòng họ mới</h2>
+        <form id="create" class="card">
+          <h2 class="card-title">Tạo dòng họ mới</h2>
           <p>Bạn sẽ là Trưởng họ và nhận mã dòng họ để mời người thân.</p>
-          <label
-            >Tên dòng họ *
-            <input name="name" required maxlength="150" pattern=".*\S.*" title="Nhập tên dòng họ"
-          /></label>
-          <label>Mô tả, nguồn gốc <textarea name="description" rows="3"></textarea></label>
-          <button>Tạo dòng họ</button>
+          <label class="form-group"
+            ><span class="form-label">Tên dòng họ *</span>
+            <input
+              class="form-control"
+              name="name"
+              required
+              maxlength="150"
+              pattern=".*\S.*"
+              title="Nhập tên dòng họ" /><small
+              class="form-error error"
+              data-for="name"
+              role="alert"
+            ></small
+          ></label>
+          <label class="form-group"
+            ><span class="form-label">Mô tả, nguồn gốc</span>
+            <textarea class="form-control" name="description" maxlength="2000" rows="3"></textarea
+            ><small class="form-error error" data-for="description" role="alert"></small
+          ></label>
+          <button class="btn btn-primary">Tạo dòng họ</button>
         </form>
       </div>
       <p id="status" role="status"></p>
