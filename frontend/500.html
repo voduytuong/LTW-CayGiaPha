@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hệ thống đang gặp sự cố | Cây gia phả</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/pages/error.css" />
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script type="module" src="/assets/js/pages/500.js"></script>
+  </head>
+  <body>
+    <main class="error-page">
+      <svg viewBox="0 0 320 150" aria-hidden="true">
+        <path d="M160 52V60M60 98V76H140M180 76H260V98M160 92V98" />
+        <rect x="120" y="8" width="80" height="44" rx="6" />
+        <rect x="20" y="98" width="80" height="44" rx="6" />
+        <rect x="120" y="98" width="80" height="44" rx="6" />
+        <rect x="220" y="98" width="80" height="44" rx="6" />
+        <path class="focus" d="M152 68L168 84M168 68L152 84" />
+      </svg>
+      <p class="error-code">500</p>
+      <h1>Hệ thống đang gặp sự cố</h1>
+      <p>
+        Dữ liệu của bạn không bị ảnh hưởng. Hãy thử tải lại sau ít phút. Nếu vẫn lỗi, gửi thời điểm
+        gặp lỗi cho Quản trị viên.
+      </p>
+      <div class="error-actions">
+        <a class="btn btn-primary" href="/index.html">Về trang chủ</a>
+        <button type="button" class="btn btn-outline" id="reload">Tải lại trang</button>
+      </div>
+      <p class="error-time">Thời điểm: <time id="time"></time></p>
+    </main>
+  </body>
+</html>
