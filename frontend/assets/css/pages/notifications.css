@@ -55,7 +55,7 @@
   min-height: var(--touch-target);
   padding: 6px 16px;
   border-radius: 999px;
-  border: 1px solid #cfc4b2;
+  border: 1px solid var(--border-strong);
   background-color: var(--surface);
   color: var(--text);
   font: inherit;
@@ -87,7 +87,7 @@
   padding: var(--space-2) 20px;
   border-radius: var(--radius);
   background-color: var(--surface);
-  border: 1px solid #e5dccb;
+  border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
 
@@ -119,12 +119,12 @@
 }
 
 .notif-status-unread {
-  background-color: #faeae8;
+  background-color: var(--error-soft);
   color: var(--primary);
 }
 
 .notif-status-read {
-  background-color: #efe7d8;
+  background-color: var(--surface-soft);
   color: var(--muted);
 }
 
@@ -175,7 +175,7 @@
   padding: var(--space-3);
   border-radius: var(--radius);
   background-color: var(--surface);
-  border: 1px solid #e5dccb;
+  border: 1px solid var(--border);
   text-align: center;
   margin-bottom: var(--space-2);
 }
@@ -188,7 +188,12 @@
 .skeleton-row {
   height: 76px;
   border-radius: var(--radius);
-  background: linear-gradient(90deg, #efe7d8 25%, #f7f1e5 50%, #efe7d8 75%);
+  background: linear-gradient(
+    90deg,
+    var(--surface-soft) 25%,
+    var(--background) 50%,
+    var(--surface-soft) 75%
+  );
   margin-bottom: 10px;
 }
 

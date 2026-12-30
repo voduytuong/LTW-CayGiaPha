@@ -1,151 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng tin dòng họ – Website Cây Gia Phả</title>
-  <link rel="stylesheet" href="assets/css/tokens.css" />
-  <link rel="stylesheet" href="assets/css/base.css" />
-  <link rel="stylesheet" href="assets/css/components.css" />
-  <link rel="stylesheet" href="assets/css/pages/feed.css" />
-</head>
-<body class="page-feed">
-  <!-- Thanh điều hướng trên (sẽ thay bằng core/layout.js khi khung giao diện chung hợp nhất) -->
-  <header class="app-topbar" role="banner">
-    <div class="topbar-left">
-      <button type="button" id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Mở menu điều hướng" aria-expanded="false">
-        <span aria-hidden="true">&#9776;</span>
-      </button>
-      <a href="dashboard.html" class="brand-link">GIA PHẢ Nhóm 2</a>
-    </div>
-
-    <div class="topbar-center">
-      <label class="sr-only" for="globalSearch">Tìm thành viên trong họ</label>
-      <input id="globalSearch" type="search" class="topbar-search" placeholder="Tìm thành viên, bài viết..." />
-    </div>
-
-    <div class="topbar-right">
-      <a href="notifications.html" class="bell-link" id="navBellLink" aria-label="Thông báo cá nhân">
-        <span class="bell-icon" aria-hidden="true">&#128276;</span>
-        <span class="bell-label">Thông báo</span>
-        <span class="bell-badge" id="navUnreadBadge" aria-live="polite">3</span>
-      </a>
-      <a href="profile.html" class="user-pill">
-        <span class="user-avatar" aria-hidden="true">TS</span>
-        <span class="user-name">Thái Sơn</span>
-      </a>
-    </div>
-  </header>
-
-  <div class="app-shell">
-    <!-- Thanh bên 11 mục theo SRS Bảng 4.2 -->
-    <aside class="app-sidebar" id="appSidebar" aria-label="Điều hướng dòng họ">
-      <div class="family-banner">
-        <span class="family-banner-label">Không gian dòng họ</span>
-        <strong class="family-banner-name">Dòng họ Nguyễn</strong>
-      </div>
-      <nav>
-        <ul class="sidebar-nav">
-          <li><a href="dashboard.html">Tổng quan</a></li>
-          <li><a href="tree.html">Cây gia phả</a></li>
-          <li><a href="relationship.html">Tra cứu xưng hô</a></li>
-          <li><a href="persons.html">Thành viên</a></li>
-          <li><a href="directory.html">Danh bạ</a></li>
-          <li><a href="heritage.html">Di sản</a></li>
-          <li><a href="events.html">Sự kiện</a></li>
-          <li><a href="calendar.html">Lịch giỗ</a></li>
-          <li><a href="feed.html" class="is-active" aria-current="page">Bảng tin</a></li>
-          <li><a href="statistics.html">Thống kê</a></li>
-          <li><a href="reports.html">Quản lý</a></li>
-        </ul>
-      </nav>
-    </aside>
-
-    <!-- Nội dung chính -->
-    <main class="app-main" id="mainContent">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bảng tin dòng họ – Website Cây Gia Phả</title>
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/pages/feed.css" />
+    <script src="assets/vendor/lucide/lucide.min.js"></script>
+  </head>
+  <body class="page-feed">
+    <main id="mainContent">
       <nav class="breadcrumb" aria-label="Đường dẫn">
-        <a href="dashboard.html">Trang chủ</a>
+        <a href="/dashboard.html">Trang chủ</a>
         <span aria-hidden="true">/</span>
         <span>Bảng tin dòng họ</span>
       </nav>
 
       <div class="page-header">
         <div>
-          <h1 class="page-title">Bảng tin dòng họ</h1>
+          <h1 class="page-title" id="pageTitle" tabindex="-1">Bảng tin dòng họ</h1>
           <p class="page-subtitle">Chia sẻ tin tức, hình ảnh và kết nối các thành viên trong họ.</p>
         </div>
-        <div class="header-actions">
-          <a href="announcements.html" class="btn btn-secondary">Thông báo dòng họ</a>
+        <div class="header-actions-group">
+          <a href="/announcements.html" class="btn btn-outline">Thông báo dòng họ</a>
         </div>
       </div>
 
       <div class="feed-layout">
         <section class="feed-column" aria-label="Luồng bài viết">
-          <!-- Biểu mẫu đăng bài mới (FR-65, FR-66, NFR-20) -->
+          <!-- Biểu mẫu đăng bài mới (FR-65, NFR-20) -->
           <section class="card composer-card" aria-labelledby="composerTitle">
             <h2 id="composerTitle" class="card-heading">Tạo bài viết mới</h2>
             <form id="postForm" novalidate>
-              <div class="field-group">
-                <label for="postContent" class="field-label">Nội dung bài viết <span class="required">*</span></label>
+              <div class="form-group">
+                <label for="postContent" class="form-label">
+                  Nội dung bài viết <span class="required">*</span>
+                </label>
                 <textarea
                   id="postContent"
                   name="content"
                   rows="3"
                   maxlength="5000"
-                  class="field-textarea"
+                  class="form-control"
                   placeholder="Chia sẻ tin tức, kỷ niệm hoặc thông tin họp mặt của dòng họ..."
                   required
                 ></textarea>
-                <p id="postContentError" class="field-error" role="alert" hidden></p>
+                <p id="postContentError" class="form-error" role="alert" hidden></p>
               </div>
 
               <div class="composer-controls">
-                <div class="control-item">
-                  <label for="postType" class="field-label">Loại bài</label>
-                  <select id="postType" name="postType" class="field-select">
+                <div class="control-item" id="postTypeControl" hidden>
+                  <label for="postType" class="form-label">Loại bài</label>
+                  <select id="postType" name="postType" class="form-control">
                     <option value="NORMAL">Bài thường</option>
-                    <option value="NEWS">Tin tức</option>
+                    <option value="NEWS" id="newsPostOption">Tin tức</option>
                   </select>
                 </div>
 
                 <div class="control-item">
-                  <label for="postAudience" class="field-label">Đối tượng xem</label>
-                  <select id="postAudience" name="audience" class="field-select">
+                  <label for="postAudience" class="form-label">Đối tượng xem</label>
+                  <select id="postAudience" name="audience" class="form-control">
                     <option value="FAMILY">Cả dòng họ</option>
-                    <option value="BRANCH">Chi của tôi</option>
-                    <option value="DESCENDANTS">Con cháu của tôi</option>
                   </select>
                 </div>
 
                 <div class="control-item file-control">
-                  <label for="postImage" class="field-label">Đính kèm ảnh (≤ 5 MB)</label>
-                  <input id="postImage" name="file" type="file" accept="image/jpeg,image/png,image/webp" class="field-file" />
+                  <label for="postImage" class="form-label">Đính kèm ảnh (≤ 5 MB)</label>
+                  <input
+                    id="postImage"
+                    name="file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    class="form-control field-file"
+                  />
                 </div>
               </div>
 
-              <p id="postFileError" class="field-error" role="alert" hidden></p>
-              <div id="imagePreviewBox" class="image-preview" hidden>
-                <span id="imagePreviewName" class="preview-name"></span>
-                <button type="button" id="clearImageBtn" class="btn btn-ghost btn-sm">Gỡ ảnh</button>
-              </div>
+              <p id="postFileError" class="form-error" role="alert" hidden></p>
+              <ul id="imagePreviewList" class="image-preview-list" hidden></ul>
 
               <div class="composer-footer">
-                <span class="hint-text">Ảnh JPG, PNG hoặc WebP, tối đa 5 MB.</span>
+                <span class="form-hint">Ảnh JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh.</span>
                 <button type="submit" id="submitPostBtn" class="btn btn-primary">Đăng bài</button>
               </div>
             </form>
           </section>
 
-          <!-- Bộ lọc bảng tin -->
-          <div class="filter-bar" role="tablist" aria-label="Lọc bài viết theo đối tượng">
-            <button type="button" class="filter-chip is-active" data-filter="ALL" role="tab" aria-selected="true">Tất cả</button>
-            <button type="button" class="filter-chip" data-filter="FAMILY" role="tab" aria-selected="false">Cả dòng họ</button>
-            <button type="button" class="filter-chip" data-filter="BRANCH" role="tab" aria-selected="false">Chi của tôi</button>
-            <button type="button" class="filter-chip" data-filter="DESCENDANTS" role="tab" aria-selected="false">Con cháu</button>
-            <button type="button" class="filter-chip" data-filter="NEWS" role="tab" aria-selected="false">Tin tức</button>
+          <!-- Bộ lọc bảng tin (khớp tham số postType của GET /posts) -->
+          <div class="filter-bar" role="tablist" aria-label="Lọc bài viết">
+            <button
+              type="button"
+              class="filter-chip is-active"
+              data-filter="ALL"
+              role="tab"
+              aria-selected="true"
+            >
+              Tất cả
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              data-filter="NEWS"
+              role="tab"
+              aria-selected="false"
+            >
+              Tin tức
+            </button>
           </div>
 
-          <!-- Trạng thái tải (skeleton) -->
+          <!-- Trạng thái tải -->
           <div id="feedLoading" class="state-box" aria-live="polite" hidden>
             <div class="skeleton-card"></div>
             <div class="skeleton-card"></div>
@@ -154,59 +121,86 @@
           <!-- Trạng thái lỗi -->
           <div id="feedError" class="state-box state-error" role="alert" hidden>
             <p id="feedErrorText">Không thể tải bảng tin lúc này. Vui lòng thử lại.</p>
-            <button type="button" id="retryFeedBtn" class="btn btn-secondary">Tải lại</button>
+            <button type="button" id="retryFeedBtn" class="btn btn-outline">Tải lại</button>
           </div>
 
           <!-- Trạng thái trống -->
           <div id="feedEmpty" class="state-box state-empty" hidden>
-            <p>Chưa có bài viết nào phù hợp bộ lọc này. Hãy chia sẻ bài viết đầu tiên với dòng họ!</p>
+            <p>Chưa có bài viết nào trong mục này. Hãy chia sẻ bài viết đầu tiên với dòng họ.</p>
           </div>
 
           <!-- Danh sách bài đăng -->
           <div id="feedList" class="feed-list" aria-live="polite"></div>
 
           <!-- Phân trang -->
-          <div class="pagination-bar" id="feedPagination">
-            <button type="button" id="prevPageBtn" class="btn btn-secondary" disabled>Trước</button>
+          <div class="pagination-bar" id="feedPagination" hidden>
+            <button type="button" id="prevPageBtn" class="btn btn-outline" disabled>Trước</button>
             <span id="pageIndicator" class="page-indicator">Trang 1 / 1</span>
-            <button type="button" id="nextPageBtn" class="btn btn-secondary" disabled>Sau</button>
+            <button type="button" id="nextPageBtn" class="btn btn-outline" disabled>Sau</button>
           </div>
         </section>
 
-        <!-- Cột phụ: Thông báo đã ghim -->
-        <aside class="feed-aside" aria-label="Thông báo nổi bật">
+        <!-- Cột phụ -->
+        <aside class="feed-aside" aria-label="Thông tin bảng tin">
           <section class="card aside-card">
-            <h2 class="card-heading">Thông báo đã ghim</h2>
-            <ul class="pinned-list" id="pinnedAnnouncements"></ul>
-            <a href="announcements.html" class="aside-link">Xem tất cả thông báo dòng họ</a>
+            <h2 class="card-heading">Thông báo dòng họ</h2>
+            <p class="aside-desc">
+              Theo dõi các thông báo chính thức và lịch họp mặt do Trưởng họ, Trưởng chi đăng tải.
+            </p>
+            <a href="/announcements.html" class="aside-link">Xem thông báo dòng họ</a>
+          </section>
+
+          <section class="card aside-card">
+            <h2 class="card-heading">Lưu ý khi đăng bài</h2>
+            <ul class="guide-list">
+              <li>Ảnh hỗ trợ định dạng JPG, PNG hoặc WebP, dung lượng tối đa 5 MB.</li>
+              <li>Tác giả có thể sửa hoặc xóa bài viết của chính mình.</li>
+              <li>Tin tức chính thức dành cho Trưởng chi và Trưởng họ.</li>
+            </ul>
           </section>
         </aside>
       </div>
     </main>
-  </div>
 
-  <!-- Thanh đáy cho điện thoại (≤ 767 px) -->
-  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh trên điện thoại">
-    <a href="dashboard.html">Tổng quan</a>
-    <a href="tree.html">Cây họ</a>
-    <a href="feed.html" class="is-active" aria-current="page">Bảng tin</a>
-    <a href="notifications.html">Thông báo</a>
-    <a href="profile.html">Hồ sơ</a>
-  </nav>
+    <!-- Hộp thoại sửa bài viết (dành cho tác giả – FR-65) -->
+    <dialog id="editPostDialog" class="dialog" aria-labelledby="editDialogTitle">
+      <h2 id="editDialogTitle" class="dialog-title">Sửa bài viết</h2>
+      <form id="editPostForm" novalidate>
+        <div class="form-group">
+          <label for="editPostContent" class="form-label">
+            Nội dung bài viết <span class="required">*</span>
+          </label>
+          <textarea
+            id="editPostContent"
+            name="content"
+            rows="4"
+            maxlength="5000"
+            class="form-control"
+            required
+          ></textarea>
+          <p id="editContentError" class="form-error" role="alert" hidden></p>
+        </div>
 
-  <!-- Hộp thoại xác nhận xóa bài dùng thẻ dialog chuẩn (hỗ trợ Esc, Tab và trả focus – NFR-48) -->
-  <dialog id="deleteDialog" class="modal-dialog" aria-labelledby="deleteDialogTitle">
-    <h2 id="deleteDialogTitle" class="modal-title">Xóa bài viết này?</h2>
-    <p class="modal-desc">Bài viết sẽ bị gỡ khỏi bảng tin của dòng họ.</p>
-    <div class="modal-actions">
-      <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Hủy</button>
-      <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Xóa bài viết</button>
-    </div>
-  </dialog>
+        <div class="form-group" id="editPostTypeControl" hidden>
+          <label for="editPostType" class="form-label">Loại bài</label>
+          <select id="editPostType" name="postType" class="form-control">
+            <option value="NORMAL">Bài thường</option>
+            <option value="NEWS" id="editNewsOption">Tin tức</option>
+          </select>
+        </div>
 
-  <!-- Thông báo nổi (toast) ở góc dưới bên phải -->
-  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+        <div class="form-group" id="editMediaGroup" hidden>
+          <span class="form-label">Ảnh đang đính kèm</span>
+          <ul id="editMediaList" class="edit-media-list"></ul>
+        </div>
 
-  <script type="module" src="assets/js/pages/feed.js"></script>
-</body>
+        <div class="dialog-footer">
+          <button type="button" id="cancelEditBtn" class="btn btn-outline">Hủy bỏ</button>
+          <button type="submit" id="saveEditBtn" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="assets/js/pages/feed.js"></script>
+  </body>
 </html>
