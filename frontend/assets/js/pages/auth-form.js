@@ -4,9 +4,8 @@ const MIN_AGE = 16;
 const EARLIEST_BIRTH_YEAR = 1900;
 const RETURN_PARAMS = ['joinCode', 'next'];
 
-/** Gắn các phần chung vào trang, trả các hàm báo lỗi của biểu mẫu. */
+/** Gắn các phần chung vào trang, trả các hàm báo lỗi của biểu mẫu. Gọi sau renderPublicLayout(). */
 export function setUpAuthForm(form) {
-  setUpMenu();
   keepReturnPath();
   form.querySelectorAll('.password-toggle').forEach(setUpPasswordToggle);
 
@@ -120,12 +119,4 @@ function keepReturnPath() {
   for (const link of document.querySelectorAll('[data-keep-return]')) {
     link.href = withReturnPath(link.getAttribute('href'));
   }
-}
-
-function setUpMenu() {
-  const toggle = document.querySelector('.menu-toggle');
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-  });
 }

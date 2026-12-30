@@ -164,16 +164,59 @@
   margin-inline: auto;
 }
 
-/* Footer, chỉ ở trang công khai */
+/* Trang công khai: nội dung lấp hết chiều cao, chân trang luôn nằm cuối */
+.public-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.public-layout > main {
+  flex: 1 0 auto;
+}
+
+.public-nav {
+  display: flex;
+  gap: var(--space-1);
+  margin-right: auto;
+  margin-left: var(--space-2);
+}
+
+.app-header-public [aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.header-register {
+  padding-inline: var(--space-2);
+  border: 1px solid currentcolor;
+}
+
+.phone-only {
+  display: none;
+}
+
 .app-footer {
-  padding: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) var(--space-2);
   background: var(--secondary);
   color: var(--surface);
-  text-align: center;
 }
 
 .app-footer a {
-  color: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: inherit;
+}
+
+.app-footer :focus-visible {
+  outline-color: var(--accent);
 }
 
 /* Chỉ hiện trên điện thoại */
@@ -230,17 +273,39 @@
     display: none;
   }
 
-  /* Trang công khai: hai nút chỉ còn chữ cho vừa một hàng */
-  .app-header-public .header-action {
-    white-space: nowrap;
+  /* Trang công khai: menu mở thành hàng riêng bên dưới thanh trên */
+  .app-header-public {
+    flex-wrap: wrap;
   }
 
-  .app-header-public .header-action .lucide {
+  .public-nav {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    order: 1;
+    margin: 0;
+  }
+
+  .public-nav.is-open {
+    display: flex;
+  }
+
+  .public-nav .header-action {
+    justify-content: flex-start;
+    padding-inline: var(--space-2);
+  }
+
+  .phone-only {
+    display: inline-flex;
+  }
+
+  .header-register {
     display: none;
   }
 
   /* Chuông, tài khoản chỉ còn biểu tượng, số chưa đọc nằm ở góc chuông */
-  .has-mobile-nav .header-actions .header-action {
+  .has-mobile-nav .header-actions .header-action,
+  .is-logged-in .header-actions .header-action {
     min-width: var(--touch-target);
   }
 
@@ -251,7 +316,8 @@
     line-height: 20px;
   }
 
-  .has-mobile-nav .header-actions .header-action .link-label {
+  .has-mobile-nav .header-actions .header-action .link-label,
+  .is-logged-in .header-actions .header-action .link-label {
     position: absolute;
     width: 1px;
     height: 1px;
