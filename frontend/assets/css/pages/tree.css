@@ -1,0 +1,76 @@
+.tree-page {
+  padding: 16px;
+}
+
+.tree-container {
+  overflow: auto;
+  min-height: 500px;
+  border: 1px solid var(--secondary);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.tree-card {
+  position: absolute;
+  box-sizing: border-box;
+  width: 180px;
+  height: 80px;
+  padding: 8px;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 13px;
+}
+
+.tree-card strong {
+  color: var(--primary);
+  font-size: 15px;
+}
+
+.tree-card.deceased {
+  background: var(--background);
+  border-color: var(--muted);
+  color: var(--muted);
+}
+.tree-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.tree-card-heading svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.tree-card-heading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-card.tree-male {
+  border-color: var(--secondary);
+  border-radius: 4px;
+}
+
+.tree-card.tree-female {
+  border-color: var(--primary);
+  border-radius: 12px;
+}
+
+.tree-card.tree-neutral {
+  border-color: var(--muted);
+}
+
+.tree-card.deceased {
+  border-color: var(--muted);
+}

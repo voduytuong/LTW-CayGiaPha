@@ -997,6 +997,13 @@ paths:
       tags:
       - Events
       parameters:
+      - name: familyId
+        in: query
+        required: false
+        description: Chỉ Quản trị viên gửi và bắt buộc phải gửi (SRS-07).
+        schema:
+          type: string
+          format: uuid
       - name: type
         in: query
         required: false
@@ -1083,6 +1090,14 @@ paths:
       summary: Tạo sự kiện (FR-54)
       tags:
       - Events
+      parameters:
+      - name: familyId
+        in: query
+        required: false
+        description: Chỉ Quản trị viên gửi và bắt buộc phải gửi (SRS-07).
+        schema:
+          type: string
+          format: uuid
       requestBody:
         required: true
         content:
@@ -1145,6 +1160,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: PERM_001 hoặc PERM_002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 'CONFLICT_001: người này đã có sự kiện giỗ trong năm'
           content:
             application/json:
               schema:
@@ -1262,6 +1283,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: NOT_FOUND_001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 'CONFLICT_001: người này đã có sự kiện giỗ trong năm'
           content:
             application/json:
               schema:
@@ -2611,6 +2638,7 @@ components:
           maxLength: 255
         description:
           type: string
+          maxLength: 5000
           nullable: true
         startAt:
           type: string

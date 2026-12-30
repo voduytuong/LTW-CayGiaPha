@@ -1,105 +1,15 @@
 /* Phần chung của trang đăng nhập và đăng ký, sau đó là phần riêng của trang đăng nhập. */
 .auth-page {
   --line: color-mix(in srgb, var(--secondary) 62%, var(--surface));
-
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 100dvh;
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font:
-    16px/1.5 Inter,
-    system-ui,
-    sans-serif;
 }
 
-.auth-page *,
-.auth-page *::before {
-  box-sizing: border-box;
-}
-
-.auth-page [hidden] {
+.auth-page main [hidden] {
   display: none;
 }
 
-.auth-page a {
-  color: var(--primary);
-}
-
-.auth-page :focus-visible {
+.auth-page main :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
-}
-
-/* Thanh trên */
-.auth-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 32px;
-  padding: 8px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 18%, var(--surface));
-}
-
-.auth-page svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.auth-brand,
-.auth-header nav a,
-.menu-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-
-.auth-header a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.auth-header nav a:not(.auth-header-action):hover {
-  text-decoration: underline;
-}
-
-.auth-header .auth-brand {
-  color: var(--primary);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.auth-brand svg,
-.menu-toggle svg {
-  width: 24px;
-  height: 24px;
-}
-
-.auth-header nav {
-  display: none;
-  flex-basis: 100%;
-  flex-direction: column;
-  padding-block: 8px;
-}
-
-.menu-toggle[aria-expanded='true'] + nav {
-  display: flex;
-}
-
-.menu-toggle {
-  margin-left: auto;
-  padding: 0 8px;
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 
 /* Biểu mẫu */
@@ -191,18 +101,11 @@
   font-weight: 500;
 }
 
-.submit-button,
-.auth-header .auth-header-action {
-  justify-content: center;
+.submit-button {
   border: 1px solid var(--primary);
   border-radius: 8px;
   font: inherit;
   font-weight: 600;
-}
-
-.auth-header .auth-header-action {
-  padding: 0 24px;
-  color: var(--primary);
 }
 
 .submit-button {
@@ -235,35 +138,6 @@
   font-weight: 600;
 }
 
-/* Chân trang */
-.auth-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 24px;
-  padding: 8px 16px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.auth-footer a {
-  padding-block: 12px;
-  color: inherit;
-}
-
-.toast {
-  position: fixed;
-  inset: auto 16px 16px;
-  z-index: 10;
-  margin: 0;
-  padding: 12px 16px;
-  background: var(--success);
-  border-radius: 8px;
-  color: var(--surface);
-  font-weight: 500;
-}
-
 /* Riêng trang đăng nhập */
 .login {
   display: grid;
@@ -286,32 +160,8 @@
 }
 
 @media (min-width: 768px) {
-  .auth-header {
-    padding-inline: 24px;
-  }
-
-  .auth-header nav {
-    display: flex;
-    flex: 1;
-    flex-direction: row;
-    gap: 32px;
-    padding-block: 0;
-  }
-
-  .auth-header-action {
-    margin-left: auto;
-  }
-
-  .menu-toggle {
-    display: none;
-  }
-
   .auth-form h1 {
     font-size: 32px;
-  }
-
-  .toast {
-    inset: 80px 24px auto auto;
   }
 
   .login {
@@ -335,7 +185,11 @@
   .login-art svg {
     width: 100%;
     max-height: 56vh;
+    fill: none;
+    stroke: currentcolor;
     stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .login-art .name {
