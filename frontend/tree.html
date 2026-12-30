@@ -18,7 +18,17 @@
     <main class="full-width tree-page">
       <h1>Cây gia phả</h1>
       <p>Dữ liệu mẫu – 3 thế hệ</p>
+      <div class="tree-toolbar">
+        <button type="button" id="treeZoomOut" aria-label="Thu nhỏ">−</button>
 
+        <span id="treeZoomLevel" aria-live="polite">100%</span>
+
+        <button type="button" id="treeZoomIn" aria-label="Phóng to">+</button>
+
+        <button type="button" id="treeFit">Vừa màn hình</button>
+
+        <button type="button" id="treeReset">Về gốc</button>
+      </div>
       <div id="treeContainer" class="tree-container">Đang tải dữ liệu...</div>
     </main>
 

@@ -1,5 +1,5 @@
 import { calculateLayout, SPOUSE_TYPES } from './layout.js';
-
+import { initViewport } from './viewport.js';
 export function renderTree(container, data) {
   const layout = calculateLayout(data);
   const positions = new Map(layout.nodes.map((node) => [node.id, node]));
@@ -140,6 +140,8 @@ export function renderTree(container, data) {
   }
 
   container.append(canvas);
+
+  initViewport(container, canvas);
 
   window.lucide?.createIcons();
 }
