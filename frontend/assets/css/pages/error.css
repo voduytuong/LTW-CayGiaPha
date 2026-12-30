@@ -1,0 +1,69 @@
+/* Dùng chung cho 403.html, 404.html, 500.html */
+.error-page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+}
+
+/* Nhánh cây gia phả, chỗ nét đậm cho biết chuyện gì xảy ra */
+.error-page svg {
+  width: min(320px, 100%);
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.error-page .focus {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.error-page .missing {
+  stroke-dasharray: 6 6;
+}
+
+.error-code {
+  margin: var(--space-2) 0 0;
+  color: var(--primary);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.error-page h1 {
+  margin-block: var(--space-2) var(--space-1);
+  font-size: var(--font-size-h2);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.error-page p {
+  text-wrap: pretty;
+}
+
+.error-actions {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.error-actions [hidden] {
+  display: none;
+}
+
+.error-time {
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .error-actions {
+    display: flex;
+    justify-content: center;
+  }
+}

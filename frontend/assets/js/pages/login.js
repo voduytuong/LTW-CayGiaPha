@@ -1,5 +1,7 @@
 import { isLoggedIn, login } from '../core/auth.js';
 import { openFirstPage } from '../core/guard.js';
+import { renderPublicLayout } from '../core/layout.js';
+import { showToast } from '../core/ui.js';
 import { findBasicErrors, setUpAuthForm } from './auth-form.js';
 
 const LOCKED = 'Tài khoản đã bị khóa. Hãy liên hệ Trưởng họ hoặc Quản trị viên.';
@@ -8,7 +10,8 @@ const REASONS = {
   locked: LOCKED,
 };
 const DEFAULT_WAIT_SECONDS = 60;
-const TOAST_MILLISECONDS = 4000;
+
+renderPublicLayout();
 
 const form = document.querySelector('#login-form');
 const { button, showAlert, showErrors, setBusy } = setUpAuthForm(form);
@@ -82,11 +85,5 @@ function welcomeNewAccount() {
   sessionStorage.removeItem('giapha.newEmail');
   form.email.value = email;
   form.password.focus();
-
-  const toast = document.querySelector('#toast');
-  toast.hidden = false;
-  toast.textContent = 'Đăng ký thành công. Mời bạn đăng nhập.';
-  setTimeout(() => {
-    toast.hidden = true;
-  }, TOAST_MILLISECONDS);
+  showToast('Đã tạo tài khoản. Mời bạn đăng nhập.');
 }

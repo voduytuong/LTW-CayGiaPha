@@ -1,6 +1,7 @@
 import { api } from '../core/api.js';
 import { isLoggedIn } from '../core/auth.js';
 import { openFirstPage } from '../core/guard.js';
+import { renderPublicLayout } from '../core/layout.js';
 import {
   findBasicErrors,
   isOldEnough,
@@ -9,6 +10,8 @@ import {
   setUpAuthForm,
   withReturnPath,
 } from './auth-form.js';
+
+renderPublicLayout();
 
 const form = document.querySelector('#register-form');
 const terms = document.querySelector('#terms');

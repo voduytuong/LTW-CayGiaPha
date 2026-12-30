@@ -1,0 +1,33 @@
+/* .card-grid đặt display nên thuộc tính hidden cần viết lại */
+.dashboard [hidden] {
+  display: none;
+}
+
+.dashboard dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.dashboard dt {
+  color: var(--muted);
+}
+
+.dashboard dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.shortcuts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}

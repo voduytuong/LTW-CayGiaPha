@@ -87,6 +87,14 @@ async function requireRole(isAllowed) {
   return isAllowed(membership) ? { user, membership } : leaveTo(FORBIDDEN_PAGE);
 }
 
+/** Tên vai trò để hiện trên trang. */
+export function roleName(membership) {
+  if (membership.role !== 'BRANCH_ADMIN') {
+    return 'Thành viên';
+  }
+  return membership.familyHead ? 'Trưởng họ' : 'Trưởng chi';
+}
+
 function loadMembership() {
   return api.get('/users/me/membership');
 }

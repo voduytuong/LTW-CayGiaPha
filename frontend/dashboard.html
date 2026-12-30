@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Tổng quan | Cây gia phả</title>
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/pages/dashboard.css" />
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script type="module" src="/assets/js/pages/dashboard.js"></script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <h1>Tổng quan</h1>
+      <p id="status" role="status">Đang tải…</p>
+
+      <!-- Bản tối thiểu của tuần 2. Tuần 3 thêm sự kiện, ngày giỗ, bài mới, thông báo (SRS Bảng 2.2). -->
+      <div id="content" class="card-grid" hidden>
+        <section class="card">
+          <h2 class="card-title">Dòng họ của tôi</h2>
+          <dl>
+            <dt>Dòng họ</dt>
+            <dd id="familyName"></dd>
+            <dt>Vai trò</dt>
+            <dd id="role"></dd>
+            <dt>Chi</dt>
+            <dd id="branchName"></dd>
+          </dl>
+          <a class="btn btn-primary" href="/tree.html">Mở cây gia phả</a>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Đi nhanh</h2>
+          <ul id="shortcuts" class="shortcuts">
+            <li><a href="/persons.html">Thành viên trong họ</a></li>
+            <li><a href="/feed.html">Bảng tin</a></li>
+            <li><a href="/notifications.html">Thông báo</a></li>
+            <li id="manageLink" hidden><a href="/family.html">Quản lý dòng họ, chi họ</a></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

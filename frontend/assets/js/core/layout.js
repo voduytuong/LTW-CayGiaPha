@@ -7,7 +7,7 @@
  *   import { initMemberLayout } from '../core/layout.js';
  *
  *   const { user, membership } = await initMemberLayout();   // trang trong dòng họ, tự kiểm đăng nhập
- *   renderPublicLayout();                                    // trang công khai
+ *   renderPublicLayout();                                    // trang công khai, kể cả khi đã đăng nhập
  *   updateUnreadCount(3);                                    // số trên chuông, 0 thì ẩn
  *
  * Trang cần có sẵn thẻ <main>. Nội dung rộng tối đa 1200 px; trang cần hết chiều rộng, ví dụ cây gia phả, thì ghi
@@ -30,6 +30,55 @@ const menuItems = [
   ['Bảng tin', '/feed.html', 'newspaper'],
   ['Thống kê', '/statistics.html', 'chart-column'],
 ];
+
+// Menu của trang công khai (SRS Bảng 2.1). Đã đăng nhập thì trang chủ không còn phần giới thiệu để nhảy tới
+const guestMenuItems = [
+  ['Trang chủ', '/index.html'],
+  ['Tính năng', '/index.html#features'],
+  ['Hướng dẫn', '/index.html#guide'],
+];
+const userMenuItems = [
+  ['Trang chủ', '/index.html'],
+  ['Cây gia phả', '/tree.html'],
+];
+
+// Nơi nhận góp ý, báo lỗi của người dùng. Ai cũng đọc được nội dung gửi ở đây
+const CONTACT_URL = 'https://github.com/voduytuong/LTW-CayGiaPha/issues';
+
+// Tạo liên kết chỉ có chữ
+function createTextLink(label, href, className = '') {
+  const link = document.createElement('a');
+  link.href = href;
+  link.className = className;
+  link.textContent = label;
+
+  if (location.pathname === href || (location.pathname === '/' && href === '/index.html')) {
+    link.setAttribute('aria-current', 'page');
+  }
+
+  return link;
+}
+
+// Đăng nhập, Đăng ký giữ lại trang đang xem dở và mã dòng họ (auth-form.js)
+function createAuthLink(label, href, className) {
+  const link = createTextLink(label, href, className);
+  link.dataset.keepReturn = '';
+
+  return link;
+}
+
+// Nút ba gạch, chỉ hiện trên điện thoại
+function createMenuToggle(menuId) {
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'header-action menu-toggle';
+  toggle.textContent = '☰';
+  toggle.setAttribute('aria-label', 'Menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', menuId);
+
+  return toggle;
+}
 
 // Tạo liên kết có biểu tượng
 function createLink(label, href, icon, className) {
@@ -130,13 +179,7 @@ export function renderLayout({ user, membership } = {}) {
   const actions = document.createElement('div');
   actions.className = 'header-actions';
 
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'header-action menu-toggle';
-  toggle.textContent = '☰';
-  toggle.setAttribute('aria-label', 'Menu');
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-controls', 'appSidebar');
+  const toggle = createMenuToggle('appSidebar');
 
   const notificationLink = createLink('Thông báo', '/notifications.html', 'bell', 'header-action');
 
@@ -253,36 +296,87 @@ export function updateUnreadCount(count) {
   badge.hidden = total === 0;
 }
 
-// Thanh trên và chân trang của trang công khai
+// Thanh trên và chân trang của trang công khai. Không gọi API nên trang lỗi 500 vẫn dùng được khi máy chủ dừng
 export function renderPublicLayout() {
   const main = document.querySelector('main');
 
   if (!main || document.querySelector('.app-header')) return;
 
+  const user = getUser();
+
   const header = document.createElement('header');
   header.className = 'app-header app-header-public';
 
-  const publicActions = document.createElement('div');
-  publicActions.className = 'header-actions';
-  publicActions.append(
-    createLink('Đăng nhập', '/login.html', 'log-in', 'header-action'),
-    createLink('Đăng ký', '/register.html', 'user-plus', 'header-action'),
+  const nav = document.createElement('nav');
+  nav.className = 'public-nav';
+  nav.id = 'publicNav';
+  nav.setAttribute('aria-label', 'Trang công khai');
+  nav.append(
+    ...(user ? userMenuItems : guestMenuItems).map(([label, href]) =>
+      createTextLink(label, href, 'header-action'),
+    ),
   );
 
-  header.append(createLink('Cây gia phả', '/index.html', 'network', 'app-logo'), publicActions);
+  const actions = document.createElement('div');
+  actions.className = 'header-actions';
+
+  if (user) {
+    header.classList.add('is-logged-in');
+    actions.append(
+      createLink('Thông báo', '/notifications.html', 'bell', 'header-action'),
+      createAccountMenu(user),
+    );
+  } else {
+    // Điện thoại không đủ chỗ cho hai nút nên Đăng ký nằm trong menu
+    nav.append(createAuthLink('Đăng ký', '/register.html', 'header-action phone-only'));
+    actions.append(
+      createAuthLink('Đăng nhập', '/login.html', 'header-action'),
+      createAuthLink('Đăng ký', '/register.html', 'header-action header-register'),
+    );
+  }
+
+  const toggle = createMenuToggle(nav.id);
+  toggle.addEventListener('click', () => {
+    const opened = nav.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(opened));
+  });
+  nav.addEventListener('click', () => {
+    nav.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  });
+
+  header.append(
+    toggle,
+    createLink('Cây gia phả', '/index.html', 'network', 'app-logo'),
+    nav,
+    actions,
+  );
 
   const footer = document.createElement('footer');
   footer.className = 'app-footer';
 
-  footer.innerHTML = `
-        <p>Website cây gia phả tương tác</p>
-        <a href="/terms.html">Điều khoản</a> |
-        <a href="/privacy.html">Chính sách bảo mật</a>
-        <p>© 2026 Nhóm 2</p>
-    `;
+  const contact = createTextLink('Liên hệ', CONTACT_URL);
+  contact.target = '_blank';
+  contact.rel = 'noopener';
+
+  const copyright = document.createElement('span');
+  copyright.textContent = '© 2026 Nhóm 2';
+  if (!user) {
+    footer.append(
+      createTextLink('Giới thiệu', '/index.html'),
+      createTextLink('Hướng dẫn', '/index.html#guide'),
+    );
+  }
+  footer.append(
+    createTextLink('Điều khoản sử dụng', '/terms.html'),
+    createTextLink('Chính sách bảo mật', '/privacy.html'),
+    contact,
+    copyright,
+  );
 
   main.before(header);
   main.after(footer);
+  document.body.classList.add('public-layout');
 
   window.lucide?.createIcons();
 }
