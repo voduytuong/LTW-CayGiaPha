@@ -11,29 +11,12 @@
     <link rel="stylesheet" href="/assets/css/tokens.css" />
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
     <link rel="stylesheet" href="/assets/css/pages/login.css" />
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
     <script type="module" src="/assets/js/pages/login.js"></script>
   </head>
   <body class="auth-page">
-    <!-- Thanh trên và chân trang viết tạm ở đây, thay bằng layout.js khi khung chung có trên main. -->
-    <header class="auth-header">
-      <a class="auth-brand" href="/index.html">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 4v5m0 0H6v4m6-4h6v4M9 4h6M4 13h4v6H4zm12 0h4v6h-4z" />
-        </svg>
-        Cây gia phả
-      </a>
-      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-        Menu
-      </button>
-      <nav id="menu" aria-label="Trang công khai">
-        <a href="/index.html">Trang chủ</a>
-        <a href="/terms.html">Điều khoản</a>
-        <a class="auth-header-action" href="/register.html" data-keep-return>Đăng ký</a>
-      </nav>
-    </header>
-
     <main class="login">
       <!-- Phả đồ sơn son thếp vàng: mỗi bài vị là một người, ô nét đứt là chỗ của người đang đăng nhập. -->
       <figure class="login-art">
@@ -117,13 +100,5 @@
         </p>
       </form>
     </main>
-
-    <p class="toast" id="toast" role="status" hidden></p>
-
-    <footer class="auth-footer">
-      <a href="/terms.html">Điều khoản</a>
-      <a href="/privacy.html">Chính sách bảo mật</a>
-      <span>© 2026 Nhóm 2</span>
-    </footer>
   </body>
 </html>
