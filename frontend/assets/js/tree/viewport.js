@@ -17,6 +17,7 @@ export function initViewport(container, canvas) {
   let x = 0;
   let y = 0;
   let fitted = false;
+  let lastWidth = container.clientWidth;
 
   const pointers = new Map();
 
@@ -71,6 +72,7 @@ export function initViewport(container, canvas) {
 
     scale = 1;
     fitted = false;
+    lastWidth = container.clientWidth;
 
     x = root ? container.clientWidth / 2 - root.offsetLeft - root.offsetWidth / 2 : 0;
 
@@ -211,8 +213,6 @@ export function initViewport(container, canvas) {
   for (const button of document.querySelectorAll('.tree-toolbar button')) {
     button.disabled = false;
   }
-
-  let lastWidth = container.clientWidth;
 
   // Xoay điện thoại, đổi cỡ cửa sổ: đang vừa màn hình thì tính lại, không thì giữ phần đang xem ở giữa
   const observer = new ResizeObserver(() => {
