@@ -74,6 +74,7 @@
 .tree-card.deceased {
   border-color: var(--muted);
 }
+
 .tree-container {
   position: relative;
   overflow: hidden;
@@ -97,19 +98,8 @@
 }
 
 .tree-toolbar button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--secondary);
-  border-radius: 8px;
+  min-width: var(--touch-target);
   background: var(--surface);
-  color: var(--primary);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tree-toolbar button:hover {
-  background: var(--background);
 }
 
 #treeZoomLevel {
