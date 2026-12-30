@@ -35,7 +35,7 @@ const state = {
   activeFilter: 'ALL',
   page: 0,
   totalPages: 0,
-  selectedFiles: [], // [{ file, previewUrl }]
+  selectedFiles: [], // [{ file, previewUrl, mediaId }], mediaId có sau khi tải lên xong
   editingPost: null,
   editKeptMediaIds: [],
   editMediaChanged: false,
@@ -60,6 +60,7 @@ const els = {
   postFileError: document.getElementById('postFileError'),
   imagePreviewList: document.getElementById('imagePreviewList'),
   submitPostBtn: document.getElementById('submitPostBtn'),
+  filterBar: document.querySelector('.filter-bar'),
   filterButtons: document.querySelectorAll('.filter-chip'),
   feedLoading: document.getElementById('feedLoading'),
   feedError: document.getElementById('feedError'),
@@ -213,10 +214,9 @@ async function handleReactionClick(post, reactionType, article) {
     return;
   }
   pendingReactions.add(post.id);
+  // Không dùng disabled: nút sẽ mất tiêu điểm, trả lại tiêu điểm thì giật con trỏ của người đang gõ ở ô khác
   const buttons = article.querySelectorAll('.reaction-btn');
-  buttons.forEach((b) => {
-    b.disabled = true;
-  });
+  buttons.forEach((b) => b.setAttribute('aria-disabled', 'true'));
 
   try {
     if (post.myReaction === reactionType) {
@@ -242,10 +242,7 @@ async function handleReactionClick(post, reactionType, article) {
     showToast(error?.message || 'Không thể cập nhật cảm xúc', 'error');
   } finally {
     pendingReactions.delete(post.id);
-    buttons.forEach((b) => {
-      b.disabled = false;
-    });
-    article.querySelector(`[data-key="${post.id}-${reactionType}"]`)?.focus();
+    buttons.forEach((b) => b.removeAttribute('aria-disabled'));
   }
 }
 
@@ -487,6 +484,20 @@ function setActiveFilter(filterValue) {
   });
 }
 
+/** Khóa cả biểu mẫu, gồm nút Gỡ ảnh: đổi ảnh hay nội dung giữa chừng thì bài đăng khác với những gì đang thấy. */
+function setSubmitting(submitting) {
+  state.submitting = submitting;
+  for (const control of els.postForm.elements) {
+    control.disabled = submitting;
+  }
+  els.submitPostBtn.textContent = submitting ? 'Đang đăng...' : 'Đăng bài';
+}
+
+function showFileError(message) {
+  els.postFileError.textContent = message;
+  els.postFileError.hidden = false;
+}
+
 async function handlePostSubmit(event) {
   event.preventDefault();
   if (state.submitting) {
@@ -505,20 +516,19 @@ async function handlePostSubmit(event) {
     return;
   }
 
-  state.submitting = true;
-  els.submitPostBtn.disabled = true;
-  els.submitPostBtn.textContent = 'Đang đăng...';
+  setSubmitting(true);
 
   try {
     const mediaIds = [];
     for (const item of state.selectedFiles) {
-      const formData = new FormData();
-      formData.append('file', item.file);
-      formData.append('purpose', 'POST');
-      const uploaded = await api.post('/media', formData);
-      if (uploaded?.id) {
-        mediaIds.push(uploaded.id);
+      // Lần đăng trước bị lỗi thì dùng lại ảnh đã tải lên, không tải thêm bản nữa
+      if (!item.mediaId) {
+        const formData = new FormData();
+        formData.append('file', item.file);
+        formData.append('purpose', 'POST');
+        item.mediaId = (await api.post('/media', formData)).id;
       }
+      mediaIds.push(item.mediaId);
     }
 
     const postType = state.canPostNews ? els.postType.value : 'NORMAL';
@@ -542,15 +552,19 @@ async function handlePostSubmit(event) {
       els.postContentError.textContent = error.details.content;
       els.postContentError.hidden = false;
     } else if (error?.code === 'FILE_001' || error?.code === 'FILE_002' || error?.details?.file) {
-      els.postFileError.textContent = error.details?.file || error.message;
-      els.postFileError.hidden = false;
+      showFileError(error.details?.file || error.message);
+    } else if (error?.details?.mediaIds) {
+      // Thường do lần gửi trước đã đăng được nhưng mất phản hồi: tải lại danh sách để thấy bài đó
+      state.selectedFiles.forEach((item) => {
+        item.mediaId = null;
+      });
+      showFileError(`${error.details.mediaIds}. Hãy xem bài đã có trên bảng tin chưa.`);
+      await loadPosts({ keepList: true });
     } else {
       showToast(error?.message || 'Không thể đăng bài viết', 'error');
     }
   } finally {
-    state.submitting = false;
-    els.submitPostBtn.disabled = false;
-    els.submitPostBtn.textContent = 'Đăng bài';
+    setSubmitting(false);
   }
 }
 
@@ -686,6 +700,13 @@ function configureRoleOptions() {
   }
 }
 
+/** Danh sách dài hàng nghìn px, nên sang trang xong phải đưa người xem về đầu danh sách. */
+async function goToPage(page) {
+  state.page = page;
+  await loadPosts();
+  els.filterBar.scrollIntoView();
+}
+
 function bindEvents() {
   els.postImage.addEventListener('change', handleFileChange);
   els.postForm.addEventListener('submit', handlePostSubmit);
@@ -705,15 +726,13 @@ function bindEvents() {
 
   els.prevPageBtn.addEventListener('click', () => {
     if (state.page > 0) {
-      state.page -= 1;
-      loadPosts();
+      goToPage(state.page - 1);
     }
   });
 
   els.nextPageBtn.addEventListener('click', () => {
     if (state.page + 1 < state.totalPages) {
-      state.page += 1;
-      loadPosts();
+      goToPage(state.page + 1);
     }
   });
 

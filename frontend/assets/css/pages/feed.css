@@ -287,6 +287,7 @@
 .post-media-img {
   display: block;
   width: 100%;
+  aspect-ratio: 4 / 3; /* ảnh trong cùng một bài cao bằng nhau */
   max-height: 360px;
   border-radius: var(--radius);
   object-fit: cover;
@@ -331,7 +332,7 @@
   cursor: pointer;
 }
 
-.reaction-btn:hover:not(:disabled) {
+.reaction-btn:hover:not([aria-disabled='true']) {
   background-color: var(--surface-soft);
 }
 
@@ -342,9 +343,9 @@
   font-weight: 700;
 }
 
-.reaction-btn:disabled {
+.reaction-btn[aria-disabled='true'] {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: progress;
 }
 
 /* Cột phụ */
