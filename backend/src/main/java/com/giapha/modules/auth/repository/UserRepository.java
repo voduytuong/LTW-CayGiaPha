@@ -20,10 +20,23 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("select u.id as id, u.fullName as fullName from User u where u.id in :ids and u.deletedAt is null")
     List<NameView> findNamesByIds(Collection<UUID> ids);
 
+    @Query("select u.id as id, u.email as email, u.phone as phone from User u "
+            + "where u.id in :ids and u.deletedAt is null")
+    List<ContactView> findContactsByIds(Collection<UUID> ids);
+
     interface NameView {
 
         UUID getId();
 
         String getFullName();
+    }
+
+    interface ContactView {
+
+        UUID getId();
+
+        String getEmail();
+
+        String getPhone();
     }
 }

@@ -1,0 +1,86 @@
+@import url('./tokens.css');
+:root {
+  --font-family: 'Inter', Arial, sans-serif;
+  --font-size-base: 16px;
+  --font-size-small: 13px;
+  --font-size-h1: 32px;
+  --font-size-h2: 28px;
+  --line-height: 1.5;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --touch-target: 44px;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../vendor/fonts/inter/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 1. Chuẩn hóa kích thước phần tử */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. Giao diện chung */
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  background-color: var(--background);
+  color: var(--text);
+}
+
+/* 3. Tiêu đề */
+h1 {
+  font-size: var(--font-size-h1);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-2);
+}
+
+/* 4. Liên kết */
+a {
+  color: var(--primary);
+}
+
+/* 5. Hình ảnh */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 6. Đồng bộ font biểu mẫu */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* 7. Hiển thị khi điều hướng bằng bàn phím */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* 8. Chữ phụ */
+.text-muted {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}

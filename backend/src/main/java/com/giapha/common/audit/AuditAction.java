@@ -18,6 +18,14 @@ public enum AuditAction {
     ROLE_CHANGED,
     CONFIG_CHANGED,
 
+    // Tệp tải lên
+    MEDIA_UPLOADED,
+
+    // Bài viết
+    POST_CREATED,
+    POST_UPDATED,
+    POST_DELETED,
+
     // Dòng họ
     FAMILY_CREATED,
     FAMILY_UPDATED,
@@ -25,5 +33,10 @@ public enum AuditAction {
     // Chi họ
     BRANCH_CREATED,
     BRANCH_UPDATED,
-    BRANCH_DELETED
+    BRANCH_DELETED,
+
+    // Hồ sơ thành viên
+    PERSON_CREATED,
+    PERSON_UPDATED,
+    PERSON_DELETED
 }

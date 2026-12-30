@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Components - Cây gia phả</title>
+
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+  </head>
+
+  <body>
+    <main style="max-width: 900px; margin: auto; padding: 24px">
+      <h1>Bộ giao diện dùng chung</h1>
+      <p class="text-muted">Website cây gia phả tương tác</p>
+
+      <hr />
+
+      <h2>1. Button</h2>
+
+      <div class="btn-group">
+        <button class="btn btn-primary">Lưu thông tin</button>
+        <button class="btn btn-secondary">Quay lại</button>
+        <button class="btn btn-outline">Hủy bỏ</button>
+        <button class="btn btn-primary" disabled>Không khả dụng</button>
+      </div>
+
+      <hr />
+
+      <h2>2. Form & Input</h2>
+
+      <div class="form-group">
+        <label class="form-label" for="fullName">Họ và tên</label>
+        <input class="form-control" id="fullName" placeholder="Nhập họ và tên" />
+        <span class="form-hint">Nhập đầy đủ họ và tên.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="gender">Giới tính</label>
+        <select class="form-control" id="gender">
+          <option>Nam</option>
+          <option>Nữ</option>
+          <option>Khác</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email</label>
+        <input
+          class="form-control"
+          id="email"
+          type="email"
+          value="nguyenvana"
+          aria-invalid="true"
+          aria-describedby="emailError"
+        />
+        <span class="form-error" id="emailError"> Email không hợp lệ. </span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="note">Ghi chú</label>
+        <textarea class="form-control" id="note" placeholder="Nhập ghi chú"></textarea>
+      </div>
+
+      <hr />
+
+      <h2>3. Card</h2>
+
+      <div class="card-grid">
+        <article class="card">
+          <h3 class="card-title">Nguyễn Văn A</h3>
+          <div class="card-body">
+            <p>Năm sinh: 1970</p>
+            <p class="text-muted">Thành viên đời thứ 2</p>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary">Xem chi tiết</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Gia đình họ Nguyễn</h3>
+          <div class="card-body">
+            <p>Số thành viên: 25</p>
+            <p class="text-muted">Số thế hệ: 4</p>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-outline">Xem cây gia phả</button>
+          </div>
+        </article>
+      </div>
+
+      <hr />
+
+      <h2>4. Table</h2>
+
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">STT</th>
+              <th scope="col">Họ và tên</th>
+              <th scope="col">Năm sinh</th>
+              <th scope="col">Thế hệ</th>
+              <th scope="col">Thao tác</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Nguyễn Văn A</td>
+              <td>1950</td>
+              <td>1</td>
+              <td>
+                <button class="btn btn-outline">Xem</button>
+              </td>
+            </tr>
+
+            <tr>
+              <td>2</td>
+              <td>Nguyễn Văn B</td>
+              <td>1975</td>
+              <td>2</td>
+              <td>
+                <button class="btn btn-outline">Xem</button>
+              </td>
+            </tr>
+
+            <tr>
+              <td>3</td>
+              <td>Nguyễn Văn C</td>
+              <td>2000</td>
+              <td>3</td>
+              <td>
+                <button class="btn btn-outline">Xem</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr />
+
+      <h2>5. Dialog</h2>
+
+      <button class="btn btn-primary" id="openDialog">Mở hộp thoại</button>
+
+      <dialog class="dialog" id="demoDialog" aria-labelledby="dialogTitle">
+        <h3 class="dialog-title" id="dialogTitle">Xác nhận thao tác</h3>
+
+        <div class="dialog-body">Bạn có chắc chắn muốn thực hiện thao tác này không?</div>
+
+        <form method="dialog" class="dialog-footer">
+          <button class="btn btn-outline" value="cancel">Hủy bỏ</button>
+
+          <button class="btn btn-primary" value="confirm">Xác nhận</button>
+        </form>
+      </dialog>
+      <hr />
+
+      <h2>6. Toast</h2>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" data-toast="success" data-message="Lưu thành công!">
+          Thành công
+        </button>
+
+        <button class="btn btn-secondary" data-toast="error" data-message="Đã xảy ra lỗi!">
+          Báo lỗi
+        </button>
+
+        <button
+          class="btn btn-outline"
+          data-toast="warning"
+          data-message="Vui lòng kiểm tra dữ liệu!"
+        >
+          Cảnh báo
+        </button>
+      </div>
+
+      <hr />
+
+      <h2>7. Loading</h2>
+
+      <div class="loading-state" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Đang tải dữ liệu...</span>
+      </div>
+
+      <hr />
+
+      <h2>8. Empty</h2>
+
+      <div class="empty-state">
+        <h3 class="empty-title">Chưa có thành viên</h3>
+
+        <p>Danh sách thành viên hiện đang trống.</p>
+
+        <button class="btn btn-primary">Thêm thành viên</button>
+      </div>
+    </main>
+
+    <script type="module" src="assets/js/pages/components.js"></script>
+  </body>
+</html>

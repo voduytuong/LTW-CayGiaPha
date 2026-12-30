@@ -16,4 +16,17 @@ public interface UserQuery {
      * Mã không tìm thấy thì không có trong kết quả.
      */
     Map<UUID, String> getFullNames(Collection<UUID> userIds);
+
+    /**
+     * Email, số điện thoại của nhiều tài khoản trong một truy vấn, kể cả tài khoản đang bị khóa.
+     * Mã không tìm thấy hoặc đã xóa thì không có trong kết quả.
+     *
+     * <p>Hàm này không kiểm tra quyền. Chỉ chính chủ và người quản lý trong phạm vi được xem thông tin liên hệ
+     * (NFR-25), nên nơi gọi chỉ truyền mã của những hồ sơ mà người đang đăng nhập được xem đầy đủ.
+     */
+    Map<UUID, UserContact> getContacts(Collection<UUID> userIds);
+
+    /** {@code phone} là null khi tài khoản chưa khai số điện thoại. */
+    record UserContact(String email, String phone) {
+    }
 }

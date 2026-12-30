@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Đổi mọi lỗi thành phản hồi {success, error: {code, message, details}} (SRS 5.6, Bảng 5.4). */
@@ -84,6 +85,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiResponse<Void>> handleUploadTooLarge() {
         return handleApi(new ApiException(ErrorCode.FILE_001));
+    }
+
+    /** Biểu mẫu tải tệp hỏng, ví dụ thiếu boundary. Tệp quá lớn đã có hàm riêng ở trên. */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBrokenMultipart() {
+        return invalid(null);
     }
 
     /** Bảng 5.4 không có mã cho 405, nên gọi sai phương thức cũng trả như API không tồn tại. */
