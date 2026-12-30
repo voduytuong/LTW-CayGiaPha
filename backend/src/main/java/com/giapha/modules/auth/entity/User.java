@@ -64,10 +64,6 @@ public class User extends BaseEntity {
         this.lockReason = reason;
     }
 
-    public void recordLogin(Instant at) {
-        this.lastLoginAt = at;
-    }
-
     public String getEmail() {
         return email;
     }
