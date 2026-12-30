@@ -421,6 +421,11 @@ paths:
                   postId: 55555555-5555-4555-8555-000000000001
                   total: 12
                   myReaction: LOVE
+                  reactionCounts:
+                    LIKE: 7
+                    LOVE: 4
+                    HAHA: 1
+                    SAD: 0
         '400': { $ref: './common.yaml#/components/responses/ValidationError' }
         '401': { $ref: './common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: './common.yaml#/components/responses/Forbidden' }
@@ -2372,6 +2377,10 @@ components:
         myReaction:
           type: string
           nullable: true
+        reactionCounts:
+          type: object
+          description: Số lượt theo LIKE, LOVE, HAHA, SAD
+          additionalProperties: { type: integer, minimum: 0 }
 
     AnnouncementRequest:
       type: object
