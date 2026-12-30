@@ -55,8 +55,8 @@ export function calculateLayout(data) {
     members.forEach((node, index) => {
       nodes.push({
         ...node,
-        x: 120 + index * 220,
-        y: 70 + (generation - 1) * 160,
+        x: 140 + index * 280,
+        y: 90 + (generation - 1) * 220,
         width: 180,
         height: 80,
       });
@@ -66,7 +66,7 @@ export function calculateLayout(data) {
   return {
     nodes,
     edges: data.edges,
-    width: Math.max(240, ...nodes.map((n) => n.x + 120)),
-    height: Math.max(140, ...nodes.map((n) => n.y + 70)),
+    width: Math.max(280, ...nodes.map((n) => n.x + 140)),
+    height: Math.max(180, ...nodes.map((n) => n.y + 90)),
   };
 }
