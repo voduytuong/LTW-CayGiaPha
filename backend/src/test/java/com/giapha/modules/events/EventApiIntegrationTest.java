@@ -11,10 +11,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.giapha.modules.auth.api.MembershipQuery;
 import com.giapha.modules.auth.api.MembershipView;
+import com.giapha.modules.genealogy.api.BranchQuery;
+import com.giapha.modules.genealogy.api.PersonQuery;
 import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import com.jayway.jsonpath.JsonPath;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +38,10 @@ class EventApiIntegrationTest {
     private MockMvc mvc;
     @SpyBean
     private MembershipQuery membershipQuery;
+    @SpyBean
+    private PersonQuery personQuery;
+    @SpyBean
+    private BranchQuery branchQuery;
 
     private final UUID user = UUID.randomUUID();
     private final UUID family = UUID.randomUUID();
@@ -91,5 +98,61 @@ class EventApiIntegrationTest {
         joinFamily(family);
         mvc.perform(get("/api/v1/events?page=2000000000").with(TestLogin.as(user, "MEMBER")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void nguoiDuocGioPhaiCungHoVaDaMat() throws Exception {
+        joinFamily(family);
+        UUID otherFamily = UUID.randomUUID();
+        UUID stranger = UUID.randomUUID();
+        UUID living = UUID.randomUUID();
+        doReturn(person(stranger, otherFamily, true)).when(personQuery).getPerson(stranger);
+        doReturn(person(living, family, false)).when(personQuery).getPerson(living);
+
+        for (UUID personId : List.of(stranger, living)) {
+            mvc.perform(post("/api/v1/events").with(TestLogin.as(user, "MEMBER"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"eventType":"ANNIVERSARY","title":"Giỗ cụ",
+                                     "startAt":"2027-01-10T02:00:00Z","memorialPersonId":"%s"}
+                                    """.formatted(personId)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.code").value("VALID_001"));
+        }
+    }
+
+    @Test
+    void quanTriVienPhaiChonDongHo() throws Exception {
+        mvc.perform(get("/api/v1/events").with(TestLogin.as(user, "SYSTEM_ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALID_001"));
+    }
+
+    @Test
+    void truongChiKhongChuyenSuKienNguoiKhacRaCaHo() throws Exception {
+        joinFamily(family);
+        UUID branch = UUID.randomUUID();
+        doReturn(new BranchQuery.BranchView(branch, family, "Chi 1", null, null, null))
+                .when(branchQuery).getBranch(branch);
+        doReturn(Set.of(branch)).when(branchQuery).getSubtreeIds(branch);
+        String body = """
+                {"eventType":"MEETING","title":"Họp chi","startAt":"2027-01-10T02:00:00Z","branchId":%s}
+                """;
+        String created = mvc.perform(post("/api/v1/events").with(TestLogin.as(user, "MEMBER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body.formatted("\"" + branch + "\"")))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(created, "$.data.id");
+
+        doReturn(new MembershipView(family, branch, "BRANCH_ADMIN")).when(membershipQuery).getMembership(any());
+        mvc.perform(put("/api/v1/events/" + id).with(TestLogin.as(UUID.randomUUID(), "MEMBER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body.formatted("null")))
+                .andExpect(status().isForbidden());
+    }
+
+    private static PersonQuery.PersonView person(UUID id, UUID familyId, boolean deceased) {
+        return new PersonQuery.PersonView(id, familyId, null, "Người thử", "MALE", 1900, null, deceased, null);
     }
 }

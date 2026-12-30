@@ -81,4 +81,5 @@ public class Event extends BaseEntity {
     public Instant getStartAt() { return startAt; }
     public Instant getEndAt() { return endAt; }
     public String getLocation() { return location; }
+    public Instant getHiddenAt() { return hiddenAt; }
 }

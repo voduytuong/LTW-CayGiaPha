@@ -35,6 +35,7 @@ public class EventController {
     @GetMapping
     public PageResponse<EventResponse> list(
             @RequestParam(name = "type", required = false) EventType type,
+            @RequestParam(name = "familyId", required = false) UUID familyId,
             @RequestParam(name = "page", defaultValue = "0")
             @Min(value = 0, message = "Số trang phải lớn hơn hoặc bằng 0")
             @Max(value = 1_000_000, message = "Số trang quá lớn") int page,
@@ -42,7 +43,7 @@ public class EventController {
             @Min(value = 1, message = "Kích thước trang tối thiểu là 1")
             @Max(value = 100, message = "Kích thước trang tối đa là 100") int size,
             @RequestParam(name = "sort", required = false) String sort) {
-        return eventService.list(type, page, size, sort);
+        return eventService.list(type, familyId, page, size, sort);
     }
 
     @GetMapping("/{id}")
@@ -52,8 +53,9 @@ public class EventController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<EventResponse> create(@Valid @RequestBody EventRequest request) {
-        return ApiResponse.ok(eventService.create(request));
+    public ApiResponse<EventResponse> create(@Valid @RequestBody EventRequest request,
+                                             @RequestParam(name = "familyId", required = false) UUID familyId) {
+        return ApiResponse.ok(eventService.create(request, familyId));
     }
 
     @PutMapping("/{id}")
