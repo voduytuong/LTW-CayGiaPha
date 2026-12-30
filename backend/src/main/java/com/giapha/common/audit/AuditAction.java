@@ -38,5 +38,9 @@ public enum AuditAction {
     // Hồ sơ thành viên
     PERSON_CREATED,
     PERSON_UPDATED,
-    PERSON_DELETED
+    PERSON_DELETED,
+    // Sự kiện
+    EVENT_CREATED,
+    EVENT_UPDATED,
+    EVENT_DELETED
 }
