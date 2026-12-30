@@ -1,4 +1,4 @@
-import { calculateLayout } from './layout.js';
+import { calculateLayout, SPOUSE_TYPES } from './layout.js';
 
 export function renderTree(container, data) {
   const layout = calculateLayout(data);
@@ -27,27 +27,7 @@ export function renderTree(container, data) {
     if (!a || !b) continue;
 
     const path = document.createElementNS(ns, 'path');
-    const spouse = ['MARRIED', 'DIVORCED'].includes(edge.type);
-
-    if (spouse) {
-      const left = Math.min(a.x, b.x) + 90;
-      const right = Math.max(a.x, b.x) - 90;
-
-      path.setAttribute(
-        'd',
-        `M ${left} ${a.y} V ${a.y - 55}
-         H ${right} V ${b.y}`,
-      );
-    } else {
-      const middle = (a.y + b.y) / 2;
-
-      path.setAttribute(
-        'd',
-        `M ${a.x} ${a.y + 40}
-         V ${middle} H ${b.x}
-         V ${b.y - 40}`,
-      );
-    }
+    const spouse = SPOUSE_TYPES.includes(edge.type);
 
     if (spouse) {
       const left = a.x < b.x ? a : b;

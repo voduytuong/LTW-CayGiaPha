@@ -15,16 +15,24 @@ async function init() {
     const response = await fetch('/assets/js/tree/tree.sample.json');
 
     if (!response.ok) {
-      throw new Error('Không tải được dữ liệu mẫu');
+      throw new Error(`HTTP ${response.status}`);
     }
 
     const data = await response.json();
+
+    if (data.nodes.length === 0) {
+      container.textContent = 'Chưa có thành viên nào trên cây.';
+      return;
+    }
 
     renderTree(container, data);
 
     window.lucide?.createIcons();
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Không tải được cây gia phả';
+    // Câu lỗi của trình duyệt là tiếng Anh ("Failed to fetch") nên chỉ ghi ra console
+    console.error(error);
+
+    const message = 'Không tải được cây gia phả, hãy kiểm tra mạng rồi thử lại';
 
     container.textContent = message;
     showToast(message, 'error');
