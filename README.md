@@ -7,7 +7,7 @@
 * **Môn học (Course):** Lập Trình Web – Nhóm 2
 * **Giảng viên hướng dẫn (Supervisor):** Trần Thịnh Mạnh Đức
 
-> **Trạng thái / Status:** Sprint 1/5 (21/12 – 24/12/2026): vẽ sơ đồ và viết tài liệu. Kho mới có khung thư mục, các tệp mã còn rỗng nên **chưa chạy được**. Từ Sprint 2, cả hệ thống chạy bằng một lệnh `docker compose up -d`.
+> **Trạng thái / Status:** Sprint 2/5 (28/12/2026 – 03/01/2027). Cả hệ thống chạy bằng một lệnh `docker compose up -d --build`; chức năng đang được bổ sung theo bảng phân công.
 
 ---
 
@@ -286,7 +286,7 @@ docker compose up -d --build
 - `package.json`, `eslint.config.js`, `.prettierrc`: kiểm tra và định dạng mã JavaScript.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): quy ước làm việc của nhóm (đặt tên, nhánh, commit, Pull Request); đọc trước khi mở PR đầu tiên.
 
-Các tệp mã trong `frontend/`, `backend/`, `db/` hiện là khung rỗng; chức năng được bổ sung từ Sprint 2 theo bảng phân công. Tên bảng, API, mã FR và mã lỗi lấy theo Tài liệu đặc tả yêu cầu (SRS) bản Backend Java Spring Boot.
+Chức năng được bổ sung từ Sprint 2 theo bảng phân công. Tên bảng, API, mã FR và mã lỗi lấy theo Tài liệu đặc tả yêu cầu (SRS) bản Backend Java Spring Boot.
 
 ## Tài khoản mẫu
 

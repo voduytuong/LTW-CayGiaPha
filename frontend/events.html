@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sự kiện dòng họ</title>
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/pages/events.css" />
+    <script src="assets/vendor/lucide/lucide.min.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Sự kiện dòng họ</h1>
+      <div class="events-toolbar">
+        <select class="form-control" id="type" aria-label="Lọc theo loại">
+          <option value="">Tất cả loại</option>
+          <option value="ANNIVERSARY">Giỗ</option>
+          <option value="MEETING">Họp họ</option>
+          <option value="WEDDING">Cưới hỏi</option>
+          <option value="OTHER">Khác</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="open-form">Tạo sự kiện</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <ul class="events-list" id="list"></ul>
+      <nav class="btn-group" aria-label="Phân trang">
+        <button type="button" class="btn btn-outline" id="prev">Trang trước</button>
+        <button type="button" class="btn btn-outline" id="next">Trang sau</button>
+      </nav>
+      <dialog class="dialog" id="dialog" aria-label="Tạo sự kiện">
+        <form id="form">
+          <h2 class="dialog-title">Tạo sự kiện</h2>
+          <label class="form-group">
+            <span class="form-label">Loại</span>
+            <select class="form-control" name="eventType" required>
+              <option value="MEETING">Họp họ</option>
+              <option value="WEDDING">Cưới hỏi</option>
+              <option value="OTHER">Khác</option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Tên</span>
+            <input class="form-control" name="title" required maxlength="255" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Bắt đầu</span>
+            <input class="form-control" name="startAt" type="datetime-local" required />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Kết thúc</span>
+            <input class="form-control" name="endAt" type="datetime-local" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Địa điểm</span>
+            <input class="form-control" name="location" maxlength="255" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Mô tả</span>
+            <textarea class="form-control" name="description" rows="3" maxlength="5000"></textarea>
+          </label>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="dialog-footer">
+            <button type="button" class="btn btn-outline" id="close-form">Hủy bỏ</button>
+            <button type="submit" class="btn btn-primary">Lưu</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="assets/js/pages/events.js"></script>
+  </body>
+</html>
