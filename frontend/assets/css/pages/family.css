@@ -8,7 +8,7 @@
   display: grid;
   gap: 0.5rem;
 }
-.family-page :is(input, textarea) {
+.family-page :is(input, textarea, select) {
   min-height: 44px;
   font: inherit;
   padding: 0.5rem;
@@ -16,14 +16,48 @@
 }
 .family-page button {
   min-height: 44px;
+  margin-right: 0.25rem;
+}
+.family-page [hidden] {
+  display: none;
 }
 .family-page code {
   overflow-wrap: anywhere;
 }
-.family-page .scroll {
-  overflow-x: auto;
+.family-page .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.family-page .tabs [aria-current] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+.family-page table {
+  width: 100%;
 }
 .family-page :is(th, td) {
   text-align: left;
   padding: 0.5rem;
+}
+@media (max-width: 640px) {
+  .family-page thead {
+    display: none;
+  }
+  .family-page :is(tr, td) {
+    display: block;
+  }
+  .family-page tr {
+    border: 1px solid;
+    margin-bottom: 0.75rem;
+  }
+  .family-page td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: bold;
+  }
+}
+.family-page .error {
+  color: var(--color-danger, inherit);
 }

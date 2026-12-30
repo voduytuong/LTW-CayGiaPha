@@ -25,3 +25,6 @@
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   align-items: start;
 }
+.join-page .error {
+  color: var(--color-danger, inherit);
+}
