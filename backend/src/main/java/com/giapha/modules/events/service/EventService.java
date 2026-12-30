@@ -102,6 +102,9 @@ public class EventService {
     public EventResponse update(UUID id, EventRequest request) {
         Event event = lock(id);
         requireEditor(event);
+        if (event.getHiddenAt() != null) {
+            throw new ApiException(ErrorCode.NOT_FOUND_001);
+        }
         if (!CurrentUser.require().userId().equals(event.getCreatedBy())
                 && !Objects.equals(event.getBranchId(), request.branchId())) {
             guard.requireManager(event.getFamilyId(), request.branchId());

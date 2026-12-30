@@ -16,6 +16,7 @@ import com.giapha.modules.genealogy.api.PersonQuery;
 import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** PermissionGuard chạy thật; chỉ giả lập việc người dùng thuộc dòng họ nào. */
@@ -36,6 +38,10 @@ class EventApiIntegrationTest {
 
     @Autowired
     private MockMvc mvc;
+    @Autowired
+    private JdbcTemplate jdbc;
+    @Autowired
+    private EntityManager entityManager;
     @SpyBean
     private MembershipQuery membershipQuery;
     @SpyBean
@@ -150,6 +156,28 @@ class EventApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body.formatted("null")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void suKienBiAnThiNguoiTaoKhongXemKhongSuaDuoc() throws Exception {
+        joinFamily(family);
+        var creator = TestLogin.as(user, "MEMBER");
+        String created = mvc.perform(post("/api/v1/events").with(creator)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.formatted("2027-01-10T05:00:00Z")))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(created, "$.data.id");
+        jdbc.update("update event set hidden_at = utc_timestamp() where id = ?", id);
+        entityManager.clear();
+
+        for (var request : List.of(get("/api/v1/events/" + id),
+                put("/api/v1/events/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.formatted("2027-01-10T06:00:00Z")))) {
+            mvc.perform(request.with(creator))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.error.code").value("NOT_FOUND_001"));
+        }
     }
 
     private static PersonQuery.PersonView person(UUID id, UUID familyId, boolean deceased) {
