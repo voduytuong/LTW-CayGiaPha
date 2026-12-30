@@ -42,6 +42,9 @@ const userMenuItems = [
   ['Cây gia phả', '/tree.html'],
 ];
 
+// Nơi nhận góp ý, báo lỗi của người dùng. Ai cũng đọc được nội dung gửi ở đây
+const CONTACT_URL = 'https://github.com/voduytuong/LTW-CayGiaPha/issues';
+
 // Tạo liên kết chỉ có chữ
 function createTextLink(label, href, className = '') {
   const link = document.createElement('a');
@@ -352,6 +355,10 @@ export function renderPublicLayout() {
   const footer = document.createElement('footer');
   footer.className = 'app-footer';
 
+  const contact = createTextLink('Liên hệ', CONTACT_URL);
+  contact.target = '_blank';
+  contact.rel = 'noopener';
+
   const copyright = document.createElement('span');
   copyright.textContent = '© 2026 Nhóm 2';
   if (!user) {
@@ -363,6 +370,7 @@ export function renderPublicLayout() {
   footer.append(
     createTextLink('Điều khoản sử dụng', '/terms.html'),
     createTextLink('Chính sách bảo mật', '/privacy.html'),
+    contact,
     copyright,
   );
 
