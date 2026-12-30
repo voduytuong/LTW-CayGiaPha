@@ -64,14 +64,15 @@ public class AuthService {
 
         Set<RoleName> roles = userRoleRepository.findRoleNamesByUserId(user.getId());
         String auditRole = (roles.contains(RoleName.SYSTEM_ADMIN) ? RoleName.SYSTEM_ADMIN : RoleName.MEMBER).name();
-        if (!user.isActive()) {
+        // Ghi giờ đăng nhập trước khi cấp token. Thêm refresh_token giữ khóa chia sẻ trên dòng tài khoản (khóa ngoại),
+        // nên nếu cấp token trước thì hai lần đăng nhập cùng lúc chờ khóa của nhau và một lần trả 500.
+        if (!user.isActive() || userRepository.recordLoginIfActive(user.getId(), clock.instant()) == 0) {
             auditLogger.logAs(user.getId(), auditRole, AuditAction.LOGIN_BLOCKED, USER, user.getId(),
                     Map.of("reason", "ACCOUNT_LOCKED"));
             throw new ApiException(ErrorCode.AUTH_003);
         }
 
         TokenResponse tokens = tokenService.issue(user, roles);
-        user.recordLogin(clock.instant());
         auditLogger.logAs(user.getId(), auditRole, AuditAction.LOGIN_SUCCESS, USER, user.getId(), null);
         return tokens;
     }
