@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cây gia phả | Lưu giữ gia phả dòng họ</title>
+    <meta
+      name="description"
+      content="Vẽ cây gia phả nhiều đời, tra cách xưng hô, nhớ ngày giỗ âm lịch và giữ tư liệu của dòng họ ở một nơi, chỉ người trong họ xem được."
+    />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/pages/index.css" />
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script type="module" src="/assets/js/pages/index.js"></script>
+  </head>
+  <body>
+    <main class="home">
+      <!-- Khách chưa đăng nhập (SRS Bảng 2.1) -->
+      <div id="guest">
+        <section class="hero">
+          <div class="hero-text">
+            <h1><span>Lưu giữ gia phả dòng&nbsp;họ,</span> <span>kết nối người thân</span></h1>
+            <p>
+              Vẽ cây gia phả nhiều đời, tra cách xưng hô, nhớ ngày giỗ và giữ tư liệu của dòng họ ở
+              một nơi, chỉ người trong họ xem được.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/register.html">Tạo gia phả</a>
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="codeToggle"
+                aria-expanded="false"
+                aria-controls="codeForm"
+              >
+                Tôi có mã dòng họ
+              </button>
+            </div>
+            <form id="codeForm" class="code-form" hidden>
+              <label class="form-label" for="joinCode">Mã dòng họ hoặc mã chi</label>
+              <div class="code-row">
+                <input
+                  class="form-control"
+                  id="joinCode"
+                  name="joinCode"
+                  maxlength="100"
+                  required
+                  autocomplete="off"
+                  aria-describedby="codeHint codeError"
+                />
+                <button type="submit" class="btn btn-primary">Tiếp tục</button>
+              </div>
+              <p class="form-error" id="codeError" role="alert" hidden></p>
+              <p class="form-hint" id="codeHint">
+                Người thân trong họ gửi mã này cho bạn. Bạn đăng ký tài khoản trước, mã được giữ lại
+                để điền sẵn.
+              </p>
+            </form>
+            <p>Đã có tài khoản? <a href="/login.html">Đăng nhập</a></p>
+          </div>
+
+          <figure class="hero-art">
+            <svg viewBox="0 0 480 386" aria-hidden="true">
+              <path
+                class="links"
+                d="M200 53H280M240 53V130M80 160V130H400V160M240 130V160M400 226V300"
+              />
+              <g>
+                <rect x="60" y="20" width="140" height="66" rx="4" />
+                <text class="name" x="130" y="50">Ông</text>
+                <text x="130" y="72">1920, đời 1</text>
+              </g>
+              <g>
+                <rect x="280" y="20" width="140" height="66" rx="16" />
+                <text class="name" x="350" y="50">Bà</text>
+                <text x="350" y="72">1925, đời 1</text>
+              </g>
+              <g>
+                <rect x="10" y="160" width="140" height="66" rx="4" />
+                <text class="name" x="80" y="190">Con trưởng</text>
+                <text x="80" y="212">1945, đời 2</text>
+              </g>
+              <g>
+                <rect x="170" y="160" width="140" height="66" rx="16" />
+                <text class="name" x="240" y="190">Con gái</text>
+                <text x="240" y="212">1948, đời 2</text>
+              </g>
+              <g>
+                <rect x="330" y="160" width="140" height="66" rx="4" />
+                <text class="name" x="400" y="190">Con út</text>
+                <text x="400" y="212">1950, đời 2</text>
+              </g>
+              <g class="your-place">
+                <rect x="330" y="300" width="140" height="66" rx="4" />
+                <text class="name" x="400" y="340">Bạn</text>
+              </g>
+            </svg>
+            <figcaption>Hình minh họa, dữ liệu giả</figcaption>
+          </figure>
+        </section>
+
+        <section id="features" class="home-section">
+          <h2>Tính năng</h2>
+          <ul class="features">
+            <li>
+              <i data-lucide="network" aria-hidden="true"></i>
+              <h3>Cây gia phả tương tác</h3>
+              <p>Phóng to, kéo, mở từng nhánh; thêm người thân ngay trên cây.</p>
+            </li>
+            <li>
+              <i data-lucide="users" aria-hidden="true"></i>
+              <h3>Tra cứu xưng hô</h3>
+              <p>Chọn hai người trong họ, biết ngay người này gọi người kia là gì.</p>
+            </li>
+            <li>
+              <i data-lucide="calendar-days" aria-hidden="true"></i>
+              <h3>Sự kiện, giỗ chạp theo âm lịch</h3>
+              <p>Tự đổi ngày âm sang ngày dương, nhắc trước ngày giỗ và ngày họp họ.</p>
+            </li>
+            <li>
+              <i data-lucide="landmark" aria-hidden="true"></i>
+              <h3>Di sản dòng họ</h3>
+              <p>Giữ ảnh, tư liệu, câu chuyện và người tiêu biểu qua các đời.</p>
+            </li>
+            <li>
+              <i data-lucide="newspaper" aria-hidden="true"></i>
+              <h3>Bảng tin nội bộ</h3>
+              <p>Đăng tin, hình ảnh cho cả họ hoặc riêng chi của bạn.</p>
+            </li>
+            <li>
+              <i data-lucide="bell" aria-hidden="true"></i>
+              <h3>Thông báo tức thời</h3>
+              <p>Có tin mới, yêu cầu gia nhập hay ngày giỗ sắp tới là bạn biết ngay.</p>
+            </li>
+            <li>
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <h3>Bảo mật và riêng tư</h3>
+              <p>Dữ liệu của họ nào chỉ họ đó xem; thông tin trẻ em được ẩn bớt.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section id="guide" class="home-section">
+          <h2>Bắt đầu trong 3 bước</h2>
+          <ol class="steps">
+            <li>
+              <h3>Tạo tài khoản</h3>
+              <p>Đăng ký bằng email rồi đăng nhập. Người đăng ký từ 16 tuổi trở lên.</p>
+            </li>
+            <li>
+              <h3>Tạo dòng họ hoặc nhập mã</h3>
+              <p>Lập dòng họ mới, hoặc nhập mã người thân gửi để xin gia nhập.</p>
+            </li>
+            <li>
+              <h3>Thêm người thân trên cây</h3>
+              <p>Bắt đầu từ cụ tổ hoặc từ ông bà, rồi gửi mã dòng họ cho người thân.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="faq" class="home-section faq">
+          <h2>Câu hỏi thường gặp</h2>
+          <details>
+            <summary>Người ngoài dòng họ có xem được gia phả không?</summary>
+            <p>
+              Không. Phải đăng nhập và được Trưởng họ hoặc Trưởng chi duyệt vào dòng họ mới xem
+              được. Trong họ, Thành viên cũng không thấy ngày sinh đầy đủ, số điện thoại, email và
+              địa chỉ chi tiết của người khác.
+            </p>
+          </details>
+          <details>
+            <summary>Thông tin của trẻ em được bảo vệ thế nào?</summary>
+            <p>
+              Với trẻ dưới 16 tuổi, Thành viên chỉ thấy tên, quan hệ và năm sinh. Trẻ không có tài
+              khoản riêng.
+            </p>
+          </details>
+          <details>
+            <summary>Làm sao để gia nhập dòng họ của tôi?</summary>
+            <p>
+              Xin mã dòng họ hoặc mã chi từ người thân, đăng ký tài khoản rồi nhập mã. Trưởng họ
+              hoặc Trưởng chi sẽ duyệt yêu cầu của bạn. Mỗi tài khoản thuộc một dòng họ.
+            </p>
+          </details>
+          <details>
+            <summary>Nhà tôi có gia phả giấy, nhập vào thế nào?</summary>
+            <p>
+              Thêm từng người từ đời trên xuống đời dưới. Cụ nào không rõ ngày sinh thì chỉ cần năm
+              sinh. Ảnh chụp hoặc bản PDF của gia phả giấy có thể lưu ở mục Di sản.
+            </p>
+          </details>
+        </section>
+      </div>
+
+      <!-- Đã đăng nhập (SRS Bảng 2.2), index.js chọn phần hiện ra theo tình trạng gia nhập -->
+      <div id="member" class="member" hidden>
+        <h1 id="greeting"></h1>
+        <p id="summary" role="status"></p>
+        <div id="memberActions" class="btn-group"></div>
+        <div id="joinChoices" class="card-grid" hidden>
+          <section class="card">
+            <h2 class="card-title">Tạo dòng họ mới</h2>
+            <p class="card-body">Bạn trở thành Trưởng họ và thêm người đầu tiên trên cây.</p>
+            <a class="btn btn-primary" href="/join-family.html">Tạo gia phả</a>
+          </section>
+          <section class="card">
+            <h2 class="card-title">Xin gia nhập bằng mã</h2>
+            <p class="card-body">Nhập mã dòng họ hoặc mã chi do người thân gửi.</p>
+            <a class="btn btn-outline" href="/join-family.html">Nhập mã</a>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

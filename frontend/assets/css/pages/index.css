@@ -1,0 +1,241 @@
+.home {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-2);
+}
+
+.home p {
+  max-width: 64ch;
+}
+
+/* .card-grid, .btn đặt display nên thuộc tính hidden cần viết lại */
+.home [hidden] {
+  display: none;
+}
+
+/* Phần giới thiệu */
+.hero {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.hero h1 {
+  margin-bottom: var(--space-2);
+  line-height: 1.25;
+}
+
+/* Xuống dòng ở dấu phẩy, không ngắt giữa cụm từ */
+.hero h1 span {
+  display: inline-block;
+}
+
+.hero-actions {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3) var(--space-2);
+}
+
+.code-form {
+  margin-bottom: var(--space-2);
+}
+
+.code-row {
+  display: flex;
+  gap: var(--space-1);
+  margin-block: var(--space-1);
+}
+
+.code-row .btn {
+  flex: none;
+}
+
+/* Cùng nền đỏ son, nét vàng đồng với hình ở trang đăng nhập; ô nét đứt là chỗ của người xem */
+.hero-art {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--accent);
+  text-align: center;
+}
+
+.hero-art svg {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+}
+
+.hero-art rect {
+  fill: var(--background);
+}
+
+.hero-art text {
+  fill: var(--text);
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+.hero-art .name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hero-art .links {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.hero-art .your-place rect {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.hero-art .your-place text {
+  fill: currentcolor;
+}
+
+/* Các phần bên dưới */
+.home-section {
+  margin-top: 64px;
+  scroll-margin-top: var(--space-3);
+}
+
+.home-section h2 {
+  margin-bottom: var(--space-3);
+}
+
+.home-section h3 {
+  margin-bottom: var(--space-1);
+  font-size: 18px;
+}
+
+.home-section li p {
+  margin: 0;
+}
+
+.features,
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--border-strong);
+}
+
+.features .lucide {
+  width: 28px;
+  height: 28px;
+  margin-bottom: var(--space-1);
+  color: var(--primary);
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding-left: 56px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: center;
+  content: counter(step);
+}
+
+.faq details {
+  border-top: 1px solid var(--border-strong);
+}
+
+.faq details:last-child {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.faq summary {
+  margin-left: 20px;
+  padding-block: 12px;
+  list-style-position: outside;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq details p {
+  margin: 0 0 var(--space-2) 20px;
+}
+
+/* Đã đăng nhập */
+.member h1 {
+  overflow-wrap: anywhere;
+}
+
+.member .card-grid {
+  max-width: 800px;
+}
+
+/* Điện thoại: hình thu còn một nửa nên chỉ giữ tên, chữ to hơn; nút rộng hết màn hình */
+@media (max-width: 767px) {
+  .hero-art {
+    padding: var(--space-2);
+  }
+
+  .hero-art text:not(.name) {
+    display: none;
+  }
+
+  .hero-art .name {
+    font-size: 23px;
+  }
+
+  .hero-art g:not(.your-place) .name {
+    transform: translateY(11px);
+  }
+
+  .member .btn-group {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 768px) {
+  .home {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .code-form {
+    max-width: 480px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+}
