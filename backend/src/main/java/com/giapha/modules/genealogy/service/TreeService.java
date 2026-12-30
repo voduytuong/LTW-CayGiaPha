@@ -101,6 +101,11 @@ public class TreeService {
                     continue;
                 }
 
+                // Dâu, rể có cha mẹ ghi trong họ thì chồng hoặc vợ có thể ở đời sau: tải từ đầu phải tính theo số đời
+                if (rootId == null && graph.generation(target) > depth) {
+                    continue;
+                }
+
                 Integer previous = levels.get(target);
 
                 if (previous == null || nextLevel < previous) {
