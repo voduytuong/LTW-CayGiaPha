@@ -30,9 +30,8 @@ async function copy(btn, text) {
   }, 2000);
 }
 
-/** Xóa câu lỗi cũ, khóa nút, chạy thao tác; lỗi theo ô hiện dưới ô, lỗi khác hiện ở đầu trang. */
+/** Xóa câu lỗi cũ, khóa nút, chạy thao tác; lỗi theo ô hiện dưới ô, lỗi khác hiện bằng toast để cuộn tới đâu cũng thấy. */
 async function run(button, action, form) {
-  status.textContent = '';
   const slots = [...(form?.querySelectorAll('.error') ?? [])];
   for (const slot of slots) slot.textContent = '';
   if (button) button.disabled = true;
@@ -47,30 +46,39 @@ async function run(button, action, form) {
         shown = true;
       }
     }
-    if (!shown) status.textContent = error.message;
+    if (!shown) showToast(error.message, 'error');
   } finally {
     if (button) button.disabled = false;
   }
 }
 
-/** Mã các chi người này được sửa: Trưởng họ mọi chi, Trưởng chi chi mình và chi con. */
-function manageableIds(branches) {
-  if (membership.familyHead) return new Set(branches.map((b) => b.id));
-  const ids = new Set(membership.branchId ? [membership.branchId] : []);
+/** Các chi trong ids cùng mọi chi con, cháu của chúng. */
+function withDescendants(ids) {
+  const found = new Set(ids);
   let size;
   do {
-    size = ids.size;
-    for (const b of branches) if (ids.has(b.parentBranchId)) ids.add(b.id);
-  } while (ids.size > size);
-  return ids;
+    size = found.size;
+    for (const b of all) if (found.has(b.parentBranchId)) found.add(b.id);
+  } while (found.size > size);
+  return found;
+}
+
+/** Mã các chi người này được sửa: Trưởng họ mọi chi, Trưởng chi chi mình và chi con. */
+function manageableIds() {
+  if (membership.familyHead) return new Set(all.map((b) => b.id));
+  return withDescendants(membership.branchId ? [membership.branchId] : []);
 }
 
 function parentOptions(current) {
-  const options = all.filter((b) => manageable.has(b.id) || b.id === current);
+  // Chi con, cháu không làm chi cha được (FR-18), nên không đưa vào danh sách
+  const excluded = withDescendants(editing ? [editing.id] : []);
+  const options = all.filter(
+    (b) => (manageable.has(b.id) || b.id === current) && !excluded.has(b.id),
+  );
   const root = membership.familyHead || (editing && !editing.parentBranchId);
   branchForm.elements.parentBranchId.replaceChildren(
     ...(root ? [new Option('Không có (chi gốc)', '')] : []),
-    ...options.filter((b) => b.id !== editing?.id).map((b) => new Option(b.name, b.id)),
+    ...options.map((b) => new Option(b.name, b.id)),
   );
   if (current) branchForm.elements.parentBranchId.value = current;
 }
@@ -78,6 +86,7 @@ function parentOptions(current) {
 function button(text, onClick) {
   const btn = document.createElement('button');
   btn.type = 'button';
+  btn.className = 'btn btn-outline';
   btn.textContent = text;
   btn.addEventListener('click', () => onClick(btn));
   return btn;
@@ -92,7 +101,7 @@ async function loadBranches() {
   const branches = await api.get(`/families/${familyId}/branches`);
   const names = new Map(branches.map((b) => [b.id, b.name]));
   all = branches;
-  manageable = manageableIds(branches);
+  manageable = manageableIds();
   parentOptions();
   $('#count').textContent = `Danh sách chi (${branches.length})`;
   $('#branches').replaceChildren();
@@ -113,7 +122,9 @@ async function loadBranches() {
       td.dataset.label = label;
       td.textContent = value;
     }
-    const actions = tr.insertCell();
+    const actions = document.createElement('div');
+    actions.className = 'btn-group';
+    tr.insertCell().append(actions);
     actions.append(button('Sao chép mã', (btn) => copy(btn, b.id)));
     if (!manageable.has(b.id)) continue;
     actions.append(
@@ -121,6 +132,7 @@ async function loadBranches() {
         editing = b;
         $('#branch-title').textContent = `Sửa ${b.name}`;
         branchForm.elements.name.value = b.name;
+        branchForm.elements.description.value = b.description ?? '';
         parentOptions(b.parentBranchId);
         branchForm.elements.name.focus();
       }),
@@ -130,6 +142,7 @@ async function loadBranches() {
           await api.delete(`/branches/${b.id}`);
           resetBranchForm();
           await loadBranches();
+          showToast(`Đã xóa ${b.name}.`);
         });
       }),
     );
@@ -147,6 +160,8 @@ familyForm.addEventListener('submit', (e) => {
       if (name !== original.name) body.name = name;
       if (description !== (original.description ?? '')) body.description = description;
       if (Object.keys(body).length) original = await api.patch(`/families/${familyId}`, body);
+      const sidebarTitle = $('.sidebar-title');
+      if (sidebarTitle) sidebarTitle.textContent = original.name;
       showToast('Đã lưu.');
     },
     familyForm,
@@ -160,16 +175,23 @@ branchForm.addEventListener('submit', (e) => {
     async () => {
       const parent = branchForm.elements.parentBranchId.value || null;
       const name = branchForm.elements.name.value.trim();
+      const description = branchForm.elements.description.value.trim();
       if (editing) {
         const body = {};
         if (name !== editing.name) body.name = name;
         if (parent !== (editing.parentBranchId ?? null)) body.parentBranchId = parent;
+        if (description !== (editing.description ?? '')) body.description = description || null;
         if (Object.keys(body).length) await api.patch(`/branches/${editing.id}`, body);
       } else {
-        await api.post(`/families/${familyId}/branches`, { name, parentBranchId: parent });
+        await api.post(`/families/${familyId}/branches`, {
+          name,
+          parentBranchId: parent,
+          description: description || null,
+        });
       }
       resetBranchForm();
       await loadBranches();
+      showToast(`Đã lưu ${name}.`);
     },
     branchForm,
   );
@@ -186,20 +208,26 @@ $('#copy-link').addEventListener('click', (e) => {
   copy(e.target, link.href);
 });
 
-const session = await requireManager();
-membership = session.membership;
-renderLayout(session);
-if (!membership) {
-  status.textContent = 'Quản trị viên không thuộc dòng họ nào.';
-} else {
-  run(null, async () => {
-    familyId = membership.familyId;
-    original = await api.get(`/families/${familyId}`);
-    familyForm.elements.name.value = original.name;
-    familyForm.elements.description.value = original.description ?? '';
-    for (const field of familyForm.elements) field.disabled = !membership.familyHead;
-    $('#code').textContent = familyId;
-    await loadBranches();
-    $('#content').hidden = false;
-  });
+async function start() {
+  const session = await requireManager();
+  membership = session.membership;
+  renderLayout(session);
+  if (!membership) {
+    status.textContent = 'Quản trị viên không thuộc dòng họ nào.';
+    return;
+  }
+  familyId = membership.familyId;
+  original = await api.get(`/families/${familyId}`);
+  familyForm.elements.name.value = original.name;
+  familyForm.elements.description.value = original.description ?? '';
+  for (const field of familyForm.elements) field.disabled = !membership.familyHead;
+  $('#code').textContent = familyId;
+  await loadBranches();
+  status.textContent = '';
+  $('#content').hidden = false;
 }
+
+start().catch((error) => {
+  status.className = 'form-error';
+  status.textContent = error.message;
+});
