@@ -1,4 +1,5 @@
 .join-page {
+  width: 100%;
   max-width: 56rem;
   margin: 0 auto;
   padding: var(--space-2);

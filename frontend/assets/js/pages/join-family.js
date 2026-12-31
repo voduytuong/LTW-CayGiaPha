@@ -1,5 +1,6 @@
 import { api } from '../core/api.js';
 import { requireLogin } from '../core/guard.js';
+import { renderPublicLayout } from '../core/layout.js';
 
 const status = document.querySelector('#status');
 
@@ -32,6 +33,7 @@ function handle(selector, send) {
 }
 
 await requireLogin();
+renderPublicLayout(); // chưa có dòng họ nên không có thanh bên, vẫn cần chỗ đăng xuất
 document.querySelector('[name=joinCode]').value =
   new URLSearchParams(location.search).get('joinCode') ?? '';
 
