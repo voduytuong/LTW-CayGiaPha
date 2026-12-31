@@ -5,6 +5,9 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.giapha.common.exception.ApiException;
+import com.giapha.common.exception.ErrorCode;
+import com.giapha.modules.genealogy.api.PersonCommand;
 import com.giapha.support.IntegrationTest;
 import com.giapha.support.TestLogin;
 import com.jayway.jsonpath.JsonPath;
@@ -15,6 +18,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,6 +31,7 @@ class GenealogyApiIntegrationTest {
             "birthplace":"Huế","currentProvince":"Đà Nẵng","note":"Riêng tư","currentAddress":"Nhà A"}
             """;
     private static final String PERSON = "/api/v1/persons/";
+    @Autowired private PersonCommand command;
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate db;
     @Autowired private jakarta.persistence.EntityManager em;
@@ -45,6 +50,31 @@ class GenealogyApiIntegrationTest {
         head = account(family, null, "BRANCH_ADMIN");
         member = account(family, null, "MEMBER");
         outsider = account(other, null, "BRANCH_ADMIN");
+    }
+
+    @Test
+    void moduleCommandsShareRulesAndPermissions() {
+        var ctx = SecurityContextHolder.createEmptyContext();
+        SecurityContextHolder.setContext(ctx);
+        try {
+            ctx.setAuthentication(TestLogin.authentication(head, "MEMBER"));
+            var ancestor = new PersonCommand.Profile("An", "MALE", null, 1900,
+                    null, null, null, null, null, null);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> command.createPerson(family, ancestor, false))
+                    .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getCode()).isEqualTo(ErrorCode.VALID_001));
+            UUID id = command.createPerson(family, ancestor, true);
+            command.updatePerson(family, id, new PersonCommand.Profile("Bình", "MALE", null, 1900,
+                    null, null, null, null, null, null));
+            assertThat(db.queryForObject("select search_name from person where id=?", String.class, id.toString()))
+                    .isEqualTo("binh");
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> command.updatePerson(other, id, ancestor))
+                    .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getCode()).isEqualTo(ErrorCode.PERM_001));
+            ctx.setAuthentication(TestLogin.authentication(outsider, "MEMBER"));
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> command.updatePerson(family, id, ancestor))
+                    .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getCode()).isEqualTo(ErrorCode.PERM_001));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test

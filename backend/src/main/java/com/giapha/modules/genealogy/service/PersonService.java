@@ -7,6 +7,7 @@ import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.CurrentUser;
 import com.giapha.common.security.PermissionGuard;
 import com.giapha.modules.genealogy.api.BranchQuery;
+import com.giapha.modules.genealogy.api.PersonCommand;
 import com.giapha.modules.genealogy.dto.PersonFilter;
 import com.giapha.modules.genealogy.dto.PersonRequest;
 import com.giapha.modules.genealogy.dto.PersonUpdateRequest;
@@ -18,6 +19,7 @@ import com.giapha.modules.genealogy.repository.FamilyRepository;
 import com.giapha.modules.genealogy.repository.PersonRelations;
 import com.giapha.modules.genealogy.repository.PersonRepository;
 import com.giapha.modules.genealogy.repository.PersonSearch;
+import jakarta.validation.Validator;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -32,7 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
-public class PersonService {
+public class PersonService implements PersonCommand {
+    private final Validator validator;
     private final PersonRepository people;
     private final FamilyRepository families;
     private final PersonRelations relations;
@@ -45,11 +48,12 @@ public class PersonService {
     private final PersonDates dates;
     private final Clock clock;
 
-    public PersonService(PersonRepository people, FamilyRepository families, PersonRelations relations,
+    public PersonService(Validator validator, PersonRepository people, FamilyRepository families, PersonRelations relations,
                          BranchQuery branches, BranchRepository branchRepository,
                          PermissionGuard guard, AuditLogger audit,
                          PersonPrivacyPolicy privacy, PersonAccess access, PersonDates dates, Clock clock) {
         this.people = people;
+        this.validator = validator;
         this.families = families;
         this.relations = relations;
         this.branches = branches;
@@ -81,6 +85,10 @@ public class PersonService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public PersonResponse create(UUID family, PersonRequest request) {
+        return response(createEntity(family, request));
+    }
+
+    private Person createEntity(UUID family, PersonRequest request) {
         lockFamily(family);
         guard.requireMember(family);
         checkBranch(family, request.branchId());
@@ -92,7 +100,36 @@ public class PersonService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public PersonResponse update(UUID id, PersonUpdateRequest update) {
         Person p = lockAndFind(id);
-        PersonRequest request = update.resolve(p.getBranchId());
+        return response(updateFields(p, update.resolve(p.getBranchId())));
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public UUID createPerson(UUID familyId, Profile profile, boolean deceased) {
+        PersonRequest request = checked(profile, deceased);
+        return createEntity(familyId, request).getId();
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void updatePerson(UUID familyId, UUID personId, Profile profile) {
+        Person p = lockAndFind(personId);
+        if (!p.getFamilyId().equals(familyId)) throw new ApiException(ErrorCode.PERM_001);
+        updateFields(p, checked(profile, null));
+    }
+
+    private PersonRequest checked(Profile profile, Boolean deceased) {
+        if (profile == null) throw ApiException.invalidField("profile", "Thiếu thông tin hồ sơ");
+        var request = new PersonRequest(profile.fullName(), profile.gender(), profile.birthDate(), null,
+                profile.birthYear(), profile.birthplace(), profile.currentProvince(), profile.currentAddress(),
+                profile.branchId(), profile.avatarMediaId(), profile.note(), deceased);
+        for (var error : validator.validate(request)) {
+            throw ApiException.invalidField(error.getPropertyPath().toString(), error.getMessage());
+        }
+        return request;
+    }
+
+    private Person updateFields(Person p, PersonRequest request) {
         UUID family = p.getFamilyId();
         guard.requireMember(family);
         // FR-23: quản lý không sửa thay chính chủ. Chuyển chi luôn cần quyền ở cả hai đầu.
@@ -127,7 +164,7 @@ public class PersonService {
         }
     }
 
-    private PersonResponse write(Person p, PersonRequest request, AuditAction action) {
+    private Person write(Person p, PersonRequest request, AuditAction action) {
         var birth = dates.resolve(request, p.isDeceased(), today());
         if (p.getUserId() != null && PersonAccess.isChild(birth.date(), birth.year(), today())) {
             throw ApiException.invalidField("birthDate", "Hồ sơ đã gắn tài khoản phải đủ 16 tuổi");
@@ -148,7 +185,7 @@ public class PersonService {
                 p.getAvatarMediaId(), blankToNull(request.note()));
         Person saved = people.saveAndFlush(p);
         audit.log(action, "PERSON", saved.getId(), saved.getFamilyId(), null);
-        return response(saved);
+        return saved;
     }
 
     private PersonResponse response(Person p) {
