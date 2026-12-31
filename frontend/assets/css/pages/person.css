@@ -358,3 +358,16 @@
     margin-left: auto;
   }
 }
+.person .monogram img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.person #relatives a {
+  overflow-wrap: anywhere;
+  color: var(--primary);
+}
+.person #personal dd {
+  white-space: pre-wrap;
+}
