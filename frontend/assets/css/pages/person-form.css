@@ -1,0 +1,267 @@
+.members {
+  --line: color-mix(in srgb, var(--secondary) 16%, var(--surface));
+  --tint: color-mix(in srgb, var(--background) 62%, var(--surface));
+  --wash: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  max-width: 1200px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 32px;
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 16px;
+}
+.members *,
+.members {
+  box-sizing: border-box;
+}
+.members [hidden] {
+  display: none !important;
+}
+.members :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.members svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.members
+  :where(
+    a,
+    button,
+    .trail,
+    .name,
+    .badge,
+    .search-box,
+    .pager,
+    .pager > div,
+    .page-heading,
+    .form-title,
+    .form-actions,
+    .leap
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.members :is(.pager, .page-heading, .form-title) {
+  justify-content: space-between;
+}
+.members .trail {
+  color: var(--muted);
+  font-size: 14px;
+}
+.members .trail svg {
+  width: 15px;
+}
+.members a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.members a:hover {
+  text-decoration: underline;
+}
+.members .page-heading {
+  margin: 16px 0 24px;
+  gap: 16px;
+}
+.members h1,
+.members h2 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+.members h1 {
+  font-size: clamp(28px, 2.3vw, 32px);
+  letter-spacing: -0.03em;
+}
+.members h2 {
+  font-size: 21px;
+}
+.members :is(button, input, select, textarea) {
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.members :is(select, button) {
+  cursor: pointer;
+}
+.members button {
+  font-weight: 600;
+  justify-content: center;
+  padding-inline: 16px;
+}
+.members button:hover:not(:disabled) {
+  background: var(--wash);
+}
+.members button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+.members button.primary {
+  background: var(--primary);
+  color: var(--surface);
+  border-color: var(--primary);
+}
+.members button.primary:hover:not(:disabled) {
+  background: var(--secondary);
+}
+.members .primary svg {
+  width: 21px;
+  height: 21px;
+}
+.members button.outline {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.members button.text-action {
+  color: var(--primary);
+  border: none;
+  background: none;
+}
+.members dialog {
+  padding: 0;
+  width: min(640px, 94vw);
+  max-height: 88dvh;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 8px;
+}
+.members dialog::backdrop {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+.members .form-title,
+.members .form-actions {
+  padding: 12px 24px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.members .hint {
+  margin: 16px 24px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.members .form-actions {
+  top: auto;
+  bottom: 0;
+  justify-content: end;
+  border-top: 1px solid var(--line);
+}
+.members .member-fields,
+.members .lunar {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.members .member-fields {
+  padding: 24px;
+}
+.members .lunar {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.members .wide {
+  grid-column: 1/-1;
+}
+.members .member-fields label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.members .member-fields :is(input:not([type='checkbox']), select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.members .member-fields input[type='checkbox'] {
+  width: 20px;
+  accent-color: var(--primary);
+}
+.members .member-fields small {
+  display: block;
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 400;
+}
+.members [aria-invalid='true'] {
+  border-color: var(--error);
+}
+.members.form-host {
+  display: contents;
+  padding: 0;
+}
+.members .form-error {
+  margin: 8px 24px;
+  color: var(--danger, #b42318);
+  overflow-wrap: anywhere;
+}
+.members .member-fields textarea {
+  width: 100%;
+  resize: vertical;
+}
+.members .member-fields input[type='file'] {
+  padding: 8px;
+}
+@media (max-width: 767px) {
+  .members dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 8px 8px 0 0;
+  }
+  .members .member-fields {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .members .form-title,
+  .members .form-actions {
+    padding: 8px 16px;
+  }
+  .members .hint {
+    margin-inline: 16px;
+  }
+}
+
+/* Biểu mẫu tìm kiếm thành viên */
+.members .filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(190px, 2fr) repeat(3, minmax(106px, 1fr)) minmax(126px, 1fr) auto;
+  padding: 24px;
+}
+.members .filters :is(input, select),
+.members .pager button,
+.members .view {
+  font-size: 14px;
+}
+.members .filters select {
+  padding-inline: 10px 4px;
+}
+.members .search-box {
+  position: relative;
+  min-width: 0;
+}
+.members .search-box svg {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+}
+.members .search-box input {
+  padding-left: 40px;
+  width: 100%;
+}
+.members #reset {
+  grid-column: 1/-1;
+  justify-self: end;
+}
