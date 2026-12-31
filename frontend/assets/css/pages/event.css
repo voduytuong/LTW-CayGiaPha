@@ -1,0 +1,11 @@
+#detail {
+  overflow-wrap: anywhere; /* địa điểm hay là đường dẫn bản đồ, rất dài */
+}
+
+#description {
+  white-space: pre-wrap;
+}
+
+[hidden] {
+  display: none;
+}

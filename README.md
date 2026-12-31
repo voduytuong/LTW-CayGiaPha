@@ -7,7 +7,7 @@
 * **Môn học (Course):** Lập Trình Web – Nhóm 2
 * **Giảng viên hướng dẫn (Supervisor):** Trần Thịnh Mạnh Đức
 
-> **Trạng thái / Status:** Sprint 1/5 (21/12 – 24/12/2026): vẽ sơ đồ và viết tài liệu. Kho mới có khung thư mục, các tệp mã còn rỗng nên **chưa chạy được**. Từ Sprint 2, cả hệ thống chạy bằng một lệnh `docker compose up -d`.
+> **Trạng thái / Status:** Sprint 2/5 (27/12 – 31/12/2026). Cả hệ thống chạy bằng một lệnh `docker compose up -d --build`; chức năng đang được bổ sung theo bảng phân công.
 
 ---
 
@@ -176,7 +176,7 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 | Sprint | Thời Gian (Time) | Mục Tiêu (Goal) |
 | :--- | :--- | :--- |
 | **1** | 21/12 – 24/12/2026 | Sơ đồ UML, ERD 28 bảng, wireframe, 4 tệp OpenAPI, Test Plan 0.1; tag `docs-w1` |
-| **2** | 28/12/2026 – 03/01/2027 | Nền tảng: đăng ký → đăng nhập → tạo dòng họ → thêm thành viên → xem cây 3 đời; chạy bằng một lệnh |
+| **2** | 27/12 – 31/12/2026 | Nền tảng: đăng ký → đăng nhập → tạo dòng họ → thêm thành viên → xem cây 3 đời; chạy bằng một lệnh |
 | **3** | 04/01 – 10/01/2027 | Xin gia nhập và duyệt, thông báo tức thời, thêm người thân trên cây, báo mất, ngày giỗ âm trên lịch |
 | **4** | 11/01 – 17/01/2027 | Đủ 88 yêu cầu chức năng; đóng băng chức năng tối Chủ nhật |
 | **5** | 18/01 – 24/01/2027 | Kiểm thử, sửa lỗi, hoàn thiện tài liệu, bản `v1.0`, chuẩn bị bảo vệ |
@@ -286,7 +286,7 @@ docker compose up -d --build
 - `package.json`, `eslint.config.js`, `.prettierrc`: kiểm tra và định dạng mã JavaScript.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): quy ước làm việc của nhóm (đặt tên, nhánh, commit, Pull Request); đọc trước khi mở PR đầu tiên.
 
-Các tệp mã trong `frontend/`, `backend/`, `db/` hiện là khung rỗng; chức năng được bổ sung từ Sprint 2 theo bảng phân công. Tên bảng, API, mã FR và mã lỗi lấy theo Tài liệu đặc tả yêu cầu (SRS) bản Backend Java Spring Boot.
+Chức năng được bổ sung từ Sprint 2 theo bảng phân công. Tên bảng, API, mã FR và mã lỗi lấy theo Tài liệu đặc tả yêu cầu (SRS) bản Backend Java Spring Boot.
 
 ## Tài khoản mẫu
 
