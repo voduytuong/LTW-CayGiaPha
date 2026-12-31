@@ -3,7 +3,12 @@ package com.giapha.modules.genealogy.api;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** SRS-33. Gọi trong ngữ cảnh người đăng nhập, dùng chung kiểm quyền và giao dịch với API thành viên. */
+/**
+ * SRS-33. Gọi trong ngữ cảnh người đăng nhập, dùng chung kiểm quyền và giao dịch với API thành viên.
+ *
+ * <p>Nơi gọi đã mở giao dịch riêng thì mức READ_COMMITTED khai báo ở đây không có tác dụng: giao dịch bên ngoài cũng
+ * phải đặt {@code @Transactional(isolation = Isolation.READ_COMMITTED)}, nếu không có thể đọc phải chi vừa bị xóa.
+ */
 public interface PersonCommand {
     UUID createPerson(UUID familyId, Profile profile, boolean deceased);
 
