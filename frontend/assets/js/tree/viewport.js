@@ -3,6 +3,7 @@
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
 const READABLE_SCALE = 0.5; // nhỏ hơn mức này thì chữ trên thẻ khó đọc
+const NAME_ONLY_SCALE = 0.4; // nhỏ hơn mức này thì thẻ chỉ còn tên (SRS Bảng 4.3)
 const DRAG_DISTANCE = 4; // nhích ít hơn thì vẫn là bấm vào thẻ, không phải kéo
 
 let controller;
@@ -28,6 +29,7 @@ export function initViewport(container, canvas) {
 
   function update() {
     canvas.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    canvas.classList.toggle('is-name-only', scale < NAME_ONLY_SCALE);
 
     document.getElementById('treeZoomLevel').textContent = `${Math.round(scale * 100)}%`;
   }
