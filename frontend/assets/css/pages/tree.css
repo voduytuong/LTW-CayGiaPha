@@ -33,10 +33,30 @@
 }
 
 .tree-card.deceased {
-  background: var(--background);
-  border-color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 14%, var(--surface));
   color: var(--muted);
 }
+
+.tree-card.deceased strong {
+  color: var(--text);
+}
+
+/* Dải băng tang ở mép trên thẻ người đã mất, nằm trên dòng tên nên không che chữ */
+.tree-ribbon {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  width: 24px;
+  height: 6px;
+  background: var(--text);
+  transform: skewX(-30deg);
+}
+
+/* Dâu, rể: viền mảnh hơn người mang huyết thống */
+.tree-card.in-law {
+  border-width: 1px;
+}
+
 .tree-card-heading {
   display: flex;
   align-items: center;
@@ -73,6 +93,21 @@
 
 .tree-card.deceased {
   border-color: var(--muted);
+}
+
+/* Thu nhỏ dưới 40%: chỉ còn tên, chữ to hơn để vẫn đọc được */
+.is-name-only .tree-card > :not(.tree-card-heading),
+.is-name-only .tree-gender-icon {
+  display: none;
+}
+
+.is-name-only .tree-card-heading strong {
+  display: -webkit-box;
+  font-size: 24px;
+  line-height: 1.25;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .tree-container {

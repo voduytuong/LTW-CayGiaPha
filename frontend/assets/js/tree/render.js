@@ -1,8 +1,23 @@
 import { calculateLayout, SPOUSE_TYPES } from './layout.js';
 import { initViewport } from './viewport.js';
 
+/** Dâu, rể: không có cha mẹ trên cây, đứng cạnh người có cha mẹ trên cây (SRS Bảng 4.3). */
+function findInLaws(edges) {
+  const isSpouse = (edge) => SPOUSE_TYPES.includes(edge.type);
+  const hasParent = new Set(edges.filter((edge) => !isSpouse(edge)).map((edge) => edge.target));
+  const inLaws = new Set();
+
+  for (const { source, target } of edges.filter(isSpouse)) {
+    if (hasParent.has(source) && !hasParent.has(target)) inLaws.add(target);
+    if (hasParent.has(target) && !hasParent.has(source)) inLaws.add(source);
+  }
+
+  return inLaws;
+}
+
 export function renderTree(container, data) {
   const layout = calculateLayout(data);
+  const inLaws = findInLaws(layout.edges);
   const positions = new Map(layout.nodes.map((node) => [node.id, node]));
 
   container.replaceChildren();
@@ -104,6 +119,15 @@ export function renderTree(container, data) {
 
     if (node.isDeceased === true) {
       card.classList.add('deceased');
+
+      const ribbon = document.createElement('span');
+      ribbon.className = 'tree-ribbon';
+      ribbon.title = 'Đã mất';
+      card.append(ribbon);
+    }
+
+    if (inLaws.has(node.id)) {
+      card.classList.add('in-law');
     }
 
     card.style.left = `${node.x - 90}px`;
@@ -133,10 +157,15 @@ export function renderTree(container, data) {
       years.textContent = `Sinh: ${node.birthYear ?? '?'}`;
     }
 
-    const generation = document.createElement('span');
-    generation.textContent = `Đời ${node.generation}`;
+    card.append(heading, years);
 
-    card.append(heading, years, generation);
+    // Máy chủ không trả tình trạng còn sống khi người xem chỉ được biết tên và năm sinh của trẻ (NFR-26)
+    if (typeof node.isDeceased === 'boolean') {
+      const generation = document.createElement('span');
+      generation.textContent = `Đời ${node.generation}`;
+      card.append(generation);
+    }
+
     canvas.append(card);
   }
 

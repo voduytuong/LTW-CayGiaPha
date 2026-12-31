@@ -36,7 +36,7 @@ public class TreeService {
             throw new ApiException(ErrorCode.VALID_001);
         }
 
-        // Lay thanh vien da kiem tra quyen va rieng tu
+        // Thành viên đã qua kiểm tra quyền và che thông tin riêng tư
         List<PersonView> people =
                 personQuery.listByFamily(familyId);
 
@@ -47,7 +47,7 @@ public class TreeService {
             peopleMap.put(person.id(), person);
         }
 
-        // Kiem tra nguoi goc
+        // Người gốc phải thuộc dòng họ này
         if (rootId != null && !peopleMap.containsKey(rootId)) {
             personQuery.getPerson(rootId);
             throw new ApiException(ErrorCode.PERM_001);
@@ -57,7 +57,7 @@ public class TreeService {
             return new TreeResponse(List.of(), List.of());
         }
 
-        // Chi nap quan he mot lan
+        // Chỉ nạp quan hệ một lần
         PersonRelations.Graph graph = relations.load(familyId);
 
         Map<UUID, Integer> levels = new LinkedHashMap<>();
@@ -75,7 +75,7 @@ public class TreeService {
             }
         }
 
-        // Duyet cac doi con va vo chong
+        // Duyệt con và vợ chồng theo từng đời
         while (!queue.isEmpty()) {
             UUID current = queue.removeFirst();
             int level = levels.get(current);
@@ -146,7 +146,7 @@ public class TreeService {
                     continue;
                 }
 
-                // Quan he hon nhan
+                // Hôn nhân
                 if (relative.marriageStatus() != null) {
                     if (id.compareTo(target) < 0) {
                         edges.add(new Edge(
@@ -159,13 +159,13 @@ public class TreeService {
                     continue;
                 }
 
-                // Quan he cha me - con
+                // Cha mẹ với con
                 String relationship = relative.relationship();
 
                 String type = switch (relationship) {
-                    case "Con ru\u1ed9t" -> "BIOLOGICAL";
-                    case "Con nu\u00f4i" -> "ADOPTED";
-                    case "Con k\u1ebf" -> "STEP";
+                    case "Con ruột" -> "BIOLOGICAL";
+                    case "Con nuôi" -> "ADOPTED";
+                    case "Con kế" -> "STEP";
                     default -> null;
                 };
 
