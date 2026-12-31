@@ -58,7 +58,7 @@ Theo `README.md` mục 3:
 |---|---|---|---|
 | **Unit Test** | JUnit 5, Mockito (kiểm thử tầng Service, `LunarCalendar`, `FileTypeDetector`, `StreamTicketService`) | Mỗi PR / CI | Từng thành viên theo module |
 | **Integration / API Test** | Spring Boot Test trên MySQL 8.4 thật, Postman collection | Tuần 2–5, mỗi PR quan trọng | Chủ module & Thái Sơn |
-| **UI / Manual Cross-testing** | Kiểm thử chéo theo test case trên Chrome, Edge, Firefox, Safari (responsive 360px – 2560px) | Tuần 5 (Thứ 2 18/01) | Cả nhóm (Thái Sơn điều phối) |
+| **UI / Manual Cross-testing** | Kiểm thử chéo theo test case trên Chrome, Edge, Firefox, Safari (responsive 360px – 2560px) | Tuần 5 (Thứ 7 16/01) | Cả nhóm (Thái Sơn điều phối) |
 | **Security & IDOR Test** | Kiểm tra ma trận quyền (A không truy cập B), tải tệp giả mạo, OWASP ZAP (tuần 4) | Tuần 3–5 | Tường, Thái Sơn & cả nhóm |
 | **Realtime (SSE) Test** | Kiểm tra nhiều tab, ngắt mạng tạm thời, nhận bù `lastEventId`, đóng tab giải phóng emitter | Tuần 3–5 | Thái Sơn |
 | **Regression Test** | Chạy lại test suite tự động và các luồng trọng yếu sau khi sửa lỗi | Trước `v1.0-rc1` và `v1.0` | Thái Sơn & Thùy Dương (CI) |
@@ -112,7 +112,7 @@ Theo `README.md` mục 3:
 2. Các tệp test case theo module: `test-cases-auth.md`, `test-cases-family.md`, `test-cases-persons.md`, `test-cases-tree.md`, `test-cases-nguoi5.xlsx`, `test-cases-community.md`.
 3. `docs/testing/test-cases.xlsx` và `test-cases.csv` (bản tổng hợp 97 ca của cả 6 thành viên).
 4. `docs/testing/traceability-matrix.md` (ma trận truy vết FR ↔ Test Case).
-5. Test Report tổng kết (Sprint 5, hạn Thứ 7 23/01/2027).
+5. Test Report tổng kết (Sprint 5, hạn Thứ 5 21/01/2027).
 
 ## 9. Quản lý lỗi (Defect Management)
 
@@ -143,5 +143,5 @@ Tham chiếu [plan.md](../project/plan.md) mục 7:
 |---|---|---|---|
 | R-18 | Thông báo SSE tới trễ hoặc rò bộ nhớ | Tắt buffering/gzip SSE ở Nginx; gỡ emitter trong `onCompletion`, `onTimeout`, `onError` | Thái Sơn |
 | R-19 | API tải tệp `/media` trễ làm chặn module khác | Ưu tiên hoàn thiện `/media` trước bảng tin; Minh Hiếu và Thùy Dương test phần không ảnh trước | Thái Sơn |
-| R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 2 tuần 5 chỉ kiểm thử, Thứ 3 mới sửa lỗi (trừ Critical) | Thái Sơn |
+| R-22 | Kiểm thử chéo bị bỏ dở do bận sửa lỗi | Dành riêng Thứ 7 tuần 5 chỉ kiểm thử, Chủ nhật mới sửa lỗi (trừ Critical) | Thái Sơn |
 | R-23 | Phát hiện nhiều lỗi phân quyền cuối tuần 4 | Chạy kiểm thử IDOR ngay từ tuần 2–3 khi xong `PermissionGuard` | Tường |

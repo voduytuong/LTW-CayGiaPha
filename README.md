@@ -167,7 +167,7 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 
 ### e) Cơ Sở Lý Thuyết & Thực Tiễn / Theory & Practical Methodologies
 
-* **Quy trình phát triển phần mềm:** Scrum, mỗi sprint 1 tuần, 5 sprint từ 21/12/2026 đến 24/01/2027.
+* **Quy trình phát triển phần mềm:** Scrum, mỗi sprint 1 tuần, 5 sprint từ 21/12/2026 đến 21/01/2027.
 * **Tiêu chuẩn phân tích & thiết kế:** UML 2 (vẽ bằng draw.io), ERD; hợp đồng API OpenAPI 3 viết trước, mã viết sau.
 * **Quản lý mã nguồn:** Git và GitHub; nhánh `main` và nhánh riêng cho từng việc, gộp qua Pull Request có người duyệt (chi tiết ở [CONTRIBUTING.md](CONTRIBUTING.md)).
 
@@ -177,9 +177,9 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 | :--- | :--- | :--- |
 | **1** | 21/12 – 24/12/2026 | Sơ đồ UML, ERD 28 bảng, wireframe, 4 tệp OpenAPI, Test Plan 0.1; tag `docs-w1` |
 | **2** | 27/12 – 31/12/2026 | Nền tảng: đăng ký → đăng nhập → tạo dòng họ → thêm thành viên → xem cây 3 đời; chạy bằng một lệnh |
-| **3** | 04/01 – 10/01/2027 | Xin gia nhập và duyệt, thông báo tức thời, thêm người thân trên cây, báo mất, ngày giỗ âm trên lịch |
-| **4** | 11/01 – 17/01/2027 | Đủ 88 yêu cầu chức năng; đóng băng chức năng tối Chủ nhật |
-| **5** | 18/01 – 24/01/2027 | Kiểm thử, sửa lỗi, hoàn thiện tài liệu, bản `v1.0`, chuẩn bị bảo vệ |
+| **3** | 02/01 – 07/01/2027 | Xin gia nhập và duyệt, thông báo tức thời, thêm người thân trên cây, báo mất, ngày giỗ âm trên lịch |
+| **4** | 09/01 – 14/01/2027 | Đủ 88 yêu cầu chức năng; đóng băng chức năng tối Thứ 5 |
+| **5** | 16/01 – 21/01/2027 | Kiểm thử, sửa lỗi, hoàn thiện tài liệu, bản `v1.0`, chuẩn bị bảo vệ |
 
 #### Danh Mục Sản Phẩm Hồ Sơ Dự Kiến (Expected Deliverables)
 1. Software Requirements Specification (SRS) – Tài liệu đặc tả yêu cầu
