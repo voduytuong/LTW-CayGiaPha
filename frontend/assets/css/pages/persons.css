@@ -102,9 +102,6 @@
   margin-inline: auto;
 }
 @media (min-width: 768px) and (max-width: 1199px) {
-  .members {
-    padding: 24px 16px;
-  }
   .members .filters {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 16px;
@@ -129,9 +126,6 @@
   }
 }
 @media (max-width: 767px) {
-  .members {
-    padding: 16px 16px 96px;
-  }
   .members .page-heading {
     align-items: stretch;
     flex-direction: column;

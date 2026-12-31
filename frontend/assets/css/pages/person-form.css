@@ -5,7 +5,6 @@
   max-width: 1200px;
   width: 100%;
   margin-inline: auto;
-  padding: 32px;
   color: var(--text);
   line-height: 1.5;
   font-size: 16px;
@@ -89,6 +88,9 @@
   color: inherit;
   padding: 8px 12px;
   border-radius: 8px;
+}
+.members :is(input, select, textarea) {
+  border-color: var(--muted);
 }
 .members :is(select, button) {
   cursor: pointer;
@@ -199,7 +201,6 @@
 }
 .members.form-host {
   display: contents;
-  padding: 0;
 }
 .members .form-error {
   margin: 8px 24px;

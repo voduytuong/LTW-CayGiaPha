@@ -5,7 +5,7 @@
  */
 
 import { api } from '../core/api.js';
-import { initMemberLayout, updateUnreadCount } from '../core/layout.js';
+import { initMemberLayout } from '../core/layout.js';
 import { showConfirm, showToast } from '../core/ui.js';
 
 const PAGE_SIZE = 20;
@@ -139,15 +139,6 @@ function setLoading(loading) {
     els.feedPagination.hidden = true;
     revokeRenderedImageUrls();
     clearElement(els.feedList);
-  }
-}
-
-async function fetchUnreadCount() {
-  try {
-    const result = await api.get('/notifications/unread-count');
-    updateUnreadCount(result?.unreadCount ?? 0);
-  } catch {
-    // Không chặn tải bảng tin nếu chỉ số chuông tạm thời lỗi
   }
 }
 
@@ -757,7 +748,7 @@ async function init() {
   state.membership = session.membership;
   configureRoleOptions();
   bindEvents();
-  await Promise.all([loadPosts(), fetchUnreadCount()]);
+  await loadPosts();
 }
 
 init();
