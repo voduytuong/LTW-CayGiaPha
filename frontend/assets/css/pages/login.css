@@ -1,8 +1,4 @@
 /* Phần chung của trang đăng nhập và đăng ký, sau đó là phần riêng của trang đăng nhập. */
-.auth-page {
-  --line: color-mix(in srgb, var(--secondary) 62%, var(--surface));
-}
-
 .auth-page main [hidden] {
   display: none;
 }
@@ -41,7 +37,7 @@
   min-height: 48px;
   padding: 8px 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 8px;
   color: inherit;
   font: inherit;

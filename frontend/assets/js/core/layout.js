@@ -8,12 +8,14 @@
  *
  *   const { user, membership } = await initMemberLayout();   // trang trong dòng họ, tự kiểm đăng nhập
  *   renderPublicLayout();                                    // trang công khai, kể cả khi đã đăng nhập
- *   updateUnreadCount(3);                                    // số trên chuông, 0 thì ẩn
+ *   refreshUnreadCount();                                    // hỏi lại số trên chuông; initMemberLayout đã gọi sẵn
+ *   updateUnreadCount(3);                                    // tự đặt số trên chuông, 0 thì ẩn
  *
  * Trang cần có sẵn thẻ <main>. Nội dung rộng tối đa 1200 px; trang cần hết chiều rộng, ví dụ cây gia phả, thì ghi
  * <main class="full-width">.
  */
 
+import { api } from './api.js';
 import { logout, getUser } from './auth.js';
 import { requireMember } from './guard.js';
 
@@ -296,6 +298,16 @@ export function updateUnreadCount(count) {
   badge.hidden = total === 0;
 }
 
+// Lấy số thông báo chưa đọc cho chuông (FR-71). Không cần chờ hàm này
+export async function refreshUnreadCount() {
+  try {
+    const { unreadCount } = await api.get('/notifications/unread-count');
+    updateUnreadCount(unreadCount);
+  } catch {
+    // Lỗi đếm thông báo không làm hỏng trang
+  }
+}
+
 // Thanh trên và chân trang của trang công khai. Không gọi API nên trang lỗi 500 vẫn dùng được khi máy chủ dừng
 export function renderPublicLayout() {
   const main = document.querySelector('main');
@@ -391,6 +403,7 @@ export async function initMemberLayout() {
     user: getUser(),
     membership: session.membership,
   });
+  refreshUnreadCount();
 
   return session;
 }

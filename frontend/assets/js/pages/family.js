@@ -1,6 +1,6 @@
 import { api } from '../core/api.js';
 import { requireManager } from '../core/guard.js';
-import { renderLayout } from '../core/layout.js';
+import { refreshUnreadCount, renderLayout } from '../core/layout.js';
 import { showConfirm, showToast } from '../core/ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -212,6 +212,7 @@ async function start() {
   const session = await requireManager();
   membership = session.membership;
   renderLayout(session);
+  refreshUnreadCount();
   if (!membership) {
     status.textContent = 'Quản trị viên không thuộc dòng họ nào.';
     return;
