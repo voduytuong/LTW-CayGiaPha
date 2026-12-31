@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
     <title>Sự kiện dòng họ</title>
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
@@ -36,9 +37,22 @@
           <label class="form-group">
             <span class="form-label">Loại</span>
             <select class="form-control" name="eventType" required>
-              <option value="MEETING">Họp họ</option>
+              <option value="ANNIVERSARY">Giỗ</option>
+              <option value="MEETING" selected>Họp họ</option>
               <option value="WEDDING">Cưới hỏi</option>
               <option value="OTHER">Khác</option>
+            </select>
+          </label>
+          <label class="form-group" data-memorial hidden>
+            <span class="form-label">Người được giỗ</span>
+            <select class="form-control" name="memorialPersonId" required disabled>
+              <option value="">Chọn người đã mất</option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Phạm vi</span>
+            <select class="form-control" name="branchId">
+              <option value="">Cả dòng họ</option>
             </select>
           </label>
           <label class="form-group">
@@ -47,11 +61,11 @@
           </label>
           <label class="form-group">
             <span class="form-label">Bắt đầu</span>
-            <input class="form-control" name="startAt" type="datetime-local" required />
+            <input class="form-control" name="startAt" type="datetime-local" max="2199-12-31T23:59" required />
           </label>
           <label class="form-group">
             <span class="form-label">Kết thúc</span>
-            <input class="form-control" name="endAt" type="datetime-local" />
+            <input class="form-control" name="endAt" type="datetime-local" max="2199-12-31T23:59" />
           </label>
           <label class="form-group">
             <span class="form-label">Địa điểm</span>
@@ -61,9 +75,9 @@
             <span class="form-label">Mô tả</span>
             <textarea class="form-control" name="description" rows="3" maxlength="5000"></textarea>
           </label>
-          <p class="form-error" id="form-error" role="alert"></p>
+          <p class="form-error" role="alert"></p>
           <div class="dialog-footer">
-            <button type="button" class="btn btn-outline" id="close-form">Hủy bỏ</button>
+            <button type="button" class="btn btn-outline" data-close>Hủy bỏ</button>
             <button type="submit" class="btn btn-primary">Lưu</button>
           </div>
         </form>

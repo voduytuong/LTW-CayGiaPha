@@ -1,16 +1,14 @@
 import { api } from '../core/api.js';
 import { initMemberLayout } from '../core/layout.js';
 import { showToast } from '../core/ui.js';
-import { formatEventTime, readEventForm, TYPE_NAMES } from './event-common.js';
+import { describeEvent, initEventForm, loadBranches } from './event-common.js';
 
-await initMemberLayout();
+const { membership } = await initMemberLayout();
+const branches = await loadBranches(membership);
 
 const list = document.querySelector('#list');
 const notice = document.querySelector('#notice');
 const type = document.querySelector('#type');
-const dialog = document.querySelector('#dialog');
-const form = document.querySelector('#form');
-const formError = document.querySelector('#form-error');
 const prev = document.querySelector('#prev');
 const next = document.querySelector('#next');
 let page = 0;
@@ -36,12 +34,21 @@ function toItem(event) {
   link.href = `event.html?id=${encodeURIComponent(event.id)}`;
   link.textContent = event.title;
   const info = document.createElement('p');
-  info.textContent = [TYPE_NAMES[event.eventType], formatEventTime(event), event.location]
-    .filter(Boolean)
-    .join(' · ');
+  info.textContent = describeEvent(event, branches);
   item.append(link, info);
   return item;
 }
+
+const openForm = initEventForm(document.querySelector('#dialog'), {
+  membership,
+  branches,
+  save: async (data) => {
+    await api.post('/events', data);
+    showToast('Đã tạo sự kiện');
+    page = 0;
+    await load();
+  },
+});
 
 type.addEventListener('change', () => {
   page = 0;
@@ -55,21 +62,6 @@ next.addEventListener('click', () => {
   page += 1;
   load();
 });
-document.querySelector('#open-form').addEventListener('click', () => dialog.showModal());
-document.querySelector('#close-form').addEventListener('click', () => dialog.close());
-form.addEventListener('submit', async (submit) => {
-  submit.preventDefault();
-  formError.textContent = '';
-  try {
-    await api.post('/events', readEventForm(form));
-    form.reset();
-    dialog.close();
-    showToast('Đã tạo sự kiện');
-    page = 0;
-    await load();
-  } catch (error) {
-    formError.textContent = Object.values(error.details ?? {})[0] ?? error.message;
-  }
-});
+document.querySelector('#open-form').addEventListener('click', () => openForm());
 
 load();
