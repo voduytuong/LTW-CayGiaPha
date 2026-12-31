@@ -238,7 +238,7 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 |---|---|---|
 | **80** | nginx | Cổng duy nhất client gọi. Phục vụ thư mục `frontend/`, chuyển `/api/` và `/swagger/` sang backend |
 | 443 | nginx | HTTPS khi triển khai thật (chứng chỉ Let's Encrypt) |
-| 8080 | backend (Spring Boot) | API, Flyway chạy khi khởi động, Swagger UI; kiểm tra tình trạng: `/actuator/health` |
+| 8080 | backend (Spring Boot) | API, Flyway chạy khi khởi động, Swagger UI; kiểm tra tình trạng: `/actuator/health`. Chỉ mở trong mạng Docker; trên máy gọi API qua cổng 80, xem tình trạng bằng `docker compose ps` |
 | **3307** | mysql | MySQL 8.4: cổng 3307 trên máy, 3306 trong mạng Docker; dữ liệu lưu ở volume `mysql-data` |
 
 **Yêu cầu máy:** Git và Docker Desktop (đang chạy, có Docker Compose v2); các cổng 80 và 3307 còn trống; có mạng ở lần build đầu.
@@ -250,12 +250,15 @@ git clone https://github.com/voduytuong/LTW-CayGiaPha.git
 cd LTW-CayGiaPha
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 # Mở .env, điền MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, JWT_SECRET (ít nhất 32 byte)
+# Tạo JWT_SECRET: mở Git Bash gõ `openssl rand -hex 32`
 docker compose up -d --build
 ```
 
+Mở `http://localhost`, bấm **Đăng ký** để tạo tài khoản. Lần đầu mất vài phút vì phải tải ảnh Docker.
+
 * **Swagger:** http://localhost/swagger/ để xem và thử API theo hợp đồng trong `docs/openapi/`.
-* **Lệnh hay dùng:** `docker compose logs -f backend` (xem log), `docker compose down` (dừng, giữ dữ liệu), `cd backend && mvn verify` (chạy kiểm thử backend, cần MySQL).
-* **Quản trị viên:** tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env` (FR-88), **không có** trong dữ liệu mẫu. Bản hiện tại chưa có bước tạo này.
+* **Lệnh hay dùng:** `docker compose logs -f backend` (xem log), `docker compose down` (dừng, giữ dữ liệu), `cd backend && mvn verify` (chạy kiểm thử backend, cần MySQL; cần JDK 17, đặt biến môi trường theo `docs/project/module-guide.md`).
+* **Quản trị viên:** tạo từ `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env` (FR-88), **không có** trong dữ liệu mẫu. Điền `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env` rồi chạy lại `docker compose up -d`.
 * **Tài khoản demo:** các tài khoản còn lại có trong `R__seed_demo.sql`, xem bảng ở mục [Tài khoản mẫu](#tài-khoản-mẫu). Mật khẩu ghi trong tệp nội bộ của nhóm, không ghi lên GitHub.
 
 **Lỗi thường gặp**
