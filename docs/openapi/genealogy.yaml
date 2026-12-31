@@ -615,7 +615,8 @@ paths:
       - Thành viên
       operationId: listPersons
       summary: FR-26, FR-44 · Tìm thành viên
-      description: UC09. Trong họ, lọc theo quyền. LIKE trên search_name viết thường bỏ dấu. FR-44. Chuẩn hóa cả
+      description: UC09. Thành viên lọc chi, đời, giới tính, tình trạng với người từ 16 tuổi.
+        Loại trẻ dưới 16 tuổi khỏi kết quả lọc. Giữ nguyên quy tắc ẩn trường trong phản hồi. LIKE trên search_name viết thường bỏ dấu. FR-44. Chuẩn hóa cả
         đ thành d khi tìm kiếm.
       parameters:
       - name: id
@@ -2362,7 +2363,7 @@ components:
       - $ref: '#/components/schemas/ChildView'
       - $ref: '#/components/schemas/DeceasedView'
       - $ref: '#/components/schemas/MemberView'
-      description: Chọn đúng phép chiếu theo đối tượng. Không suy luận trường bị ẩn qua lọc, sắp xếp hay thống kê.
+      description: Chọn đúng phép chiếu theo đối tượng. Cho phép bộ lọc FR-26 từ 16 tuổi, vẫn ẩn trường theo quyền.
     LunarDate:
       type: object
       additionalProperties: false
@@ -2611,7 +2612,7 @@ components:
       - $ref: '#/components/schemas/PublicProfile'
       description: Máy chủ chọn ManagedProfile cho chính chủ hoặc quản lý theo phạm vi. Với thành viên khác, áp
         dụng NFR-26 trước cho trẻ dưới 16 tuổi, sau đó NFR-27 cho người đã mất, NFR-25 cho người còn sống. Không
-        để lộ trường bị ẩn qua tìm kiếm hoặc bộ lọc.
+        trả thêm trường riêng tư khi áp dụng bộ lọc FR-26.
     LinkParentRequest:
       type: object
       additionalProperties: false

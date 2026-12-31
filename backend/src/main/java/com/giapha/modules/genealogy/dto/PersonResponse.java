@@ -32,5 +32,6 @@ public sealed interface PersonResponse {
                    String currentProvince, String currentAddress, String note, UUID avatarMediaId,
                    boolean isDeceased, LocalDate deathDate, Lunar deathLunarDate, String deathTime,
                    String burialPlace, Anniversary anniversary, Boolean holdAnniversary,
-                   List<Related> relationships, @JsonUnwrapped Profile profile) implements PersonResponse {}
+                   List<Related> relationships, @JsonUnwrapped Profile profile, String phone,
+                   String email) implements PersonResponse {}
 }

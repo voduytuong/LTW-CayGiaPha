@@ -6,6 +6,7 @@ import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.CurrentUser;
 import com.giapha.common.security.PermissionGuard;
+import com.giapha.modules.community.api.MediaQuery;
 import com.giapha.modules.genealogy.api.BranchQuery;
 import com.giapha.modules.genealogy.dto.PersonFilter;
 import com.giapha.modules.genealogy.dto.PersonRequest;
@@ -44,11 +45,13 @@ public class PersonService {
     private final PersonAccess access;
     private final PersonDates dates;
     private final Clock clock;
+    private final MediaQuery media;
 
     public PersonService(PersonRepository people, FamilyRepository families, PersonRelations relations,
                          BranchQuery branches, BranchRepository branchRepository,
                          PermissionGuard guard, AuditLogger audit,
-                         PersonPrivacyPolicy privacy, PersonAccess access, PersonDates dates, Clock clock) {
+                         PersonPrivacyPolicy privacy, PersonAccess access, PersonDates dates, Clock clock,
+                         MediaQuery media) {
         this.people = people;
         this.families = families;
         this.relations = relations;
@@ -59,6 +62,7 @@ public class PersonService {
         this.privacy = privacy;
         this.access = access;
         this.dates = dates;
+        this.media = media;
         this.clock = clock.withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 
@@ -139,13 +143,16 @@ public class PersonService {
         if (p.getId() != null && relations.conflictsWithBirth(p.getFamilyId(), p.getId(), birth.date(), birth.year())) {
             throw ApiException.invalidField("birthDate", "Cha mẹ phải sinh trước con");
         }
-        // Ảnh mới cần MediaQuery kiểm tra quyền theo họ. Không nhận mã tệp tùy ý từ trình duyệt.
-        if (request.avatarMediaId() != null && !request.avatarMediaId().equals(p.getAvatarMediaId())) {
-            throw ApiException.invalidField("avatarMediaId", "Chưa hỗ trợ thay ảnh qua biểu mẫu này");
+        UUID avatar = request.avatarMediaId() == null ? p.getAvatarMediaId() : request.avatarMediaId();
+        if (avatar != null && !avatar.equals(p.getAvatarMediaId())) {
+            var file = media.requireInFamily(avatar, p.getFamilyId());
+            if (!"AVATAR".equals(file.ownerType()) || !file.mimeType().startsWith("image/")) {
+                throw ApiException.invalidField("avatarMediaId", "Chọn đúng tệp ảnh đại diện của dòng họ");
+            }
         }
         p.edit(request.fullName(), request.gender(), birth.date(), birth.year(), blankToNull(request.birthplace()),
                 blankToNull(request.currentProvince()), blankToNull(request.currentAddress()), request.branchId(),
-                p.getAvatarMediaId(), blankToNull(request.note()));
+                avatar, blankToNull(request.note()));
         Person saved = people.saveAndFlush(p);
         audit.log(action, "PERSON", saved.getId(), saved.getFamilyId(), null);
         return response(saved);

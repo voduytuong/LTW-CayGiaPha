@@ -140,7 +140,8 @@ Bảng áp dụng cho người xem đã được duyệt trong cùng họ. Cột
 
 - Theo SRS-27, trẻ dưới 16 tuổi đã mất vẫn áp dụng NFR-26. Thành viên chỉ thấy họ tên, quan hệ và năm sinh. Trưởng chi và Trưởng họ xem đủ trong phạm vi quản lý. Người đã mất từ 16 tuổi hiển thị thêm giới tính và ảnh đại diện ngoài các trường theo NFR-27, các trường khác trên hồ sơ bị ẩn.
 - Hồ sơ đăng nhập `profile.html` theo FR-09 khác với `person.html` theo FR-25. Không chép thông tin liên hệ vào bảng `person`. Quyền đọc không tự cấp quyền sửa.
-- NFR-29 loại thông tin liên hệ và địa chỉ chi tiết khỏi PDF, CSV cả khi người xuất có quyền quản lý. Không trả trường ẩn trong dữ liệu lồng nhau hoặc cho phép suy ra qua sắp xếp, bộ lọc, số đếm.
+- NFR-29 loại thông tin liên hệ và địa chỉ chi tiết khỏi PDF, CSV cả khi người xuất có quyền quản lý. Không trả trường ẩn trong dữ liệu lồng nhau hoặc cho phép suy ra qua sắp xếp, số đếm ngoài phạm vi quyền.
+- FR-26 cho phép Thành viên lọc giới tính, chi, đời và tình trạng của người từ 16 tuổi, kể cả người đã mất. Loại trẻ dưới 16 tuổi trước khi đếm và phân trang cho các bộ lọc này. Phản hồi vẫn che trường theo NFR-25 đến NFR-27.
 
 ## Đối chiếu từng dòng mục 7.4
 

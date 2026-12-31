@@ -38,7 +38,7 @@ public final class PersonSearch {
                 .and(Sort.by("id")));
     }
 
-    /** Áp dụng cùng điều kiện cho dữ liệu và COUNT. Không lọc theo cột mà người xem không được biết. */
+    /** Áp dụng cùng điều kiện cho dữ liệu và COUNT. FR-26 cho phép lọc người đủ 16 tuổi. */
     public static Specification<Person> where(UUID family, PersonFilter f, Scope scope, Graph graph) {
         return (p, query, cb) -> {
             List<Predicate> rules = new ArrayList<>();
@@ -56,10 +56,6 @@ public final class PersonSearch {
                 // Cùng mốc tuổi với PersonAccess.isChild, kể cả ngày 29/02 và hồ sơ chỉ có năm.
                 var until = cb.coalesce(p.<java.time.LocalDate>get("deathDate"), scope.today());
                 Predicate adult = cb.lessThanOrEqualTo(p.get("sixteenthBirthday"), until);
-                if (f.gender() != null) adult = cb.and(adult, cb.isTrue(p.get("deceased")));
-                if (f.branchId() != null || f.generation() != null) {
-                    adult = cb.and(adult, cb.isFalse(p.get("deceased")));
-                }
                 rules.add(cb.or(full, adult));
             }
             if (f.branchId() != null) rules.add(cb.equal(p.get("branchId"), f.branchId()));

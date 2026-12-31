@@ -149,7 +149,8 @@ class GenealogyApiIntegrationTest {
         }
         send(member, get(list).param("size","101"), "").andExpect(status().isBadRequest());
         send(member, get(list).param("sort","birthDate,asc"), "").andExpect(status().isBadRequest());
-        send(member, get(list).param("gender","MALE"), "").andExpect(jsonPath("$.totalElements").value(0));
+        send(member, get(list).param("gender","MALE"), "").andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.data[0].gender").doesNotHaveJsonPath());
         send(head, get(list).param("q","%"), "").andExpect(jsonPath("$.totalElements").value(0));
         send(head, get(list).param("page","1").param("size","1"), "").andExpect(jsonPath("$.data").isEmpty());
     }
@@ -339,6 +340,60 @@ class GenealogyApiIntegrationTest {
                 .containsOnlyNulls();
         assertThat(db.queryForList("select target_id from audit_log where action='BRANCH_UPDATED' and family_id=?",
                 String.class, family.toString())).containsExactly(branch).doesNotContain(untouched);
+    }
+
+    @Test
+    void contactsOnlyForOwnerAndAuthorizedManagers() throws Exception {
+        String a = branch(family, null);
+        String id = create(in(a));
+        UUID owner = account(family, a, "MEMBER");
+        UUID outside = account(family, branch(family, null), "BRANCH_ADMIN");
+        db.update("update person set user_id=? where id=?", owner.toString(), id);
+        db.update("update users set phone='0900000000' where id=?", owner.toString());
+        for (UUID user : new UUID[]{head, owner, account(family, a, "BRANCH_ADMIN")}) {
+            send(user, get(PERSON + id), "").andExpect(jsonPath("$.data.email").value(owner + "@example.com"))
+                    .andExpect(jsonPath("$.data.phone").value("0900000000"));
+        }
+        for (UUID user : new UUID[]{member, outside}) {
+            send(user, get(PERSON + id), "").andExpect(jsonPath("$.data.email").doesNotHaveJsonPath())
+                    .andExpect(jsonPath("$.data.phone").doesNotHaveJsonPath());
+            send(user, get(list), "").andExpect(jsonPath("$.data[0].email").doesNotHaveJsonPath())
+                    .andExpect(jsonPath("$.data[0].phone").doesNotHaveJsonPath());
+        }
+    }
+
+    private String avatarPayload(UUID owner, String purpose, String mime) {
+        String file = UUID.randomUUID().toString();
+        db.update("""
+                insert into media(id,family_id,owner_type,storage_key,mime_type,file_size,created_at,updated_at)
+                values (?,?,?,?,?,100,now(),now())
+                """, file, owner.toString(), purpose, file, mime);
+        return DATA.replace("{", "{\"avatarMediaId\":\"" + file + "\",");
+    }
+
+    @Test
+    void onlyAvatarImagesFromTheSameFamilyCanBeAssigned() throws Exception {
+        String id = create(DATA);
+        String image = avatarPayload(family, "AVATAR", "image/png");
+        send(head, put(PERSON + id), image).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.avatarMediaId").value((String) JsonPath.read(image, "$.avatarMediaId")));
+        forbidden(send(head, put(PERSON + id), avatarPayload(other, "AVATAR", "image/png")));
+        send(head, post(list), avatarPayload(family, "AVATAR", "application/pdf"))
+                .andExpect(status().isBadRequest());
+        send(head, post(list), avatarPayload(family, "POST", "image/jpeg"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filtersIncludeAdultsWithoutDisclosingHiddenFields() throws Exception {
+        String a = branch(family, null);
+        create(in(a));
+        create(in(a).replace("1996-06-12", "2021-06-12"));
+        String deceased = create(in(a));
+        db.update("update person set is_deceased=true,death_date='2020-01-01' where id=?", deceased);
+        send(member, get(list).param("gender", "MALE").param("generation", "1").param("branchId", a), "")
+                .andExpect(jsonPath("$.totalElements").value(2));
+        send(member, get(list).param("isDeceased", "false"), "").andExpect(jsonPath("$.totalElements").value(1));
     }
 
     private String create(String json) throws Exception {

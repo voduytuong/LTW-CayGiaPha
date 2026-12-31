@@ -1,5 +1,7 @@
 package com.giapha.modules.genealogy.service;
 
+import com.giapha.modules.auth.api.UserQuery;
+import com.giapha.modules.auth.api.UserQuery.UserContact;
 import com.giapha.modules.directory.api.ProfileQuery;
 import com.giapha.modules.genealogy.dto.PersonResponse;
 import com.giapha.modules.genealogy.entity.Person;
@@ -15,7 +17,10 @@ public class PersonPrivacyPolicy {
     private final PersonDates dates;
     private final ProfileQuery profiles;
 
-    public PersonPrivacyPolicy(PersonDates dates, ProfileQuery profiles) {
+    private final UserQuery users;
+
+    public PersonPrivacyPolicy(PersonDates dates, ProfileQuery profiles, UserQuery users) {
+        this.users = users;
         this.dates = dates;
         this.profiles = profiles;
     }
@@ -24,10 +29,16 @@ public class PersonPrivacyPolicy {
         List<UUID> allowed = people.stream().filter(p -> scope.full(p) || (!scope.child(p) && !p.isDeceased()))
                 .map(Person::getId).toList();
         var directory = profiles.findProfiles(family, allowed);
-        return people.stream().map(p -> view(p, scope, graph, directory.get(p.getId()))).toList();
+        // UserQuery không kiểm quyền. Lọc trước khi truy vấn, kể cả khi chỉ đọc một hồ sơ.
+        var ids = people.stream().filter(scope::full).map(Person::getUserId)
+                .filter(java.util.Objects::nonNull).distinct().toList();
+        var contacts = ids.isEmpty() ? java.util.Map.<UUID, UserContact>of() : users.getContacts(ids);
+        return people.stream().map(p -> view(p, scope, graph, directory.get(p.getId()),
+                scope.full(p) && p.getUserId() != null ? contacts.get(p.getUserId()) : null)).toList();
     }
 
-    private PersonResponse view(Person p, Scope scope, Graph graph, ProfileQuery.Profile profile) {
+    private PersonResponse view(Person p, Scope scope, Graph graph, ProfileQuery.Profile profile,
+                                UserContact contact) {
         UUID id = p.getId();
         var links = graph.relatives(id);
         if (!scope.full(p)) {
@@ -50,6 +61,7 @@ public class PersonPrivacyPolicy {
                 p.getBirthplace(), p.getCurrentProvince(), p.getCurrentAddress(), p.getNote(), p.getAvatarMediaId(),
                 dead, dead ? p.getDeathDate() : null, dead ? dates.lunar(p.getDeathDate()) : null,
                 dead && p.getDeathTime() != null ? p.getDeathTime().format(DateTimeFormatter.ISO_LOCAL_TIME) : null,
-                dead ? p.getBurialPlace() : null, anniversary, dead ? p.isHoldAnniversary() : null, links, profile);
+                dead ? p.getBurialPlace() : null, anniversary, dead ? p.isHoldAnniversary() : null, links, profile,
+                contact == null ? null : contact.phone(), contact == null ? null : contact.email());
     }
 }
