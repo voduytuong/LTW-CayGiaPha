@@ -238,7 +238,7 @@ SRS có 88 yêu cầu chức năng (FR-01 đến FR-88). Phần dưới đây vi
 |---|---|---|
 | **80** | nginx | Cổng duy nhất client gọi. Phục vụ thư mục `frontend/`, chuyển `/api/` và `/swagger/` sang backend |
 | 443 | nginx | HTTPS khi triển khai thật (chứng chỉ Let's Encrypt) |
-| 8080 | backend (Spring Boot) | API, Flyway chạy khi khởi động, Swagger UI; kiểm tra tình trạng: `/actuator/health` — chỉ trong mạng Docker, trên máy gọi qua cổng 80 |
+| 8080 | backend (Spring Boot) | API, Flyway chạy khi khởi động, Swagger UI; kiểm tra tình trạng: `/actuator/health`. Chỉ mở trong mạng Docker; trên máy gọi API qua cổng 80, xem tình trạng bằng `docker compose ps` |
 | **3307** | mysql | MySQL 8.4: cổng 3307 trên máy, 3306 trong mạng Docker; dữ liệu lưu ở volume `mysql-data` |
 
 **Yêu cầu máy:** Git và Docker Desktop (đang chạy, có Docker Compose v2); các cổng 80 và 3307 còn trống; có mạng ở lần build đầu.
