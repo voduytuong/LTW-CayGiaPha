@@ -132,16 +132,17 @@ public class UserService implements UserQuery, UserCommand {
     @Transactional
     public void changePassword(ChangePasswordRequest request) {
         UUID userId = CurrentUser.require().userId();
-        String currentHash = userRepository.findActiveById(userId).map(User::getPasswordHash)
+        // Giữ tài khoản trước khi so, để không đổi đè lên mật khẩu vừa được đặt lại.
+        User user = userRepository.findActiveByIdForUpdate(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001, ACCOUNT_NOT_FOUND));
-        if (NewPassword.Validator.exceedsBcryptLimit(request.currentPassword())
-                || !passwordEncoder.matches(request.currentPassword(), currentHash)) {
-            throw ApiException.invalidField("currentPassword", "Mật khẩu hiện tại không đúng");
-        }
-        if (userRepository.changePasswordIfActive(userId, passwordEncoder.encode(request.newPassword()),
-                clock.instant()) == 0) {
+        if (!user.isActive()) {
             throw new ApiException(ErrorCode.AUTH_003);
         }
+        if (NewPassword.Validator.exceedsBcryptLimit(request.currentPassword())
+                || !passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw ApiException.invalidField("currentPassword", "Mật khẩu hiện tại không đúng");
+        }
+        userRepository.changePasswordIfActive(userId, passwordEncoder.encode(request.newPassword()), clock.instant());
         tokenService.revokeAll(userId);
         auditLogger.log(AuditAction.PASSWORD_CHANGED, USER, userId, null, null);
     }

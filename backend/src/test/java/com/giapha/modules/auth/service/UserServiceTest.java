@@ -99,7 +99,7 @@ class UserServiceTest {
     /** BCrypt chỉ xét 72 byte đầu, nên mật khẩu đúng có thêm đuôi vẫn khớp nếu không tự chặn. */
     @Test
     void overlongCurrentPasswordIsRejectedWithoutAskingBcrypt() {
-        when(users.findActiveById(userId))
+        when(users.findActiveByIdForUpdate(userId))
                 .thenReturn(Optional.of(new User("an@example.com", "bam", "An", null, LocalDate.of(1995, 8, 20))));
         when(encoder.matches(anyString(), anyString())).thenReturn(true);
 

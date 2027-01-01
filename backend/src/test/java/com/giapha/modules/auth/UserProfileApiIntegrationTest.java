@@ -257,6 +257,18 @@ class UserProfileApiIntegrationTest {
         assertThat(accounts.auditActions(userId)).isEmpty();
     }
 
+    /** Mật khẩu vừa được đặt lại thì người chỉ biết mật khẩu cũ không đổi đè lên được. */
+    @Test
+    void passwordResetWhileChangingIsNotOverwritten() throws Exception {
+        List<Integer> statuses = requestWhile(
+                () -> jdbc.update("UPDATE users SET password_hash = 'bam-moi' WHERE id = ?", userId.toString()),
+                () -> changePassword(TestAccounts.PASSWORD, NEW_PASSWORD).andReturn().getResponse().getStatus());
+
+        assertThat(statuses).containsExactly(400);
+        assertThat(jdbc.queryForObject("SELECT password_hash FROM users WHERE id = ?", String.class,
+                userId.toString())).isEqualTo("bam-moi");
+    }
+
     // ---------- Hàm hỗ trợ ----------
 
     private ResultActions myProfile() throws Exception {
