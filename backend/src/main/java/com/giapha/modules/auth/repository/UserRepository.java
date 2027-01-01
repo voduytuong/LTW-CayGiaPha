@@ -3,6 +3,7 @@ package com.giapha.modules.auth.repository;
 import com.giapha.modules.auth.entity.User;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +38,27 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("update User u set u.lastLoginAt = :now, u.updatedAt = :now where u.id = :id and u.deletedAt is null "
             + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE")
     int recordLoginIfActive(UUID id, Instant now);
+
+    /**
+     * Sửa hồ sơ của chính chủ. Giá trị null thì giữ cột đó; số điện thoại rỗng thì xóa. Trả 0 khi tài khoản vừa
+     * bị khóa hoặc xóa.
+     */
+    @Modifying
+    @Query("update User u set u.fullName = coalesce(:fullName, u.fullName), "
+            + "u.searchName = coalesce(:searchName, u.searchName), "
+            + "u.phone = nullif(coalesce(:phone, u.phone), ''), "
+            + "u.dateOfBirth = coalesce(:dateOfBirth, u.dateOfBirth), u.updatedAt = :now, u.updatedBy = :id "
+            + "where u.id = :id and u.deletedAt is null "
+            + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE")
+    int updateProfileIfActive(UUID id, String fullName, String searchName, String phone, LocalDate dateOfBirth,
+                              Instant now);
+
+    /** Trả 0 khi tài khoản vừa bị khóa hoặc xóa. */
+    @Modifying
+    @Query("update User u set u.passwordHash = :passwordHash, u.updatedAt = :now, u.updatedBy = :id "
+            + "where u.id = :id and u.deletedAt is null "
+            + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE")
+    int changePasswordIfActive(UUID id, String passwordHash, Instant now);
 
     /** Trả 0 khi tài khoản không tồn tại hoặc đã bị khóa từ trước. */
     @Modifying

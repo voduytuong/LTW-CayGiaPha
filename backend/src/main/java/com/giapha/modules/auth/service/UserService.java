@@ -6,9 +6,13 @@ import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.AuthenticatedUser;
 import com.giapha.common.security.CurrentUser;
+import com.giapha.common.util.TextNormalizer;
 import com.giapha.modules.auth.api.UserCommand;
 import com.giapha.modules.auth.api.UserQuery;
+import com.giapha.modules.auth.dto.ChangePasswordRequest;
+import com.giapha.modules.auth.dto.NewPassword;
 import com.giapha.modules.auth.dto.RegisterRequest;
+import com.giapha.modules.auth.dto.UpdateProfileRequest;
 import com.giapha.modules.auth.dto.UserProfileResponse;
 import com.giapha.modules.auth.entity.Role;
 import com.giapha.modules.auth.entity.RoleName;
@@ -21,7 +25,9 @@ import com.giapha.modules.auth.repository.UserRepository.ContactView;
 import com.giapha.modules.auth.repository.UserRepository.NameView;
 import com.giapha.modules.auth.repository.UserRoleRepository;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,7 +38,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Tài khoản: đăng ký (FR-01) và thông tin cho module khác. */
+/** Tài khoản: đăng ký (FR-01), đổi mật khẩu (FR-05), hồ sơ (FR-09), khóa và thông tin cho module khác. */
 @Service
 public class UserService implements UserQuery, UserCommand {
 
@@ -44,17 +50,20 @@ public class UserService implements UserQuery, UserCommand {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
+    private final MyMembershipService myMembershipService;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogger auditLogger;
     private final Clock clock;
 
     public UserService(UserRepository userRepository, RoleRepository roleRepository,
-                       UserRoleRepository userRoleRepository, TokenService tokenService,
-                       PasswordEncoder passwordEncoder, AuditLogger auditLogger, Clock clock) {
+                       UserRoleRepository userRoleRepository, MyMembershipService myMembershipService,
+                       TokenService tokenService, PasswordEncoder passwordEncoder, AuditLogger auditLogger,
+                       Clock clock) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.userRoleRepository = userRoleRepository;
+        this.myMembershipService = myMembershipService;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
         this.auditLogger = auditLogger;
@@ -75,6 +84,66 @@ public class UserService implements UserQuery, UserCommand {
         auditLogger.logAs(user.getId(), RoleName.MEMBER.name(), AuditAction.USER_REGISTERED, USER, user.getId(),
                 null);
         return UserProfileResponse.of(user, Set.of(RoleName.MEMBER), null);
+    }
+
+    /**
+     * Hồ sơ của người đang đăng nhập (FR-09). Không mở giao dịch chung, vì {@link MyMembershipService#get()} bỏ qua
+     * được dòng họ đã xóa chỉ khi lỗi đó nằm trong giao dịch riêng.
+     */
+    public UserProfileResponse getProfile() {
+        UUID userId = CurrentUser.require().userId();
+        User user = userRepository.findActiveById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001, ACCOUNT_NOT_FOUND));
+        return UserProfileResponse.of(user, userRoleRepository.findRoleNamesByUserId(userId),
+                myMembershipService.get());
+    }
+
+    /** Chỉ ghi vào nhật ký tên các trường đã sửa, không ghi giá trị vì là thông tin cá nhân. */
+    @Transactional
+    public void updateProfile(UpdateProfileRequest request) {
+        UUID userId = CurrentUser.require().userId();
+        if (!request.unsupportedFields().isEmpty()) {
+            throw new ApiException(ErrorCode.VALID_001, ErrorCode.VALID_001.defaultMessage(),
+                    request.unsupportedFields());
+        }
+        if (request.isEmpty()) {
+            throw new ApiException(ErrorCode.VALID_001, "Chưa có thông tin nào cần sửa");
+        }
+        String fullName = request.getFullName();
+        if (userRepository.updateProfileIfActive(userId, fullName,
+                fullName == null ? null : TextNormalizer.toSearchName(fullName), request.getPhone(),
+                request.getDateOfBirth(), clock.instant()) == 0) {
+            throw new ApiException(ErrorCode.AUTH_003);
+        }
+        List<String> changed = new ArrayList<>();
+        if (fullName != null) {
+            changed.add("fullName");
+        }
+        if (request.getPhone() != null) {
+            changed.add("phone");
+        }
+        if (request.getDateOfBirth() != null) {
+            changed.add("dateOfBirth");
+        }
+        auditLogger.log(AuditAction.USER_UPDATED, USER, userId, null, Map.of("fields", changed));
+    }
+
+    /** Đổi mật khẩu rồi kết thúc mọi phiên, kể cả phiên đang dùng (FR-05). */
+    @Transactional
+    public void changePassword(ChangePasswordRequest request) {
+        UUID userId = CurrentUser.require().userId();
+        String currentHash = userRepository.findActiveById(userId).map(User::getPasswordHash)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001, ACCOUNT_NOT_FOUND));
+        if (NewPassword.Validator.exceedsBcryptLimit(request.currentPassword())
+                || !passwordEncoder.matches(request.currentPassword(), currentHash)) {
+            throw ApiException.invalidField("currentPassword", "Mật khẩu hiện tại không đúng");
+        }
+        if (userRepository.changePasswordIfActive(userId, passwordEncoder.encode(request.newPassword()),
+                clock.instant()) == 0) {
+            throw new ApiException(ErrorCode.AUTH_003);
+        }
+        tokenService.revokeAll(userId);
+        auditLogger.log(AuditAction.PASSWORD_CHANGED, USER, userId, null, null);
     }
 
     @Override
