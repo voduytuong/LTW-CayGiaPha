@@ -5,6 +5,7 @@ public enum AuditAction {
 
     // Tài khoản và đăng nhập
     USER_REGISTERED,
+    USER_UPDATED,
     LOGIN_SUCCESS,
     LOGIN_FAILED,
     LOGIN_BLOCKED,

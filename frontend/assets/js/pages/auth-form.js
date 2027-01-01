@@ -1,8 +1,10 @@
-/** Phần dùng chung của biểu mẫu đăng nhập và đăng ký: báo lỗi, nút Hiện mật khẩu, giữ trang cần quay lại. */
+/** Phần dùng chung của các biểu mẫu tài khoản: báo lỗi, nút Hiện mật khẩu, ô ngày sinh, giữ trang cần quay lại. */
 
+const LOGIN_PAGE = '/login.html';
 const MIN_AGE = 16;
 const EARLIEST_BIRTH_YEAR = 1900;
 const RETURN_PARAMS = ['joinCode', 'next'];
+const DEFAULT_WAIT_SECONDS = 60;
 
 /** Gắn các phần chung vào trang, trả các hàm báo lỗi của biểu mẫu. Gọi sau renderPublicLayout(). */
 export function setUpAuthForm(form) {
@@ -15,14 +17,20 @@ export function setUpAuthForm(form) {
 
   form.addEventListener('input', (event) => showFieldError(event.target, ''));
 
+  const showAlert = (message) => {
+    alert.textContent = message;
+    alert.hidden = !message;
+  };
+  const setBusy = (text) => {
+    button.disabled = Boolean(text);
+    button.textContent = text || buttonText;
+  };
+
   return {
     button,
 
     /** Lỗi chung nằm trên biểu mẫu, còn đó đến khi gửi lại. */
-    showAlert(message) {
-      alert.textContent = message;
-      alert.hidden = !message;
-    },
+    showAlert,
 
     /** errors: { tênTrường: 'nội dung' hoặc mảng chữ và liên kết }. Trả true khi có lỗi. */
     showErrors(errors) {
@@ -32,9 +40,26 @@ export function setUpAuthForm(form) {
       return inputs.some((input) => errors[input.name]);
     },
 
-    setBusy(text) {
-      button.disabled = Boolean(text);
-      button.textContent = text || buttonText;
+    setBusy,
+
+    /**
+     * Gửi quá nhanh (RATE_001): khóa nút và đếm ngược. Tính theo giờ kết thúc vì thẻ chạy nền bị trình duyệt làm
+     * chậm bộ đếm.
+     */
+    waitBeforeRetry(seconds) {
+      const wait = seconds ?? DEFAULT_WAIT_SECONDS;
+      const end = Date.now() + wait * 1000;
+      showAlert(`Bạn thử quá nhiều lần. Thử lại sau ${wait} giây.`);
+      const tick = () => {
+        const left = Math.ceil((end - Date.now()) / 1000);
+        setBusy(left > 0 ? `${buttonText} (${left})` : '');
+        if (left > 0) {
+          setTimeout(tick, 1000);
+        } else {
+          showAlert('');
+        }
+      };
+      tick();
     },
   };
 }
@@ -65,6 +90,25 @@ export function withReturnPath(path) {
   return query ? `${path}?${query}` : path;
 }
 
+/**
+ * Mở trang đăng nhập, điền sẵn email và hiện lời báo ở đó. Hai giá trị đi qua sessionStorage, không nằm trên địa chỉ
+ * trang.
+ */
+export function openLoginPage(email, notice) {
+  sessionStorage.setItem('giapha.newEmail', email);
+  sessionStorage.setItem('giapha.loginNotice', notice);
+  location.replace(withReturnPath(LOGIN_PAGE));
+}
+
+/** Lấy email và lời báo do openLoginPage để lại, mỗi lần chỉ dùng được một lần; null khi không có. */
+export function takeLoginNotice() {
+  const email = sessionStorage.getItem('giapha.newEmail');
+  const notice = sessionStorage.getItem('giapha.loginNotice');
+  sessionStorage.removeItem('giapha.newEmail');
+  sessionStorage.removeItem('giapha.loginNotice');
+  return email && { email, notice };
+}
+
 /** '20/08/1995' thành '1995-08-20'; null khi không phải ngày có thật. */
 export function parseDate(text) {
   const parts = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$|^(\d{2})(\d{2})(\d{4})$/.exec(text.trim());
@@ -75,6 +119,16 @@ export function parseDate(text) {
   const date = new Date(Date.UTC(year, month - 1, day));
   const isReal = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return isReal && year >= EARLIEST_BIRTH_YEAR ? date.toISOString().slice(0, 10) : null;
+}
+
+/** Tự thêm dấu / khi gõ, vì bàn phím số trên điện thoại không có dấu này. Gắn vào sự kiện input. */
+export function addDateSlashes(event) {
+  const input = event.target;
+  if (event.inputType !== 'insertText' || input.selectionEnd !== input.value.length) {
+    return;
+  }
+  const text = input.value.replace(/\/{2,}/g, '/');
+  input.value = /^\d{2}$|^\d{1,2}\/\d{2}$/.test(text) ? `${text}/` : text;
 }
 
 export function isOldEnough(isoDate, today = new Date()) {

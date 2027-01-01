@@ -87,6 +87,18 @@ class LoginConcurrencyIntegrationTest {
                 .isEqualTo(1);
     }
 
+    /** So mật khẩu xong mà mật khẩu vừa bị đổi thì không được cấp phiên: phiên đó sẽ sống sau lần thu hồi (FR-05). */
+    @Test
+    void passwordChangedDuringLogin_isRejectedWithoutSession() throws Exception {
+        String newHash = passwordEncoder.encode("MatKhauKhac#2026");
+        List<Integer> statuses = loginWhile(1,
+                () -> jdbc.update("UPDATE users SET password_hash = ? WHERE id = ?", newHash, userId));
+
+        assertThat(statuses).containsExactly(401);
+        assertThat(count("SELECT COUNT(*) FROM refresh_token WHERE user_id = ?")).isZero();
+        assertThat(count("SELECT COUNT(*) FROM audit_log WHERE target_id = ? AND action = 'LOGIN_FAILED'")).isEqualTo(1);
+    }
+
     private int count(String sql) {
         return jdbc.queryForObject(sql, Integer.class, userId);
     }
