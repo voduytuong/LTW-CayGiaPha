@@ -37,13 +37,18 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     Optional<User> findActiveByIdForUpdate(UUID id);
 
     /**
-     * Ghi giờ đăng nhập và khóa dòng tài khoản tới hết giao dịch. Trả 0 khi tài khoản vừa bị khóa hoặc xóa.
+     * Ghi giờ đăng nhập và khóa dòng tài khoản tới hết giao dịch. Trả 0 khi tài khoản vừa bị khóa, xóa, hoặc mật khẩu
+     * vừa đổi sau lúc so với {@code verifiedHash}.
      * Chỉ sửa đúng cột cần sửa: lưu cả User sẽ ghi lại mọi cột theo bản đã đọc, làm tài khoản vừa bị khóa mở lại.
      */
     @Modifying
     @Query("update User u set u.lastLoginAt = :now, u.updatedAt = :now where u.id = :id and u.deletedAt is null "
-            + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE")
-    int recordLoginIfActive(UUID id, Instant now);
+            + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE and u.passwordHash = :verifiedHash")
+    int recordLoginIfActive(UUID id, String verifiedHash, Instant now);
+
+    /** Trạng thái mới nhất, kể cả khi giao dịch này đã đọc tài khoản từ trước. */
+    @Query(value = "select status from users where id = :id and deleted_at is null for share", nativeQuery = true)
+    Optional<String> readLatestStatus(String id);
 
     /**
      * Sửa hồ sơ của chính chủ. Giá trị null thì giữ cột đó; số điện thoại rỗng thì xóa. Trả 0 khi tài khoản vừa

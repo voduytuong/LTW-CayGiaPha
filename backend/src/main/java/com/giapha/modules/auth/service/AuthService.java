@@ -12,6 +12,7 @@ import com.giapha.modules.auth.dto.RefreshTokenRequest;
 import com.giapha.modules.auth.dto.TokenResponse;
 import com.giapha.modules.auth.entity.RoleName;
 import com.giapha.modules.auth.entity.User;
+import com.giapha.modules.auth.entity.UserStatus;
 import com.giapha.modules.auth.repository.UserRepository;
 import com.giapha.modules.auth.repository.UserRoleRepository;
 import java.time.Clock;
@@ -68,16 +69,20 @@ public class AuthService {
         User user = findByEmail(request.email());
 
         if (!passwordMatches(request.password(), user) || user == null) {
-            auditLogger.logAs(null, null, AuditAction.LOGIN_FAILED, USER, user == null ? null : user.getId(),
-                    Map.of("email", request.email()));
-            throw new ApiException(ErrorCode.AUTH_001);
+            throw wrongLogin(user, request.email());
         }
 
         Set<RoleName> roles = userRoleRepository.findRoleNamesByUserId(user.getId());
         String auditRole = RoleName.highestOf(roles).name();
         // Ghi giờ đăng nhập trước khi cấp token. Thêm refresh_token giữ khóa chia sẻ trên dòng tài khoản (khóa ngoại),
         // nên nếu cấp token trước thì hai lần đăng nhập cùng lúc chờ khóa của nhau và một lần trả 500.
-        if (!user.isActive() || userRepository.recordLoginIfActive(user.getId(), clock.instant()) == 0) {
+        if (!user.isActive()
+                || userRepository.recordLoginIfActive(user.getId(), user.getPasswordHash(), clock.instant()) == 0) {
+            // Mật khẩu vừa đổi trong lúc so: phiên cấp lúc này sẽ sống sót sau lần thu hồi, nên coi như sai mật khẩu.
+            if (user.isActive() && userRepository.readLatestStatus(user.getId().toString())
+                    .filter(UserStatus.ACTIVE.name()::equals).isPresent()) {
+                throw wrongLogin(user, request.email());
+            }
             auditLogger.logAs(user.getId(), auditRole, AuditAction.LOGIN_BLOCKED, USER, user.getId(),
                     Map.of("reason", "ACCOUNT_LOCKED"));
             throw new ApiException(ErrorCode.AUTH_003);
@@ -107,6 +112,12 @@ public class AuthService {
     /** Thu hồi phiên của thiết bị đang dùng, các thiết bị khác vẫn đăng nhập. */
     public void logout() {
         tokenService.revoke(CurrentUser.require().sessionId());
+    }
+
+    private ApiException wrongLogin(User user, String email) {
+        auditLogger.logAs(null, null, AuditAction.LOGIN_FAILED, USER, user == null ? null : user.getId(),
+                Map.of("email", email));
+        return new ApiException(ErrorCode.AUTH_001);
     }
 
     private User findByEmail(String email) {
