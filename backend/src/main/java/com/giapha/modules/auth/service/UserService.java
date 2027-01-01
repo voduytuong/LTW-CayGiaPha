@@ -86,10 +86,8 @@ public class UserService implements UserQuery, UserCommand {
         return UserProfileResponse.of(user, Set.of(RoleName.MEMBER), null);
     }
 
-    /**
-     * Hồ sơ của người đang đăng nhập (FR-09). Không mở giao dịch chung, vì {@link MyMembershipService#get()} bỏ qua
-     * được dòng họ đã xóa chỉ khi lỗi đó nằm trong giao dịch riêng.
-     */
+    /** Hồ sơ của người đang đăng nhập (FR-09). */
+    @Transactional(readOnly = true)
     public UserProfileResponse getProfile() {
         UUID userId = CurrentUser.require().userId();
         User user = userRepository.findActiveById(userId)
@@ -152,6 +150,12 @@ public class UserService implements UserQuery, UserCommand {
         return userRepository.findActiveById(userId)
                 .map(User::getStatus)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<RoleName> getRoles(UUID userId) {
+        return userRoleRepository.findRoleNamesByUserId(userId);
     }
 
     @Override
