@@ -1,4 +1,5 @@
 import { api } from '../../core/api.js';
+import { updateUser } from '../../core/auth.js';
 import { requireSystemAdmin, roleName } from '../../core/guard.js';
 import { refreshUnreadCount, renderLayout } from '../../core/layout.js';
 import { showConfirm, showToast } from '../../core/ui.js';
@@ -44,11 +45,21 @@ async function start() {
   await Promise.all([loadUsers(0), loadFamilies()]);
 }
 
-/** Vừa bị thu quyền ở nơi khác: menu quản trị không còn dùng được nữa. */
-function leaveIfForbidden(error) {
-  if (error.code === 'PERM_001') {
-    location.replace('/403.html');
+/**
+ * Vừa bị thu quyền ở nơi khác. Đọc lại vai trò trước khi rời trang, nếu không các trang khác vẫn coi người này là Quản
+ * trị viên cho tới khi đăng nhập lại.
+ */
+async function leaveIfForbidden(error) {
+  if (error.code !== 'PERM_001') {
+    return;
   }
+  try {
+    const { roles } = await api.get('/users/me');
+    updateUser({ roles });
+  } catch {
+    // Không đọc được thì vẫn rời trang, lần đăng nhập sau vai trò sẽ đúng.
+  }
+  location.replace('/403.html');
 }
 
 // ---------- Danh sách ----------
@@ -513,11 +524,15 @@ function openAssignDialog(user) {
   assignDialog.showModal();
 }
 
+/** Chưa có danh sách chi thì ô Chi trống không có nghĩa là bổ nhiệm Trưởng họ, nên chưa cho bấm Gán. */
+let branchesReady = false;
+
 /** Danh sách chi của dòng họ đang chọn. */
 async function loadBranches(chosen = null) {
   const { familyId, branchId } = assignDialog.querySelector('form').elements;
   const family = familyId.value;
   branchId.replaceChildren(new Option('Không chọn chi', ''));
+  branchesReady = false;
   if (!family) {
     return;
   }
@@ -526,6 +541,7 @@ async function loadBranches(chosen = null) {
     if (familyId.value === family) {
       branchId.append(...branches.map(({ name, id }) => new Option(name, id)));
       branchId.value = branches.some(({ id }) => id === chosen) ? chosen : '';
+      branchesReady = true;
       explainAssignment();
     }
   } catch (error) {
@@ -592,7 +608,7 @@ async function explainAssignment() {
   } else if (family && membership?.status === 'PENDING' && membership.familyId !== family.id) {
     messages.push(`Yêu cầu đang chờ vào ${membership.familyName} sẽ bị hủy.`);
   }
-  button.disabled = false;
+  button.disabled = Boolean(family) && !branchesReady;
   showNotice(notice, messages);
 }
 
