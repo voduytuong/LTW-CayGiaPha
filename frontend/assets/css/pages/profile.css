@@ -1,0 +1,149 @@
+/* Khung, ô nhập, nút và báo lỗi nằm ở login.css. */
+.profile {
+  width: 100%;
+}
+
+/* Người chưa vào dòng họ dùng khung trang công khai, khung đó không tự đặt lề. */
+.public-layout > .profile {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-2);
+}
+
+.profile [hidden] {
+  display: none;
+}
+
+.profile h1 {
+  margin-top: var(--space-1);
+}
+
+.profile-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.profile .card {
+  padding: var(--space-3) var(--space-2);
+}
+
+.profile .field input[readonly] {
+  background: var(--surface-soft);
+}
+
+.family-card dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+
+.family-card dt {
+  color: var(--muted);
+}
+
+.family-card dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.password-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.password-card summary::after {
+  content: '▾';
+  font-size: 24px;
+}
+
+.password-card[open] summary::after {
+  content: '▴';
+}
+
+.password-card .card-title {
+  margin: 0;
+}
+
+.password-card form {
+  margin-top: var(--space-2);
+}
+
+.password-actions p {
+  margin: 0 0 var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+  }
+
+  .profile .card {
+    padding: var(--space-3);
+  }
+
+  .family-card {
+    order: 1;
+  }
+
+  .password-card {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+
+  .password-card summary {
+    min-height: 0;
+    pointer-events: none;
+  }
+
+  .password-card[open] summary::after {
+    content: none;
+  }
+
+  .two-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .three-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .profile .submit-button {
+    display: block;
+    width: auto;
+    margin-left: auto;
+    padding-inline: var(--space-4);
+  }
+
+  .password-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .password-actions p {
+    margin: 0;
+  }
+
+  /* Máy tính đăng xuất ở menu tài khoản. */
+  #logout {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .three-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

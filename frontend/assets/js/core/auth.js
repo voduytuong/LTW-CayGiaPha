@@ -16,7 +16,7 @@ import { ACCESS_TOKEN_KEY, api } from './api.js';
 const REFRESH_TOKEN_KEY = 'giapha.refreshToken';
 const USER_KEY = 'giapha.user';
 const LOGIN_PAGE = '/login.html';
-const PAGES_BEFORE_LOGIN = [LOGIN_PAGE, '/register.html'];
+const PAGES_BEFORE_LOGIN = [LOGIN_PAGE, '/register.html', '/reset-password.html'];
 const JOIN_PAGE = '/join-family.html';
 const PAGES_BEFORE_JOINING = [JOIN_PAGE, '/pending.html'];
 
@@ -48,6 +48,14 @@ export function getUser() {
     return localStorage.getItem(ACCESS_TOKEN_KEY) && JSON.parse(localStorage.getItem(USER_KEY));
   } catch {
     return null;
+  }
+}
+
+/** Ghi lại tên, vai trò mới nhất vừa đọc từ máy chủ, để thanh trên và menu hiện đúng. */
+export function updateUser(changes) {
+  const user = getUser();
+  if (user) {
+    localStorage.setItem(USER_KEY, JSON.stringify({ ...user, ...changes }));
   }
 }
 
@@ -152,6 +160,7 @@ function saveTokens({ accessToken, refreshToken }) {
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
 }
 
-function clearSession() {
+/** Chỉ xóa phiên ở trình duyệt, dùng khi máy chủ đã thu hồi phiên, ví dụ sau khi đổi mật khẩu. */
+export function clearSession() {
   [ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY].forEach((key) => localStorage.removeItem(key));
 }

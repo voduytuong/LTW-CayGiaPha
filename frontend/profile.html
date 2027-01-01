@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Hồ sơ cá nhân | Cây gia phả</title>
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <!-- login.css giữ phần chung của các biểu mẫu tài khoản: ô nhập, nút, báo lỗi. -->
+    <link rel="stylesheet" href="/assets/css/pages/login.css" />
+    <link rel="stylesheet" href="/assets/css/pages/profile.css" />
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script type="module" src="/assets/js/pages/profile.js"></script>
+  </head>
+  <body>
+    <main class="profile">
+      <nav class="text-muted" aria-label="Đường dẫn">
+        <a href="/index.html">Trang chủ</a> / <span aria-current="page">Hồ sơ cá nhân</span>
+      </nav>
+      <h1>Hồ sơ cá nhân</h1>
+      <p id="status" role="status">Đang tải…</p>
+
+      <div id="content" class="profile-grid" hidden>
+        <section class="card family-card" aria-labelledby="family-title">
+          <h2 class="card-title" id="family-title">Dòng họ của tôi</h2>
+          <dl id="family-info"></dl>
+          <p id="family-note" hidden></p>
+          <a id="family-link" class="btn btn-outline" href="/tree.html">Xem trên cây gia phả</a>
+        </section>
+
+        <form id="profile-form" class="card auth-form" method="post" novalidate>
+          <h2 class="card-title">Thông tin cá nhân</h2>
+          <p class="form-alert" role="alert" hidden></p>
+
+          <div class="field">
+            <label for="fullName">Họ và tên *</label>
+            <input
+              id="fullName"
+              name="fullName"
+              required
+              data-missing="Bạn chưa nhập họ tên"
+              maxlength="150"
+              autocomplete="name"
+              aria-describedby="fullName-error"
+            />
+            <p class="field-error" id="fullName-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" readonly aria-describedby="email-hint" />
+            <p class="field-hint" id="email-hint">Email không đổi được ở phiên bản này.</p>
+          </div>
+
+          <div class="two-fields">
+            <div class="field">
+              <label for="dateOfBirth">Ngày sinh *</label>
+              <input
+                id="dateOfBirth"
+                name="dateOfBirth"
+                inputmode="numeric"
+                placeholder="dd/mm/yyyy"
+                required
+                data-missing="Bạn chưa nhập ngày sinh"
+                maxlength="10"
+                autocomplete="off"
+                aria-describedby="dateOfBirth-error"
+              />
+              <p class="field-error" id="dateOfBirth-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="phone">Số điện thoại</label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                maxlength="20"
+                autocomplete="tel"
+                aria-describedby="phone-error"
+              />
+              <p class="field-error" id="phone-error" hidden></p>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-button" disabled>Lưu thay đổi</button>
+        </form>
+
+        <!-- Điện thoại thu gọn phần này; máy tính luôn mở. Menu tài khoản mở thẳng bằng #password. -->
+        <details id="password" class="card password-card">
+          <summary><h2 class="card-title">Đổi mật khẩu</h2></summary>
+          <form id="password-form" class="auth-form" method="post" novalidate>
+            <p class="form-alert" role="alert" hidden></p>
+            <!-- Để trình quản lý mật khẩu biết đang đổi cho tài khoản nào. -->
+            <input type="email" name="username" autocomplete="username" hidden />
+
+            <div class="three-fields">
+              <div class="field">
+                <label for="currentPassword">Mật khẩu hiện tại *</label>
+                <div class="password-box">
+                  <input
+                    id="currentPassword"
+                    name="currentPassword"
+                    type="password"
+                    required
+                    data-missing="Bạn chưa nhập mật khẩu hiện tại"
+                    autocomplete="current-password"
+                    aria-describedby="currentPassword-error"
+                  />
+                  <button type="button" class="password-toggle" aria-controls="currentPassword">
+                    Hiện
+                  </button>
+                </div>
+                <p class="field-error" id="currentPassword-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="newPassword">Mật khẩu mới *</label>
+                <div class="password-box">
+                  <input
+                    id="newPassword"
+                    name="newPassword"
+                    type="password"
+                    required
+                    data-missing="Bạn chưa nhập mật khẩu mới"
+                    autocomplete="new-password"
+                    aria-describedby="newPassword-error newPassword-hint"
+                  />
+                  <button type="button" class="password-toggle" aria-controls="newPassword">
+                    Hiện
+                  </button>
+                </div>
+                <p class="field-error" id="newPassword-error" hidden></p>
+                <p class="field-hint" id="newPassword-hint">Từ 8 đến 72 ký tự.</p>
+              </div>
+
+              <div class="field">
+                <label for="newPasswordAgain">Nhập lại mật khẩu mới *</label>
+                <div class="password-box">
+                  <input
+                    id="newPasswordAgain"
+                    name="newPasswordAgain"
+                    type="password"
+                    required
+                    data-missing="Bạn chưa nhập lại mật khẩu mới"
+                    autocomplete="new-password"
+                    aria-describedby="newPasswordAgain-error"
+                  />
+                  <button type="button" class="password-toggle" aria-controls="newPasswordAgain">
+                    Hiện
+                  </button>
+                </div>
+                <p class="field-error" id="newPasswordAgain-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="password-actions">
+              <p>Sau khi đổi, mọi thiết bị phải đăng nhập lại.</p>
+              <button type="submit" class="submit-button" disabled>Đổi mật khẩu</button>
+            </div>
+          </form>
+        </details>
+
+        <button type="button" id="logout" class="btn btn-outline">Đăng xuất</button>
+      </div>
+    </main>
+  </body>
+</html>
