@@ -4,10 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.giapha.common.audit.AuditLogger;
 import com.giapha.modules.auth.api.MembershipView;
 import com.giapha.modules.auth.entity.MemberRole;
 import com.giapha.modules.auth.entity.MemberVerification;
 import com.giapha.modules.auth.repository.MemberVerificationRepository;
+import com.giapha.modules.auth.repository.UserRepository;
+import com.giapha.modules.auth.repository.UserRoleRepository;
+import com.giapha.modules.genealogy.api.BranchQuery;
+import com.giapha.modules.genealogy.api.FamilyQuery;
+import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -15,7 +21,9 @@ import org.junit.jupiter.api.Test;
 class MembershipServiceTest {
 
     private final MemberVerificationRepository repository = mock(MemberVerificationRepository.class);
-    private final MembershipService service = new MembershipService(repository);
+    private final MembershipService service = new MembershipService(repository, mock(UserRepository.class),
+            mock(UserRoleRepository.class), mock(FamilyQuery.class), mock(BranchQuery.class), mock(AuditLogger.class),
+            Clock.systemUTC());
     private final UUID userId = UUID.randomUUID();
 
     @Test
