@@ -1,12 +1,14 @@
 package com.giapha.modules.auth.repository;
 
 import com.giapha.modules.auth.entity.User;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -20,6 +22,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findActiveById(UUID id);
 
     /**
+     * Đọc trạng thái mới nhất và giữ dòng tài khoản không bị khóa, đổi mật khẩu tới hết giao dịch. Giao dịch nào
+     * vừa dùng tài khoản vừa dùng phiên thì lấy khóa tài khoản trước, nếu không hai bên chờ khóa của nhau.
+     */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select u from User u where u.id = :id and u.deletedAt is null")
+    Optional<User> holdActiveById(UUID id);
+
+    /**
      * Ghi giờ đăng nhập và khóa dòng tài khoản tới hết giao dịch. Trả 0 khi tài khoản vừa bị khóa hoặc xóa.
      * Chỉ sửa đúng cột cần sửa: lưu cả User sẽ ghi lại mọi cột theo bản đã đọc, làm tài khoản vừa bị khóa mở lại.
      */
@@ -27,6 +37,20 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("update User u set u.lastLoginAt = :now, u.updatedAt = :now where u.id = :id and u.deletedAt is null "
             + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE")
     int recordLoginIfActive(UUID id, Instant now);
+
+    /** Trả 0 khi tài khoản không tồn tại hoặc đã bị khóa từ trước. */
+    @Modifying
+    @Query("update User u set u.status = com.giapha.modules.auth.entity.UserStatus.LOCKED, u.lockReason = :reason, "
+            + "u.updatedAt = :now, u.updatedBy = :by where u.id = :id and u.deletedAt is null "
+            + "and u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE")
+    int lockIfActive(UUID id, String reason, UUID by, Instant now);
+
+    /** Trả 0 khi tài khoản không tồn tại hoặc đang hoạt động. */
+    @Modifying
+    @Query("update User u set u.status = com.giapha.modules.auth.entity.UserStatus.ACTIVE, u.lockReason = null, "
+            + "u.updatedAt = :now, u.updatedBy = :by where u.id = :id and u.deletedAt is null "
+            + "and u.status = com.giapha.modules.auth.entity.UserStatus.LOCKED")
+    int unlockIfLocked(UUID id, UUID by, Instant now);
 
     @Query("select u.id as id, u.fullName as fullName from User u where u.id in :ids and u.deletedAt is null")
     List<NameView> findNamesByIds(Collection<UUID> ids);
