@@ -1,5 +1,6 @@
 package com.giapha.modules.auth;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -48,6 +49,27 @@ class JoinRequestApiIntegrationTest {
     void unknownCodeAndSystemAdminAreRejected() throws Exception {
         send(insertUser(), "MEMBER", UUID.randomUUID()).andExpect(status().isNotFound());
         send(insertUser(), "SYSTEM_ADMIN", insertFamily()).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void branchAdminSeesOnlyOwnBranchRequests() throws Exception {
+        UUID familyId = insertFamily();
+        UUID own = insertBranch(familyId);
+        UUID other = insertBranch(familyId);
+        UUID admin = insertUser();
+        jdbc.update("INSERT INTO member_verification (id, user_id, family_id, branch_id, role, status,"
+                        + " created_at, updated_at) VALUES (?, ?, ?, ?, 'BRANCH_ADMIN', 'APPROVED',"
+                        + " UTC_TIMESTAMP(), UTC_TIMESTAMP())",
+                UUID.randomUUID().toString(), admin.toString(), familyId.toString(), own.toString());
+        send(insertUser(), "MEMBER", own).andExpect(status().isCreated());
+        send(insertUser(), "MEMBER", other).andExpect(status().isCreated());
+
+        mvc.perform(get("/api/v1/join-requests").with(TestLogin.as(admin, "MEMBER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.data[0].branchId").value(own.toString()));
+        mvc.perform(get("/api/v1/join-requests").with(TestLogin.as(insertUser(), "MEMBER")))
+                .andExpect(status().isForbidden());
     }
 
     private ResultActions send(UUID user, String role, UUID code) throws Exception {

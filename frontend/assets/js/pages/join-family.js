@@ -34,10 +34,18 @@ function handle(selector, send) {
 
 await requireLogin();
 renderPublicLayout(); // chưa có dòng họ nên không có thanh bên, vẫn cần chỗ đăng xuất
+const me = await api.get('/users/me/membership').catch(() => null);
+if (me?.status === 'APPROVED') location.replace('index.html');
+if (me?.status === 'PENDING') location.replace('pending.html');
 document.querySelector('[name=joinCode]').value =
   new URLSearchParams(location.search).get('joinCode') ?? '';
 
 handle('#create', async ({ name, description }) => {
   await api.post('/families', { name: name.value.trim(), description: description.value });
   location.assign('family.html');
+});
+
+handle('#join', async ({ joinCode, message }) => {
+  await api.post('/join-requests', { joinCode: joinCode.value.trim(), message: message.value });
+  location.assign('pending.html');
 });

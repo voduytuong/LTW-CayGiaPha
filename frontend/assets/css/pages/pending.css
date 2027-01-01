@@ -1,0 +1,11 @@
+.pending-page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.pending-page button {
+  min-height: 44px;
+}
+.pending-page [hidden] {
+  display: none;
+}

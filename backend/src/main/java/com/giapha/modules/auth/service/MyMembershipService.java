@@ -46,7 +46,7 @@ public class MyMembershipService {
         String branchName = branchId == null ? null : nullIfDeleted(() -> branches.getBranch(branchId).name());
         boolean familyHead = latest.getRole() == MemberRole.BRANCH_ADMIN && branchId == null;
         return new MembershipResponse(latest.getStatus(), latest.getFamilyId(), familyName, branchId, branchName,
-                latest.getRole().name(), familyHead, latest.getRejectReason());
+                latest.getRole().name(), familyHead, latest.getRejectReason(), latest.getId());
     }
 
     private static String nullIfDeleted(Supplier<String> name) {

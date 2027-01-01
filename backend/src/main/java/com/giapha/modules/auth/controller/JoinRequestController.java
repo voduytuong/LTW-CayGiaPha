@@ -7,6 +7,10 @@ import com.giapha.modules.auth.dto.JoinRequestCreateRequest;
 import com.giapha.modules.auth.dto.JoinRequestResponse;
 import com.giapha.modules.auth.dto.JoinRequestReviewRequest;
 import com.giapha.modules.auth.service.JoinRequestService;
+import com.giapha.common.web.PageResponse;
+import com.giapha.modules.auth.dto.JoinRequestSummaryResponse;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -26,6 +30,14 @@ public class JoinRequestController {
 
     public JoinRequestController(JoinRequestService service) {
         this.service = service;
+    }
+
+    @GetMapping
+    public PageResponse<JoinRequestSummaryResponse> listJoinRequests(
+            @RequestParam(defaultValue = "PENDING") String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return service.list(status, page, size);
     }
 
     @PostMapping

@@ -12,6 +12,14 @@ import com.giapha.modules.auth.entity.MemberVerification;
 import com.giapha.modules.auth.repository.MemberVerificationRepository;
 import com.giapha.modules.genealogy.api.BranchQuery;
 import com.giapha.modules.genealogy.api.FamilyQuery;
+import com.giapha.common.web.PageResponse;
+import com.giapha.modules.auth.api.MembershipQuery;
+import com.giapha.modules.auth.api.MembershipView;
+import com.giapha.modules.auth.dto.JoinRequestSummaryResponse;
+import com.giapha.modules.auth.entity.User;
+import com.giapha.modules.auth.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
@@ -28,14 +36,19 @@ public class JoinRequestService {
     private final BranchQuery branches;
     private final AuditLogger auditLogger;
     private final Clock clock;
+    private final MembershipQuery memberships;
+    private final UserRepository users;
 
     public JoinRequestService(MemberVerificationRepository repository, FamilyQuery families,
-                              BranchQuery branches, AuditLogger auditLogger, Clock clock) {
+                              BranchQuery branches, AuditLogger auditLogger, Clock clock,
+                              MembershipQuery memberships, UserRepository users) {
         this.repository = repository;
         this.families = families;
         this.branches = branches;
         this.auditLogger = auditLogger;
         this.clock = clock;
+        this.memberships = memberships;
+        this.users = users;
     }
 
     /** Mã là mã dòng họ hoặc mã chi. Quản trị viên không được gia nhập (SRS-14). */
@@ -82,6 +95,29 @@ public class JoinRequestService {
         auditLogger.log(AuditAction.JOIN_CANCELLED, "member_verification", requestId,
                 cancelled.getFamilyId(), null);
         return toResponse(cancelled);
+    }
+
+    /** Trưởng họ thấy cả dòng họ; Trưởng chi chỉ thấy yêu cầu vào chi mình và chi con (FR-11). */
+    @Transactional(readOnly = true)
+    public PageResponse<JoinRequestSummaryResponse> list(String status, int page, int size) {
+        MembershipView me = memberships.getMembership(CurrentUser.require().userId());
+        if (me == null || !"BRANCH_ADMIN".equals(me.role())) {
+            throw new ApiException(ErrorCode.PERM_001);
+        }
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        Page<MemberVerification> found = me.isFamilyHead()
+                ? repository.findRequests(me.familyId(), status, pageable)
+                : repository.findBranchRequests(me.familyId(), status,
+                        branches.getSubtreeIds(me.branchId()), pageable);
+        return PageResponse.of(found.map(this::toSummary));
+    }
+
+    private JoinRequestSummaryResponse toSummary(MemberVerification m) {
+        User u = users.findById(m.getUserId()).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        JoinRequestResponse r = toResponse(m);
+        return new JoinRequestSummaryResponse(r.id(), r.userId(), r.familyId(), r.familyName(), r.branchId(),
+                r.branchName(), r.role(), r.status(), r.message(), r.rejectReason(), r.createdAt(),
+                new JoinRequestSummaryResponse.Applicant(u.getFullName(), u.getEmail(), u.getDateOfBirth()));
     }
 
     private MemberVerification find(UUID requestId) {
