@@ -156,7 +156,8 @@ class UserCommandIntegrationTest {
     }
 
     private String login(UUID user) {
-        return authService.login(new LoginRequest(TestAccounts.emailOf(user), TestAccounts.PASSWORD)).refreshToken();
+        return authService.login(new LoginRequest(TestAccounts.emailOf(user), TestAccounts.PASSWORD), "203.0.113.40")
+                .refreshToken();
     }
 
     private static void letItReachTheLock(Future<?> work) {
