@@ -30,6 +30,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("select u from User u where u.id = :id and u.deletedAt is null")
     Optional<User> holdActiveById(UUID id);
 
+    /** Như trên nhưng không cho giao dịch nào khác giữ dòng này, dùng khi thao tác phải chạy lần lượt. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id = :id and u.deletedAt is null")
+    Optional<User> findActiveByIdForUpdate(UUID id);
+
     /**
      * Ghi giờ đăng nhập và khóa dòng tài khoản tới hết giao dịch. Trả 0 khi tài khoản vừa bị khóa hoặc xóa.
      * Chỉ sửa đúng cột cần sửa: lưu cả User sẽ ghi lại mọi cột theo bản đã đọc, làm tài khoản vừa bị khóa mở lại.
@@ -80,6 +85,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("select u.id as id, u.email as email, u.phone as phone from User u "
             + "where u.id in :ids and u.deletedAt is null")
     List<ContactView> findContactsByIds(Collection<UUID> ids);
+
+    /** Không nạp User, để sau đó giữ dòng tài khoản vẫn đọc được trạng thái mới nhất. */
+    @Query("select u.id as id, u.email as email, u.phone as phone from User u "
+            + "where u.email = :email and u.deletedAt is null")
+    Optional<ContactView> findContactByEmail(String email);
 
     interface NameView {
 

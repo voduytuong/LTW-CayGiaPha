@@ -320,7 +320,8 @@ paths:
       summary: Sửa hồ sơ cá nhân
       description: |
         FR-09, UC04. Chỉ gửi trường cần sửa. Ngày sinh mới vẫn phải đủ 16 tuổi.
-        Email không đổi được ở phiên bản này: gửi kèm `email` sẽ bị từ chối với `VALID_001`.
+        Gửi `phone` bằng `null` hoặc chuỗi rỗng là xóa số điện thoại.
+        Email không đổi được ở phiên bản này: gửi kèm `email` hoặc trường lạ sẽ bị từ chối với `VALID_001`.
       requestBody:
         required: true
         content:
@@ -1169,7 +1170,12 @@ components:
       required: [email, code, newPassword]
       properties:
         email: { type: string, format: email, maxLength: 255 }
-        code: { type: string, minLength: 8, maxLength: 8, description: Mã 8 ký tự do Trưởng họ hoặc Quản trị viên cấp }
+        code:
+          type: string
+          minLength: 8
+          maxLength: 8
+          description: |
+            Mã 8 ký tự do Trưởng họ hoặc Quản trị viên cấp. Máy chủ tự bỏ khoảng trắng và không phân biệt chữ hoa, chữ thường.
         newPassword: { $ref: '#/components/schemas/NewPassword' }
     RegisterRequest:
       type: object
