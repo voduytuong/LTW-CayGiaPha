@@ -19,6 +19,10 @@ paths:
       tags:
       - Families
       summary: Danh sách dòng họ
+      description: |
+        FR-84. Chỉ Quản trị viên hệ thống, để chọn dòng họ ở trang quản trị. Người khác, kể cả Trưởng họ, nhận
+        `PERM_001` vì không được biết có những dòng họ nào khác (NFR-28). Xếp được theo `name`, `createdAt`;
+        mặc định mới nhất trước.
       parameters:
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Size'

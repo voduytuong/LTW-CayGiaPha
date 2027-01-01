@@ -141,6 +141,43 @@ class FamilyApiIntegrationTest {
         assertThat(auditActions(admin)).containsExactly("FAMILY_DELETED");
     }
 
+    /** Danh sách để Quản trị viên chọn dòng họ (FR-84). Dòng họ đã xóa không có trong danh sách. */
+    @Test
+    void adminListsFamiliesPageByPage() throws Exception {
+        UUID admin = insertUser();
+        UUID deleted = insertFamily();
+        jdbc.update("UPDATE family SET deleted_at = UTC_TIMESTAMP() WHERE id = ?", deleted.toString());
+        int total = jdbc.queryForObject("SELECT COUNT(*) FROM family WHERE deleted_at IS NULL", Integer.class);
+        post(admin, "SYSTEM_ADMIN", "{\"name\":\"  !! Đứng đầu danh sách\"}").andExpect(status().isCreated());
+
+        list(admin, "SYSTEM_ADMIN", "?sort=name,asc&size=1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].name").value("!! Đứng đầu danh sách"))
+                .andExpect(jsonPath("$.page").value(0)).andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.totalElements").value(total + 1))
+                .andExpect(jsonPath("$.totalPages").value(total + 1));
+        list(admin, "SYSTEM_ADMIN", "?size=100").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.id == '" + deleted + "')]").isEmpty());
+        list(admin, "SYSTEM_ADMIN", "?size=101").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.details.size").exists());
+    }
+
+    /** NFR-28: người dùng thường không được biết có những dòng họ nào khác, kể cả Trưởng họ. */
+    @Test
+    void onlyAdminListsFamilies() throws Exception {
+        UUID head = insertUser();
+        create(head, "MEMBER").andExpect(status().isCreated());
+
+        for (UUID user : List.of(head, insertUser())) {
+            list(user, "MEMBER", "").andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.error.code").value("PERM_001")).andExpect(jsonPath("$.data").doesNotExist());
+        }
+    }
+
+    private ResultActions list(UUID userId, String role, String query) throws Exception {
+        return mvc.perform(MockMvcRequestBuilders.get("/api/v1/families" + query).with(TestLogin.as(userId, role)));
+    }
+
     private ResultActions create(UUID userId, String role) throws Exception {
         return post(userId, role, "{\"name\":\"Họ Kiểm Thử\"}");
     }
