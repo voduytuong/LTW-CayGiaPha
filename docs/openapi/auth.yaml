@@ -497,7 +497,8 @@ paths:
       tags: [Quản trị người dùng]
       operationId: searchUsers
       summary: Danh sách, tìm và lọc tài khoản
-      description: FR-84, UC27. Tìm theo họ tên không dấu hoặc email.
+      description: |
+        FR-84, UC27. Tìm theo họ tên không dấu hoặc email. Xếp được theo `createdAt`, `fullName`, `email`, `lastLoginAt`.
       parameters:
         - name: q
           in: query
@@ -509,12 +510,17 @@ paths:
           schema: { $ref: '#/components/schemas/UserStatus' }
         - name: role
           in: query
-          description: Vai trò toàn hệ thống
+          description: |
+            Vai trò toàn hệ thống. Tài khoản nào cũng có `MEMBER`, nên lọc `MEMBER` là lấy người không phải Quản trị viên.
           schema: { $ref: '#/components/schemas/RoleName' }
         - name: familyId
           in: query
           description: Chỉ lấy tài khoản đang thuộc dòng họ này
           schema: { type: string, format: uuid }
+        - name: familyHead
+          in: query
+          description: Bằng `true` thì chỉ lấy Trưởng họ; dùng cùng `familyId` để hiện tên Trưởng họ sắp được thay (SRS-17)
+          schema: { type: boolean, default: false }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
         - $ref: '#/components/parameters/Sort'
@@ -671,6 +677,7 @@ paths:
       description: |
         FR-84, UC27. Quản trị viên không thuộc dòng họ nào (FR-12), nên tài khoản đang thuộc
         hoặc đang chờ vào một dòng họ thì chưa cấp được (SRS-18). Gọi lại khi đã có vai trò thì giữ nguyên.
+        Có hiệu lực ngay ở yêu cầu kế tiếp, vì máy chủ đọc lại vai trò ở mỗi yêu cầu.
       responses:
         '200':
           description: Tài khoản sau khi cấp vai trò
@@ -703,14 +710,16 @@ paths:
                 success: false
                 error:
                   code: CONFLICT_001
-                  message: Tài khoản đang thuộc một dòng họ nên chưa thể cấp vai trò Quản trị viên
+                  message: Tài khoản đang thuộc hoặc đang chờ vào một dòng họ nên chưa thể cấp vai trò Quản trị viên
                   details: null
         '500': { $ref: '#/components/responses/ServerError' }
     delete:
       tags: [Quản trị người dùng]
       operationId: revokeSystemAdmin
       summary: Thu vai trò Quản trị viên
-      description: FR-84, UC27. Không tự thu quyền của chính mình, nên hệ thống luôn còn ít nhất một Quản trị viên.
+      description: |
+        FR-84, UC27. Không tự thu quyền của chính mình, nên hệ thống luôn còn ít nhất một Quản trị viên.
+        Có hiệu lực ngay ở yêu cầu kế tiếp, kể cả khi access token cũ còn hạn.
       responses:
         '200': { $ref: '#/components/responses/AdminUserResult' }
         '401': { $ref: '#/components/responses/TokenInvalid' }
@@ -742,6 +751,7 @@ paths:
         - `role` là `MEMBER` hoặc `BRANCH_ADMIN`.
         - `BRANCH_ADMIN` không kèm `branchId` nghĩa là Trưởng họ (SRS mục 2.10, SRS-17).
         - Mỗi dòng họ chỉ có một Trưởng họ. Gán người mới thì Trưởng họ cũ chuyển về `MEMBER` trong cùng giao dịch (SRS-17).
+        - Đang chờ duyệt vào đúng dòng họ này thì yêu cầu được duyệt luôn; đang chờ vào dòng họ khác thì yêu cầu đó bị hủy.
       requestBody:
         required: true
         content:

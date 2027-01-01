@@ -17,6 +17,7 @@ public enum AuditAction {
     USER_LOCKED,
     USER_UNLOCKED,
     ROLE_CHANGED,
+    MEMBERSHIP_ASSIGNED,
     CONFIG_CHANGED,
 
     // Tệp tải lên

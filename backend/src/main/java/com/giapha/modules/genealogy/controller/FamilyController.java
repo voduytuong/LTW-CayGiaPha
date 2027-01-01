@@ -1,6 +1,7 @@
 package com.giapha.modules.genealogy.controller;
 
 import com.giapha.common.web.ApiResponse;
+import com.giapha.common.web.PageResponse;
 import com.giapha.modules.genealogy.dto.FamilyRequest;
 import com.giapha.modules.genealogy.dto.FamilyResponse;
 import com.giapha.modules.genealogy.dto.FamilyUpdateRequest;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,6 +35,13 @@ public class FamilyController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<FamilyResponse> createFamily(@Valid @RequestBody FamilyRequest request) {
         return ApiResponse.ok(familyService.create(request));
+    }
+
+    @GetMapping
+    public PageResponse<FamilyResponse> listFamilies(@RequestParam(defaultValue = "0") int page,
+                                                     @RequestParam(defaultValue = "20") int size,
+                                                     @RequestParam(defaultValue = "createdAt,desc") String sort) {
+        return PageResponse.of(familyService.list(page, size, sort));
     }
 
     @GetMapping("/{id}")

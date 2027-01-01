@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -17,7 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Bước 1 và 2 của FR-08: đọc access token, rồi kiểm tra tài khoản còn hoạt động ở mỗi yêu cầu.
+ * Bước 1 và 2 của FR-08: đọc access token, rồi kiểm tra tài khoản còn hoạt động và đọc lại vai trò ở mỗi yêu cầu.
  *
  * <p>Token không dùng được thì yêu cầu đi tiếp như chưa đăng nhập, kèm lý do để {@link SecurityErrorHandler} trả
  * đúng mã lỗi. Nhờ vậy trình duyệt còn giữ token cũ vẫn gọi được đường dẫn công khai như đăng nhập, làm mới token.
@@ -50,10 +52,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    private void logIn(AuthenticatedUser user) {
-        if (statusOf(user) != UserStatus.ACTIVE) {
+    private void logIn(AuthenticatedUser token) {
+        if (statusOf(token) != UserStatus.ACTIVE) {
             throw new ApiException(ErrorCode.AUTH_003);
         }
+        // Vai trò ghi trong token có thể đã cũ: cấp hay thu quyền Quản trị viên phải có hiệu lực ngay (FR-84).
+        Set<String> roles = userQuery.getRoles(token.userId()).stream().map(Enum::name).collect(Collectors.toSet());
+        AuthenticatedUser user = new AuthenticatedUser(token.userId(), token.sessionId(), roles);
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernamePasswordAuthenticationToken(user, null, List.of()));
         SecurityContextHolder.setContext(context);

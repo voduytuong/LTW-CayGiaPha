@@ -9,12 +9,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-/** findActive...: tài khoản chưa xóa mềm, kể cả khi đang bị khóa. */
-public interface UserRepository extends JpaRepository<User, UUID> {
+/** findActive...: tài khoản chưa xóa mềm, kể cả khi đang bị khóa. Điều kiện của trang quản trị ở {@link UserSearch}. */
+public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificationExecutor<User> {
 
     @Query("select u from User u where u.email = :email and u.deletedAt is null")
     Optional<User> findActiveByEmail(String email);

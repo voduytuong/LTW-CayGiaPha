@@ -1,6 +1,7 @@
 package com.giapha.modules.genealogy.repository;
 
 import com.giapha.modules.genealogy.entity.Branch;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,6 +13,8 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
     Optional<Branch> findByIdAndDeletedAtIsNull(UUID id);
 
     List<Branch> findByFamilyIdAndDeletedAtIsNull(UUID familyId);
+
+    List<Branch> findByIdInAndDeletedAtIsNull(Collection<UUID> ids);
 
     /** Chỉ lấy mã dòng họ, không nạp chi vào Hibernate, để khóa dòng họ trước rồi mới đọc chi. */
     @Query("select b.familyId from Branch b where b.id = :id and b.deletedAt is null")
