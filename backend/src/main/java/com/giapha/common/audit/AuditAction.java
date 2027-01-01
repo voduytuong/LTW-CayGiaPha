@@ -34,6 +34,9 @@ public enum AuditAction {
     BRANCH_CREATED,
     BRANCH_UPDATED,
     BRANCH_DELETED,
+    // Gia nhập dòng họ
+    JOIN_REQUESTED,
+    JOIN_CANCELLED,
 
     // Hồ sơ thành viên
     PERSON_CREATED,

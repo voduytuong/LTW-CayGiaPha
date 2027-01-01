@@ -1,5 +1,6 @@
 package com.giapha.modules.genealogy.service;
 
+import java.util.Optional;
 import com.giapha.common.audit.AuditAction;
 import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
@@ -203,5 +204,13 @@ public class BranchService implements BranchQuery {
     private Branch find(UUID branchId) {
         return branchRepository.findByIdAndDeletedAtIsNull(branchId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<BranchView> findBranch(UUID id) {
+        return branchRepository.findByIdAndDeletedAtIsNull(id)
+                .map(b -> new BranchView(b.getId(), b.getFamilyId(), b.getName(), b.getParentBranchId(),
+                        b.getOriginPersonId(), b.getHeadPersonId()));
     }
 }

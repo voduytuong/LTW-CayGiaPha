@@ -1,5 +1,7 @@
 package com.giapha.modules.auth.repository;
 
+import java.time.Instant;
+import org.springframework.data.jpa.repository.Modifying;
 import com.giapha.modules.auth.entity.MemberVerification;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,4 +31,10 @@ public interface MemberVerificationRepository extends JpaRepository<MemberVerifi
     @Query("select count(m) > 0 from MemberVerification m "
             + "where m.branchId = :branchId and m.status in ('PENDING', 'APPROVED') and m.deletedAt is null")
     boolean existsActiveByBranchId(UUID branchId);
+
+    /** Chỉ hủy được khi còn PENDING, nên không đè lên kết quả người duyệt vừa ghi. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update MemberVerification m set m.status = 'CANCELLED', m.updatedAt = :now "
+            + "where m.id = :id and m.status = 'PENDING' and m.deletedAt is null")
+    int cancelPending(UUID id, Instant now);
 }

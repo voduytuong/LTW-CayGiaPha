@@ -32,7 +32,29 @@ public class MemberVerification extends BaseEntity {
     @Column(name = "reject_reason")
     private String rejectReason;
 
+    @Column(name = "message", updatable = false)
+    private String message;
+
     protected MemberVerification() {
+    }
+
+    public static MemberVerification joinRequest(UUID userId, UUID familyId, UUID branchId, String message) {
+        MemberVerification m = new MemberVerification();
+        m.userId = userId;
+        m.familyId = familyId;
+        m.branchId = branchId;
+        m.message = message;
+        m.role = MemberRole.MEMBER;
+        m.status = "PENDING";
+        return m;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getMessage() {
+        return message;
     }
 
     public static MemberVerification familyHead(UUID userId, UUID familyId) {

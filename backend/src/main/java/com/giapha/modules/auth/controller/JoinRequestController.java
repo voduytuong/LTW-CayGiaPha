@@ -1,0 +1,46 @@
+package com.giapha.modules.auth.controller;
+
+import com.giapha.common.exception.ApiException;
+import com.giapha.common.exception.ErrorCode;
+import com.giapha.common.web.ApiResponse;
+import com.giapha.modules.auth.dto.JoinRequestCreateRequest;
+import com.giapha.modules.auth.dto.JoinRequestResponse;
+import com.giapha.modules.auth.dto.JoinRequestReviewRequest;
+import com.giapha.modules.auth.service.JoinRequestService;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/join-requests")
+public class JoinRequestController {
+
+    private final JoinRequestService service;
+
+    public JoinRequestController(JoinRequestService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<JoinRequestResponse> createJoinRequest(
+            @Valid @RequestBody JoinRequestCreateRequest request) {
+        return ApiResponse.ok(service.create(request));
+    }
+
+    @PatchMapping("/{id}")
+    public ApiResponse<JoinRequestResponse> reviewJoinRequest(
+            @PathVariable UUID id, @Valid @RequestBody JoinRequestReviewRequest request) {
+        if (!"CANCELLED".equals(request.status())) {
+            throw new ApiException(ErrorCode.PERM_001, "Chức năng duyệt chưa mở");
+        }
+        return ApiResponse.ok(service.cancel(id));
+    }
+}

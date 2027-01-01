@@ -1,5 +1,6 @@
 package com.giapha.modules.genealogy.api;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -11,6 +12,9 @@ public interface BranchQuery {
 
     /** Mã của chi này và mọi chi con, cháu của nó. */
     Set<UUID> getSubtreeIds(UUID branchId);
+
+    /** Như trên nhưng không ném lỗi, dùng khi chưa biết mã thuộc loại nào. */
+    Optional<BranchView> findBranch(UUID id);
 
     record BranchView(UUID id, UUID familyId, String name, UUID parentBranchId,
                       UUID originPersonId, UUID headPersonId) {
