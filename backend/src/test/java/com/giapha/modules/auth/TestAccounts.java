@@ -85,6 +85,11 @@ final class TestAccounts {
         return jdbc.queryForObject("SELECT lock_reason FROM users WHERE id = ?", String.class, userId.toString());
     }
 
+    List<String> roles(UUID userId) {
+        return jdbc.queryForList("SELECT r.code FROM user_role ur JOIN role r ON r.id = ur.role_id"
+                + " WHERE ur.user_id = ? AND ur.deleted_at IS NULL ORDER BY r.code", String.class, userId.toString());
+    }
+
     int usableSessions(UUID userId) {
         return jdbc.queryForObject("SELECT COUNT(*) FROM refresh_token WHERE user_id = ? AND revoked_at IS NULL",
                 Integer.class, userId.toString());
