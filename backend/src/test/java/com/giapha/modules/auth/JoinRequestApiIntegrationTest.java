@@ -72,6 +72,36 @@ class JoinRequestApiIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void headApprovesOnceAndRejectNeedsReason() throws Exception {
+        UUID familyId = insertFamily();
+        UUID head = insertUser();
+        jdbc.update("INSERT INTO member_verification (id, user_id, family_id, role, status, created_at,"
+                        + " updated_at) VALUES (?, ?, ?, 'BRANCH_ADMIN', 'APPROVED', UTC_TIMESTAMP(), UTC_TIMESTAMP())",
+                UUID.randomUUID().toString(), head.toString(), familyId.toString());
+        String first = requestId(familyId);
+        String second = requestId(familyId);
+
+        review(insertUser(), first, "{\"status\":\"APPROVED\"}").andExpect(status().isForbidden());
+        review(head, first, "{\"status\":\"APPROVED\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+        review(head, first, "{\"status\":\"APPROVED\"}").andExpect(status().isConflict());
+        review(head, second, "{\"status\":\"REJECTED\"}").andExpect(status().isBadRequest());
+        review(head, second, "{\"status\":\"REJECTED\",\"rejectReason\":\"Sai mã\"}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.rejectReason").value("Sai mã"));
+    }
+
+    private String requestId(UUID familyId) throws Exception {
+        String json = send(insertUser(), "MEMBER", familyId).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(json, "$.data.id");
+    }
+
+    private ResultActions review(UUID user, String id, String body) throws Exception {
+        return mvc.perform(patch("/api/v1/join-requests/" + id).with(TestLogin.as(user, "MEMBER"))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
     private ResultActions send(UUID user, String role, UUID code) throws Exception {
         return mvc.perform(post("/api/v1/join-requests").with(TestLogin.as(user, role))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"joinCode\":\"" + code + "\"}"));

@@ -50,9 +50,15 @@ public class JoinRequestController {
     @PatchMapping("/{id}")
     public ApiResponse<JoinRequestResponse> reviewJoinRequest(
             @PathVariable UUID id, @Valid @RequestBody JoinRequestReviewRequest request) {
-        if (!"CANCELLED".equals(request.status())) {
-            throw new ApiException(ErrorCode.PERM_001, "Chức năng duyệt chưa mở");
+        if (request.personId() != null) {
+            // Gắn hồ sơ chờ PersonCommand.linkAccount.
+            throw new ApiException(ErrorCode.VALID_001, "Chưa gắn được hồ sơ khi duyệt");
         }
-        return ApiResponse.ok(service.cancel(id));
+        return ApiResponse.ok(switch (request.status()) {
+            case "APPROVED" -> service.approve(id);
+            case "REJECTED" -> service.reject(id, request.rejectReason());
+            case "CANCELLED" -> service.cancel(id);
+            default -> throw new ApiException(ErrorCode.VALID_001, "Trạng thái không hợp lệ");
+        });
     }
 }

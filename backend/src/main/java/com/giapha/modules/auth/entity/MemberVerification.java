@@ -95,6 +95,13 @@ public class MemberVerification extends BaseEntity {
     }
 
     /** Thôi làm Trưởng họ, vẫn ở trong dòng họ (SRS-17). */
+    public void reject(String reason, UUID reviewer, Instant now) {
+        this.status = "REJECTED";
+        this.rejectReason = reason;
+        this.reviewedBy = reviewer;
+        this.reviewedAt = now;
+    }
+
     public void stepDown() {
         this.role = MemberRole.MEMBER;
     }

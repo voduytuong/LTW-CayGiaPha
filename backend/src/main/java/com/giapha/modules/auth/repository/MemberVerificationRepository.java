@@ -68,4 +68,20 @@ public interface MemberVerificationRepository extends JpaRepository<MemberVerifi
             + "and m.branchId in :branchIds and m.deletedAt is null order by m.createdAt")
     Page<MemberVerification> findBranchRequests(UUID familyId, String status, Collection<UUID> branchIds,
                                                 Pageable pageable);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from MemberVerification m where m.id = :id and m.deletedAt is null")
+    Optional<MemberVerification> lockById(UUID id);
+
+    /** Chỉ lấy mã, không nạp thực thể, để lần đọc sau khi khóa thấy dữ liệu mới. */
+    @Query("select m.userId from MemberVerification m where m.id = :id and m.deletedAt is null")
+    Optional<UUID> findUserIdOf(UUID id);
+
+    @Query("select m.familyId from MemberVerification m where m.id = :id and m.deletedAt is null")
+    Optional<UUID> findFamilyIdOf(UUID id);
+
+    /** Người nhận thông báo: Trưởng họ và Trưởng chi của dòng họ. */
+    @Query("select m from MemberVerification m where m.familyId = :familyId and m.status = 'APPROVED' "
+            + "and m.role = com.giapha.modules.auth.entity.MemberRole.BRANCH_ADMIN and m.deletedAt is null")
+    List<MemberVerification> findManagers(UUID familyId);
 }

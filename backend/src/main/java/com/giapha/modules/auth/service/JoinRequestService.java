@@ -1,5 +1,13 @@
 package com.giapha.modules.auth.service;
 
+import java.util.Map;
+import java.util.List;
+import org.springframework.transaction.annotation.Isolation;
+import com.giapha.modules.community.api.NotificationType;
+import com.giapha.modules.community.api.NotificationCommand;
+import com.giapha.modules.auth.entity.MemberRole;
+import com.giapha.modules.auth.api.MembershipCommand;
+import com.giapha.modules.auth.api.ConfigQuery;
 import com.giapha.common.audit.AuditAction;
 import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
@@ -38,10 +46,15 @@ public class JoinRequestService {
     private final Clock clock;
     private final MembershipQuery memberships;
     private final UserRepository users;
+    private final MembershipCommand commands;
+    private final ConfigQuery config;
+    private final NotificationCommand notifications;
 
     public JoinRequestService(MemberVerificationRepository repository, FamilyQuery families,
                               BranchQuery branches, AuditLogger auditLogger, Clock clock,
-                              MembershipQuery memberships, UserRepository users) {
+                              MembershipQuery memberships, UserRepository users,
+                              MembershipCommand commands, ConfigQuery config,
+                              NotificationCommand notifications) {
         this.repository = repository;
         this.families = families;
         this.branches = branches;
@@ -49,6 +62,9 @@ public class JoinRequestService {
         this.clock = clock;
         this.memberships = memberships;
         this.users = users;
+        this.commands = commands;
+        this.config = config;
+        this.notifications = notifications;
     }
 
     /** Mã là mã dòng họ hoặc mã chi. Quản trị viên không được gia nhập (SRS-14). */
@@ -77,6 +93,7 @@ public class JoinRequestService {
             throw alreadyActive();
         }
         auditLogger.log(AuditAction.JOIN_REQUESTED, "member_verification", saved.getId(), familyId, null);
+        notifyManagers(saved);
         return toResponse(saved);
     }
 
@@ -118,6 +135,67 @@ public class JoinRequestService {
         return new JoinRequestSummaryResponse(r.id(), r.userId(), r.familyId(), r.familyName(), r.branchId(),
                 r.branchName(), r.role(), r.status(), r.message(), r.rejectReason(), r.createdAt(),
                 new JoinRequestSummaryResponse.Applicant(u.getFullName(), u.getEmail(), u.getDateOfBirth()));
+    }
+
+    /** Duyệt: người thứ hai bấm cùng lúc chờ khóa rồi thấy yêu cầu đã xử lý và nhận 409 (FR-13). */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public JoinRequestResponse approve(UUID requestId) {
+        UUID userId = repository.findUserIdOf(requestId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        UUID familyId = repository.findFamilyIdOf(requestId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        // Khóa theo đúng thứ tự của assign (tài khoản, dòng họ) để không khóa chéo nhau.
+        users.findActiveByIdForUpdate(userId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        families.lockFamily(familyId);
+        MemberVerification pending = lockPending(requestId);
+        commands.assign(userId, familyId, pending.getBranchId(), MemberRole.MEMBER);
+        auditLogger.log(AuditAction.JOIN_APPROVED, "member_verification", requestId, familyId, null);
+        notifications.create(familyId, userId, NotificationType.JOIN_REQUEST_APPROVED,
+                "Yêu cầu gia nhập đã được duyệt", null, Map.of("requestId", requestId.toString()));
+        return toResponse(find(requestId));
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public JoinRequestResponse reject(UUID requestId, String reason) {
+        if (reason == null || reason.isBlank() || reason.trim().length() > 255) {
+            throw new ApiException(ErrorCode.VALID_001, "Nhập lý do từ chối, tối đa 255 ký tự");
+        }
+        MemberVerification pending = lockPending(requestId);
+        pending.reject(reason.trim(), CurrentUser.require().userId(), Instant.now(clock));
+        repository.saveAndFlush(pending);
+        auditLogger.log(AuditAction.JOIN_REJECTED, "member_verification", requestId, pending.getFamilyId(), null);
+        notifications.create(pending.getFamilyId(), pending.getUserId(), NotificationType.JOIN_REQUEST_REJECTED,
+                "Yêu cầu gia nhập bị từ chối", reason.trim(), Map.of("requestId", requestId.toString()));
+        return toResponse(pending);
+    }
+
+    /** Khóa yêu cầu, kiểm quyền người duyệt rồi mới kiểm trạng thái, để người ngoài không dò được. */
+    private MemberVerification lockPending(UUID requestId) {
+        MemberVerification record = repository.lockById(requestId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        MembershipView me = memberships.getMembership(CurrentUser.require().userId());
+        boolean allowed = me != null && "BRANCH_ADMIN".equals(me.role())
+                && me.familyId().equals(record.getFamilyId())
+                && (me.isFamilyHead() || (!"FAMILY_HEAD_ONLY".equals(config.getString("membership.approval_mode"))
+                        && record.getBranchId() != null
+                        && branches.getSubtreeIds(me.branchId()).contains(record.getBranchId())));
+        if (!allowed) {
+            throw new ApiException(ErrorCode.PERM_001);
+        }
+        if (!"PENDING".equals(record.getStatus())) {
+            throw new ApiException(ErrorCode.CONFLICT_001, "Yêu cầu đã được xử lý");
+        }
+        return record;
+    }
+
+    private void notifyManagers(MemberVerification request) {
+        List<UUID> recipients = repository.findManagers(request.getFamilyId()).stream()
+                .filter(m -> m.getBranchId() == null || (request.getBranchId() != null
+                        && branches.getSubtreeIds(m.getBranchId()).contains(request.getBranchId())))
+                .map(MemberVerification::getUserId)
+                .toList();
+        notifications.createBulk(request.getFamilyId(), recipients, NotificationType.JOIN_REQUEST_CREATED,
+                "Có yêu cầu gia nhập mới", null, Map.of("requestId", request.getId().toString()));
     }
 
     private MemberVerification find(UUID requestId) {

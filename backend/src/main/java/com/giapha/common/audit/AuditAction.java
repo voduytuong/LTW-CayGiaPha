@@ -39,6 +39,8 @@ public enum AuditAction {
     // Gia nhập dòng họ
     JOIN_REQUESTED,
     JOIN_CANCELLED,
+    JOIN_APPROVED,
+    JOIN_REJECTED,
 
     // Hồ sơ thành viên
     PERSON_CREATED,
