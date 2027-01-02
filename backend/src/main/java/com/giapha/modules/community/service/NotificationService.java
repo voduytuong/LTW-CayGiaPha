@@ -7,6 +7,7 @@ import com.giapha.modules.community.api.NotificationCommand;
 import com.giapha.modules.community.dto.NotificationResponse;
 import com.giapha.modules.community.entity.Notification;
 import com.giapha.modules.community.entity.NotificationType;
+import com.giapha.modules.community.realtime.RealtimeEvent;
 import com.giapha.modules.community.repository.NotificationRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -16,26 +17,32 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Danh sách thông báo, số chưa đọc, đánh dấu đã đọc và hiện thực {@link NotificationCommand} (FR-71, FR-72). */
+/** Danh sách thông báo, số chưa đọc, đánh dấu đã đọc, gửi bù SSE và hiện thực {@link NotificationCommand} (FR-71 đến FR-74). */
 @Service
 public class NotificationService implements NotificationCommand {
 
     private static final int MAX_TITLE_LENGTH = 255;
+    private static final int MAX_REPLAY_BATCH = 100;
 
     private final NotificationRepository notificationRepository;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public NotificationService(NotificationRepository notificationRepository, Clock clock) {
+    public NotificationService(NotificationRepository notificationRepository, Clock clock,
+                               ApplicationEventPublisher eventPublisher) {
         this.notificationRepository = notificationRepository;
         this.clock = clock;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -52,8 +59,39 @@ public class NotificationService implements NotificationCommand {
 
     @Transactional(readOnly = true)
     public long unreadCount() {
-        UUID userId = CurrentUser.require().userId();
+        return unreadCountForUser(CurrentUser.require().userId());
+    }
+
+    @Transactional(readOnly = true)
+    public long unreadCountForUser(UUID userId) {
         return notificationRepository.countByRecipientUserIdAndReadFalseAndDeletedAtIsNull(userId);
+    }
+
+    /** Lấy danh sách thông báo bị lỡ sau {@code lastEventId} cho chính người dùng (SRS-31). */
+    @Transactional(readOnly = true)
+    public List<NotificationResponse> findMissedForReplay(UUID userId, String lastEventId) {
+        if (lastEventId == null || lastEventId.isBlank()) {
+            return List.of();
+        }
+        UUID anchorId;
+        try {
+            anchorId = UUID.fromString(lastEventId.trim());
+        } catch (IllegalArgumentException ex) {
+            return List.of();
+        }
+        Optional<Notification> anchor = notificationRepository.findByIdAndRecipientUserIdAndDeletedAtIsNull(
+                anchorId, userId);
+        if (anchor.isEmpty() || anchor.get().getCreatedAt() == null) {
+            return List.of();
+        }
+        return notificationRepository.findMissedAfter(
+                        userId,
+                        anchor.get().getCreatedAt(),
+                        anchor.get().getId(),
+                        PageRequest.of(0, MAX_REPLAY_BATCH))
+                .stream()
+                .map(NotificationResponse::from)
+                .toList();
     }
 
     @Transactional
@@ -67,6 +105,7 @@ public class NotificationService implements NotificationCommand {
         if (!notification.isRead()) {
             notification.markRead(clock.instant());
             notificationRepository.saveAndFlush(notification);
+            eventPublisher.publishEvent(new RealtimeEvent.UnreadCountChanged(userId));
         }
     }
 
@@ -74,7 +113,10 @@ public class NotificationService implements NotificationCommand {
     public void markAllRead() {
         UUID userId = CurrentUser.require().userId();
         Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);
-        notificationRepository.markAllRead(userId, now);
+        int updated = notificationRepository.markAllRead(userId, now);
+        if (updated > 0) {
+            eventPublisher.publishEvent(new RealtimeEvent.UnreadCountChanged(userId));
+        }
     }
 
     @Override
@@ -88,6 +130,8 @@ public class NotificationService implements NotificationCommand {
 
         Notification saved = notificationRepository.saveAndFlush(
                 new Notification(familyId, recipientUserId, type, safeTitle, blankToNull(body), payload));
+        eventPublisher.publishEvent(
+                new RealtimeEvent.NotificationCreated(recipientUserId, NotificationResponse.from(saved)));
         return saved.getId();
     }
 
@@ -115,7 +159,11 @@ public class NotificationService implements NotificationCommand {
         List<Notification> batch = uniqueRecipients.stream()
                 .map(recipientId -> new Notification(familyId, recipientId, type, safeTitle, normalizedBody, payload))
                 .toList();
-        notificationRepository.saveAllAndFlush(batch);
+        List<Notification> savedBatch = notificationRepository.saveAllAndFlush(batch);
+        for (Notification saved : savedBatch) {
+            eventPublisher.publishEvent(
+                    new RealtimeEvent.NotificationCreated(saved.getRecipientUserId(), NotificationResponse.from(saved)));
+        }
     }
 
     private static String normalizeTitle(String title) {

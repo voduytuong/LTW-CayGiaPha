@@ -18,6 +18,7 @@
 import { api } from './api.js';
 import { logout, getUser } from './auth.js';
 import { requireMember } from './guard.js';
+import { bindUnreadCountHandler, startRealtime } from './realtime.js';
 
 // Danh sách chức năng
 const menuItems = [
@@ -316,6 +317,8 @@ export function updateUnreadCount(count) {
 
 // Lấy số thông báo chưa đọc cho chuông (FR-71). Không cần chờ hàm này
 export async function refreshUnreadCount() {
+  bindUnreadCountHandler(updateUnreadCount);
+  startRealtime();
   try {
     const { unreadCount } = await api.get('/notifications/unread-count');
     updateUnreadCount(unreadCount);

@@ -51,6 +51,8 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
+                        // Luồng SSE xác thực bằng vé JWT ngắn hạn (?ticket=...) trong NotificationStreamController (FR-73, NFR-23).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/notifications/stream").permitAll()
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new RateLimitFilter(refreshLimiter, ipResolver, errorHandler),

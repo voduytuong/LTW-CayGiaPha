@@ -2,6 +2,7 @@ package com.giapha.modules.community.repository;
 
 import com.giapha.modules.community.entity.Notification;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,8 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     Optional<Notification> findByIdAndDeletedAtIsNull(UUID id);
 
+    Optional<Notification> findByIdAndRecipientUserIdAndDeletedAtIsNull(UUID id, UUID recipientUserId);
+
     Page<Notification> findByRecipientUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(
             UUID recipientUserId, Pageable pageable);
 
@@ -23,6 +26,24 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
             UUID recipientUserId, Pageable pageable);
 
     long countByRecipientUserIdAndReadFalseAndDeletedAtIsNull(UUID recipientUserId);
+
+    /**
+     * Lấy các thông báo phát sinh sau mốc {@code lastEventId} theo thứ tự {@code created_at} tăng dần
+     * (không xếp theo UUID ngẫu nhiên – SRS-31) để gửi bù qua luồng SSE.
+     */
+    @Query("""
+            select n from Notification n
+            where n.recipientUserId = :recipientId
+              and n.deletedAt is null
+              and (n.createdAt > :afterCreatedAt
+                   or (n.createdAt = :afterCreatedAt and n.id > :afterId))
+            order by n.createdAt asc, n.id asc
+            """)
+    List<Notification> findMissedAfter(
+            @Param("recipientId") UUID recipientId,
+            @Param("afterCreatedAt") Instant afterCreatedAt,
+            @Param("afterId") UUID afterId,
+            Pageable pageable);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""

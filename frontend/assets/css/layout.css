@@ -75,6 +75,18 @@
   white-space: nowrap;
 }
 
+/* Chấm trạng thái mất kết nối thời gian thực trên chuông (FR-74) */
+.realtime-dot {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
 /* Menu tài khoản */
 .account {
   position: relative;
