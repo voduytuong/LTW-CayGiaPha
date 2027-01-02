@@ -9,5 +9,6 @@ import java.util.UUID;
  * @param rejectReason có khi status là REJECTED
  */
 public record MembershipResponse(String status, UUID familyId, String familyName, UUID branchId, String branchName,
-                                 String role, boolean familyHead, String rejectReason) {
+                                 String role, boolean familyHead, String rejectReason,
+                                 UUID requestId) {
 }
