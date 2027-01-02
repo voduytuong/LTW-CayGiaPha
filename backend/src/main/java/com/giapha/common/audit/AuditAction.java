@@ -23,10 +23,12 @@ public enum AuditAction {
     // Tệp tải lên
     MEDIA_UPLOADED,
 
-    // Bài viết
+    // Bài viết và bình luận
     POST_CREATED,
     POST_UPDATED,
     POST_DELETED,
+    COMMENT_CREATED,
+    COMMENT_DELETED,
 
     // Dòng họ
     FAMILY_CREATED,

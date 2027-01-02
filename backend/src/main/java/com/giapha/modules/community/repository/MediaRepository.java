@@ -2,6 +2,7 @@ package com.giapha.modules.community.repository;
 
 import com.giapha.modules.community.entity.Media;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -28,4 +29,7 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
 
     List<Media> findByFamilyIdAndOwnerTypeAndOwnerIdInAndDeletedAtIsNullOrderByCreatedAtAsc(
             UUID familyId, String ownerType, Collection<UUID> ownerIds);
+
+    /** Tệp đã tải lên nhưng chưa gắn vào nội dung nào trước mốc thời gian cho trước (dọn tệp mồ côi). */
+    List<Media> findByOwnerIdIsNullAndDeletedAtIsNullAndCreatedAtBefore(Instant createdBefore);
 }

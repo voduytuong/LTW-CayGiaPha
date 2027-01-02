@@ -348,6 +348,97 @@
   cursor: progress;
 }
 
+/* Bình luận và trả lời một cấp (FR-67, SRS-30) */
+.post-comment-toggle {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-comment-toggle:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.comments-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.comments-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.comment-list,
+.comment-replies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.comment-replies {
+  margin-top: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--border-strong);
+}
+
+.comment-item {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background-color: var(--surface-soft);
+}
+
+.comment-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-size: 14px;
+}
+
+.comment-time {
+  font-size: var(--font-size-small);
+  color: var(--muted);
+}
+
+.comment-body {
+  margin: 4px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.comment-action-btn {
+  min-height: 32px;
+  padding: 2px 8px;
+  font-size: var(--font-size-small);
+}
+
+.comment-form {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.reply-form {
+  margin-top: var(--space-1);
+}
+
 /* Cột phụ */
 .feed-aside {
   display: flex;

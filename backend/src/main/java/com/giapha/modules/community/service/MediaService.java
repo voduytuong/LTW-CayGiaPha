@@ -10,6 +10,7 @@ import com.giapha.common.security.PermissionGuard;
 import com.giapha.modules.auth.api.ConfigQuery;
 import com.giapha.modules.auth.api.MembershipQuery;
 import com.giapha.modules.auth.api.MembershipView;
+import com.giapha.modules.community.api.MediaCommand;
 import com.giapha.modules.community.api.MediaQuery;
 import com.giapha.modules.community.dto.MediaResponse;
 import com.giapha.modules.community.entity.Media;
@@ -18,9 +19,13 @@ import com.giapha.modules.community.service.FileTypeDetector.DetectedFileType;
 import com.giapha.modules.genealogy.api.FamilyQuery;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.core.io.Resource;
@@ -30,10 +35,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Tải lên và đọc tệp đính kèm dùng chung có kiểm tra định dạng thật, dung lượng và quyền dòng họ (NFR-20).
- * Module khác chỉ gọi qua {@link MediaQuery}.
+ * Module khác chỉ gọi qua {@link MediaQuery} và {@link MediaCommand}.
  */
 @Service
-public class MediaService implements MediaQuery {
+public class MediaService implements MediaQuery, MediaCommand {
 
     private static final long BYTES_PER_MB = 1024L * 1024L;
     private static final long MAX_PDF_BYTES = 10L * BYTES_PER_MB;
@@ -134,6 +139,82 @@ public class MediaService implements MediaQuery {
                 .stream()
                 .map(MediaService::toView)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public void attachToOwner(UUID familyId, String ownerType, UUID ownerId, Collection<UUID> mediaIds) {
+        if (mediaIds == null || mediaIds.isEmpty()) {
+            return;
+        }
+        String normalizedOwnerType = normalizePurpose(ownerType);
+        if (normalizedOwnerType == null) {
+            throw ApiException.invalidField("ownerType", "Mục đích tệp không hợp lệ");
+        }
+        Set<UUID> uniqueIds = new LinkedHashSet<>();
+        for (UUID id : mediaIds) {
+            if (id != null) {
+                uniqueIds.add(id);
+            }
+        }
+        if (uniqueIds.isEmpty()) {
+            return;
+        }
+
+        Map<UUID, Media> found = new HashMap<>();
+        for (Media media : mediaRepository.findActiveForUpdate(uniqueIds)) {
+            found.put(media.getId(), media);
+        }
+        for (UUID id : uniqueIds) {
+            Media media = found.get(id);
+            if (media == null) {
+                throw new ApiException(ErrorCode.NOT_FOUND_001);
+            }
+            if (!familyId.equals(media.getFamilyId())) {
+                throw new ApiException(ErrorCode.PERM_001);
+            }
+            if (!normalizedOwnerType.equals(media.getOwnerType())) {
+                throw ApiException.invalidField("mediaIds", "Tệp không đúng mục đích sử dụng");
+            }
+            if (media.getOwnerId() != null && !media.getOwnerId().equals(ownerId)) {
+                throw ApiException.invalidField("mediaIds", "Tệp đã được gắn cho nội dung khác");
+            }
+            media.attachTo(normalizedOwnerType, ownerId);
+        }
+        mediaRepository.saveAllAndFlush(found.values());
+    }
+
+    @Override
+    @Transactional
+    public void deleteByOwner(UUID familyId, String ownerType, UUID ownerId) {
+        List<Media> attached = mediaRepository
+                .findByFamilyIdAndOwnerTypeAndOwnerIdAndDeletedAtIsNullOrderByCreatedAtAsc(
+                        familyId, ownerType, ownerId);
+        if (attached.isEmpty()) {
+            return;
+        }
+        for (Media media : attached) {
+            media.softDelete();
+        }
+        mediaRepository.saveAllAndFlush(attached);
+    }
+
+    @Override
+    @Transactional
+    public int cleanupOrphaned(Instant createdBefore) {
+        List<Media> orphans = mediaRepository
+                .findByOwnerIdIsNullAndDeletedAtIsNullAndCreatedAtBefore(createdBefore);
+        if (orphans.isEmpty()) {
+            return 0;
+        }
+        for (Media media : orphans) {
+            media.softDelete();
+        }
+        mediaRepository.saveAllAndFlush(orphans);
+        for (Media media : orphans) {
+            mediaStorage.deleteQuietly(media.getStorageKey());
+        }
+        return orphans.size();
     }
 
     public record MediaContent(Resource resource, String mimeType, String originalName, long fileSize) {
