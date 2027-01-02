@@ -105,6 +105,22 @@ class RelationServiceTest {
         verify(parentChildren, never()).saveAndFlush(any(ParentChild.class));
     }
 
+    @Test
+    void rejectsParentFromAnotherFamilyWithoutWritingRelation() {
+        UUID otherFamilyId = UUID.randomUUID();
+        Person parent = person(parentId);
+        when(parent.getFamilyId()).thenReturn(otherFamilyId);
+        when(people.findByIdAndDeletedAtIsNull(parentId)).thenReturn(Optional.of(parent));
+
+        assertThatThrownBy(() -> service.recordParent(childId,
+                new LinkParentRequest(parentId, ParentRole.FATHER, ParentChildKind.BIOLOGICAL)))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).getCode())
+                .isEqualTo(ErrorCode.PERM_001);
+
+        verify(parentChildren, never()).saveAndFlush(any(ParentChild.class));
+    }
+
     private Person person(UUID id) {
         Person person = org.mockito.Mockito.mock(Person.class);
         when(person.getId()).thenReturn(id);
