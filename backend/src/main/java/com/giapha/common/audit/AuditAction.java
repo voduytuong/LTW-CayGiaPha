@@ -37,6 +37,10 @@ public enum AuditAction {
     BRANCH_UPDATED,
     BRANCH_DELETED,
 
+    // Hồ sơ nghề nghiệp và học vấn
+    PROFESSION_PROFILE_UPDATED,
+    EDUCATION_PROFILE_UPDATED,
+
     // Hồ sơ thành viên
     PERSON_CREATED,
     PERSON_UPDATED,

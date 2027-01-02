@@ -98,13 +98,13 @@ public class PersonService implements PersonCommand {
         checkBranch(family, request.branchId());
         guard.requireManager(family, request.branchId());
         Person p = new Person(family, Boolean.TRUE.equals(request.isDeceased()));
-        return write(p, request, AuditAction.PERSON_CREATED);
+        return write(p, request, AuditAction.PERSON_CREATED, true);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public PersonResponse update(UUID id, PersonUpdateRequest update) {
         Person p = lockAndFind(id);
-        return response(updateFields(p, update.resolve(p.getBranchId())));
+        return response(updateFields(p, update.resolve(p.getBranchId()), update.avatarMediaIdSet()));
     }
 
     @Override
@@ -119,7 +119,7 @@ public class PersonService implements PersonCommand {
     public void updatePerson(UUID familyId, UUID personId, Profile profile) {
         Person p = lockAndFind(personId);
         if (!p.getFamilyId().equals(familyId)) throw new ApiException(ErrorCode.PERM_001);
-        updateFields(p, checked(profile, null));
+        updateFields(p, checked(profile, null), false);
     }
 
     private PersonRequest checked(Profile profile, Boolean deceased) {
@@ -133,7 +133,7 @@ public class PersonService implements PersonCommand {
         return request;
     }
 
-    private Person updateFields(Person p, PersonRequest request) {
+    private Person updateFields(Person p, PersonRequest request, boolean avatarProvided) {
         UUID family = p.getFamilyId();
         guard.requireMember(family);
         // FR-23: quản lý không sửa thay chính chủ. Chuyển chi luôn cần quyền ở cả hai đầu.
@@ -146,7 +146,7 @@ public class PersonService implements PersonCommand {
             checkBranch(family, request.branchId());
             guard.requireManager(family, request.branchId());
         }
-        return write(p, request, AuditAction.PERSON_UPDATED);
+        return write(p, request, AuditAction.PERSON_UPDATED, avatarProvided);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -168,7 +168,7 @@ public class PersonService implements PersonCommand {
         }
     }
 
-    private Person write(Person p, PersonRequest request, AuditAction action) {
+    private Person write(Person p, PersonRequest request, AuditAction action, boolean avatarProvided) {
         var birth = dates.resolve(request, p.isDeceased(), today());
         if (p.getUserId() != null && PersonAccess.isChild(birth.date(), birth.year(), today())) {
             throw ApiException.invalidField("birthDate", "Hồ sơ đã gắn tài khoản phải đủ 16 tuổi");
@@ -180,7 +180,7 @@ public class PersonService implements PersonCommand {
         if (p.getId() != null && relations.conflictsWithBirth(p.getFamilyId(), p.getId(), birth.date(), birth.year())) {
             throw ApiException.invalidField("birthDate", "Cha mẹ phải sinh trước con");
         }
-        UUID avatar = request.avatarMediaId() == null ? p.getAvatarMediaId() : request.avatarMediaId();
+        UUID avatar = avatarProvided ? request.avatarMediaId() : p.getAvatarMediaId();
         if (avatar != null && !avatar.equals(p.getAvatarMediaId())) {
             var file = media.requireInFamily(avatar, p.getFamilyId());
             if (!"AVATAR".equals(file.ownerType()) || !file.mimeType().startsWith("image/")) {

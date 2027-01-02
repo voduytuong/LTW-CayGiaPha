@@ -29,10 +29,21 @@ public class PersonUpdateRequest {
     @JsonProperty @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
     private String currentAddress;
     @JsonProperty private UUID avatarMediaId;
+    private boolean avatarMediaIdSet;
     @JsonProperty @Size(max = 2000, message = "Ghi chú tối đa 2000 ký tự")
     private String note;
     private UUID branchId;
     private boolean branchIdSet;
+
+    @JsonSetter("avatarMediaId")
+    public void setAvatarMediaId(UUID value) {
+        avatarMediaId = value;
+        avatarMediaIdSet = true;
+    }
+
+    public boolean avatarMediaIdSet() {
+        return avatarMediaIdSet;
+    }
 
     @JsonSetter("branchId")
     public void setBranchId(UUID value) {

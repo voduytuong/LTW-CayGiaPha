@@ -2,8 +2,10 @@ package com.giapha.modules.genealogy.service;
 
 import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
+import com.giapha.common.security.CurrentUser;
 import com.giapha.common.security.PermissionGuard;
 import com.giapha.modules.genealogy.api.PersonQuery;
+import com.giapha.modules.genealogy.api.PersonQuery.ProfileTarget;
 import com.giapha.modules.genealogy.entity.Person;
 import com.giapha.modules.genealogy.repository.FamilyRepository;
 import com.giapha.modules.genealogy.repository.PersonRepository;
@@ -58,6 +60,35 @@ public class PersonQueryService implements PersonQuery {
                 normal ? p.getGender() : null, p.getBirthYear(), deathYear,
                 normal ? p.isDeceased() : null,
                 normal ? p.getAvatarMediaId() : null);
+    }
+
+    @Override
+    public ProfileTarget getProfileTarget(UUID personId) {
+        Person p = people.findByIdAndDeletedAtIsNull(personId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        return profileTarget(p);
+    }
+
+    @Override
+    public ProfileTarget lockProfileTarget(UUID personId) {
+        UUID familyId = people.findFamilyId(personId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        families.lockById(familyId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        Person p = people.findByIdAndDeletedAtIsNull(personId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+        return profileTarget(p);
+    }
+
+    private ProfileTarget profileTarget(Person p) {
+        requireFamily(p.getFamilyId());
+        var scope = access.scope(p.getFamilyId(), LocalDate.now(clock));
+        boolean full = scope.full(p);
+        boolean visible = full || (!scope.child(p) && !p.isDeceased());
+        boolean manager = scope.all()
+                || (p.getBranchId() != null && scope.managed().contains(p.getBranchId()));
+        boolean owner = p.getUserId() != null && p.getUserId().equals(CurrentUser.require().userId());
+        return new ProfileTarget(p.getId(), p.getFamilyId(), p.getBranchId(), visible,
+                owner || (p.getUserId() == null && manager));
     }
 
     private void requireFamily(UUID family) {
