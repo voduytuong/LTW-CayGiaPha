@@ -20,4 +20,10 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Query("update RefreshToken t set t.revokedAt = :now, t.updatedAt = :now "
             + "where t.id = :id and t.revokedAt is null")
     int revokeIfActive(UUID id, Instant now);
+
+    /** Thu hồi mọi phiên còn hiệu lực của một tài khoản. */
+    @Modifying
+    @Query("update RefreshToken t set t.revokedAt = :now, t.updatedAt = :now "
+            + "where t.userId = :userId and t.revokedAt is null")
+    int revokeAllOfUser(UUID userId, Instant now);
 }

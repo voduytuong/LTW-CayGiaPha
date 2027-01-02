@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Người dùng | Quản trị | Cây gia phả</title>
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/pages/admin/users.css" />
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script type="module" src="/assets/js/pages/admin/users.js"></script>
+  </head>
+  <body>
+    <main class="users-page">
+      <nav class="text-muted" aria-label="Đường dẫn">
+        Quản trị / <span aria-current="page">Người dùng</span>
+      </nav>
+      <h1>Người dùng</h1>
+
+      <form id="filters" class="filters" role="search">
+        <label class="form-group search-group">
+          <span class="form-label">Tìm theo tên hoặc email</span>
+          <input
+            type="search"
+            name="q"
+            class="form-control"
+            maxlength="100"
+            placeholder="Nhập tên hoặc email"
+            autocomplete="off"
+          />
+        </label>
+        <button
+          type="button"
+          id="toggle-filters"
+          class="btn btn-outline"
+          aria-expanded="false"
+          aria-controls="more-filters"
+        >
+          Lọc
+        </button>
+        <div id="more-filters" class="more-filters">
+          <label class="form-group">
+            <span class="form-label">Trạng thái</span>
+            <select name="status" class="form-control">
+              <option value="">Tất cả</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="LOCKED">Đã khóa</option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Vai trò</span>
+            <select name="role" class="form-control">
+              <option value="">Tất cả</option>
+              <option value="MEMBER">Thành viên</option>
+              <option value="SYSTEM_ADMIN">Quản trị viên</option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Dòng họ</span>
+            <select name="familyId" class="form-control">
+              <option value="">Tất cả</option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table class="table" aria-label="Danh sách tài khoản">
+          <thead>
+            <tr>
+              <th scope="col">Họ tên, email</th>
+              <th scope="col">Vai trò hệ thống</th>
+              <th scope="col">Dòng họ</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col">Đăng nhập gần nhất</th>
+              <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div id="empty" class="empty-state" hidden>
+        <p class="empty-title">Không tìm thấy tài khoản nào</p>
+        <p>Thử từ khóa khác hoặc bỏ bớt điều kiện lọc.</p>
+        <button type="reset" form="filters" class="btn btn-outline">Xóa bộ lọc</button>
+      </div>
+
+      <div class="list-footer">
+        <p id="summary" role="status">Đang tải…</p>
+        <button type="button" id="retry" class="btn btn-outline" hidden>Thử lại</button>
+        <nav id="pager" class="pager" aria-label="Phân trang"></nav>
+        <button type="button" id="more" class="btn btn-outline" hidden>Xem thêm</button>
+      </div>
+    </main>
+
+    <div id="row-menu" class="row-menu" role="menu" hidden></div>
+
+    <dialog id="lock-dialog" class="dialog" aria-labelledby="lock-title">
+      <form novalidate>
+        <h2 class="dialog-title" id="lock-title">Khóa tài khoản?</h2>
+        <p class="dialog-body" id="lock-text"></p>
+        <label class="form-group">
+          <span class="form-label">Lý do *</span>
+          <textarea
+            name="reason"
+            class="form-control"
+            rows="3"
+            maxlength="255"
+            aria-describedby="lock-error"
+          ></textarea>
+        </label>
+        <p class="form-error" id="lock-error" data-for="reason" role="alert"></p>
+        <p class="dialog-alert" role="alert" hidden></p>
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-outline" data-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Khóa</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="assign-dialog" class="dialog" aria-labelledby="assign-title">
+      <form novalidate>
+        <h2 class="dialog-title" id="assign-title">Gán dòng họ</h2>
+        <p class="dialog-body" id="assign-text"></p>
+        <label class="form-group">
+          <span class="form-label">Dòng họ *</span>
+          <select name="familyId" class="form-control" aria-describedby="assign-family-error"></select>
+        </label>
+        <p class="form-error" id="assign-family-error" data-for="familyId" role="alert"></p>
+        <label class="form-group">
+          <span class="form-label">Vai trò *</span>
+          <select name="role" class="form-control">
+            <option value="MEMBER">Thành viên</option>
+            <option value="BRANCH_ADMIN">Trưởng chi</option>
+          </select>
+        </label>
+        <p class="form-error" data-for="role" role="alert"></p>
+        <label class="form-group">
+          <span class="form-label">Chi</span>
+          <select name="branchId" class="form-control" aria-describedby="assign-branch-error"></select>
+        </label>
+        <p class="form-error" id="assign-branch-error" data-for="branchId" role="alert"></p>
+        <p id="assign-notice" class="notice" role="status" hidden></p>
+        <p class="dialog-alert" role="alert" hidden></p>
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-outline" data-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Gán</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="code-dialog" class="dialog" aria-labelledby="code-title">
+      <h2 class="dialog-title" id="code-title">Mã đặt lại mật khẩu</h2>
+      <p id="reset-code" class="reset-code"></p>
+      <p class="dialog-body" id="code-text"></p>
+      <div class="dialog-footer">
+        <button type="button" id="copy-code" class="btn btn-outline">Chép mã</button>
+        <button type="button" class="btn btn-primary" data-close>Đóng</button>
+      </div>
+    </dialog>
+  </body>
+</html>

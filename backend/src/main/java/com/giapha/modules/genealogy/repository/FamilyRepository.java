@@ -2,8 +2,12 @@ package com.giapha.modules.genealogy.repository;
 
 import com.giapha.modules.genealogy.entity.Family;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +15,10 @@ import org.springframework.data.jpa.repository.Query;
 public interface FamilyRepository extends JpaRepository<Family, UUID> {
 
     Optional<Family> findByIdAndDeletedAtIsNull(UUID id);
+
+    Page<Family> findByDeletedAtIsNull(Pageable pageable);
+
+    List<Family> findByIdInAndDeletedAtIsNull(Collection<UUID> ids);
 
     /** Số người trên cây, kể cả người không có tài khoản. */
     @Query(value = "select count(*) from person where family_id = :familyId and deleted_at is null",

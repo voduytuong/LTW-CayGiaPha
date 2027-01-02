@@ -8,6 +8,7 @@ import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.AuthenticatedUser;
 import com.giapha.common.security.CurrentUser;
 import com.giapha.common.security.PermissionGuard;
+import com.giapha.common.web.PageRequests;
 import com.giapha.modules.auth.api.MembershipCommand;
 import com.giapha.modules.auth.api.MembershipQuery;
 import com.giapha.modules.genealogy.api.FamilyQuery;
@@ -16,14 +17,22 @@ import com.giapha.modules.genealogy.dto.FamilyResponse;
 import com.giapha.modules.genealogy.dto.FamilyUpdateRequest;
 import com.giapha.modules.genealogy.entity.Family;
 import com.giapha.modules.genealogy.repository.FamilyRepository;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Dòng họ (FR-16, FR-17). Module khác đọc qua {@link FamilyQuery}. */
 @Service
 public class FamilyService implements FamilyQuery {
+
+    private static final Map<String, String> SORTABLE = Map.of("name", "name", "createdAt", "createdAt");
 
     private final FamilyRepository familyRepository;
     private final MembershipQuery memberships;
@@ -62,6 +71,14 @@ public class FamilyService implements FamilyQuery {
         }
         audit(AuditAction.FAMILY_CREATED, family.getId());
         return FamilyResponse.of(family);
+    }
+
+    /** Chỉ Quản trị viên, để chọn dòng họ ở trang quản trị; người khác không được biết có dòng họ nào (NFR-28). */
+    @Transactional(readOnly = true)
+    public Page<FamilyResponse> list(int page, int size, String sort) {
+        guard.requireSystemAdmin();
+        return familyRepository.findByDeletedAtIsNull(PageRequests.of(page, size, sort, SORTABLE))
+                .map(FamilyResponse::of);
     }
 
     @Transactional(readOnly = true)
@@ -104,6 +121,21 @@ public class FamilyService implements FamilyQuery {
     public FamilyView getFamily(UUID familyId) {
         Family family = find(familyId);
         return new FamilyView(family.getId(), family.getName(), family.getDescription());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public FamilyView lockFamily(UUID familyId) {
+        return familyRepository.lockById(familyId)
+                .map(family -> new FamilyView(family.getId(), family.getName(), family.getDescription()))
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001, "Không tìm thấy dòng họ"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getNames(Collection<UUID> familyIds) {
+        return familyRepository.findByIdInAndDeletedAtIsNull(Set.copyOf(familyIds)).stream()
+                .collect(Collectors.toMap(Family::getId, Family::getName));
     }
 
     private void audit(AuditAction action, UUID familyId) {

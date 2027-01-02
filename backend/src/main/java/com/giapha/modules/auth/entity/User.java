@@ -88,6 +88,10 @@ public class User extends BaseEntity {
         return status;
     }
 
+    public String getLockReason() {
+        return lockReason;
+    }
+
     public Instant getLastLoginAt() {
         return lastLoginAt;
     }

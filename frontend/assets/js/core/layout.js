@@ -33,6 +33,15 @@ const menuItems = [
   ['Thống kê', '/statistics.html', 'chart-column'],
 ];
 
+// Menu của Quản trị viên, thay cho menu dòng họ vì họ không thuộc dòng họ nào. Cột cuối là tên ngắn trên điện thoại
+const adminMenuItems = [
+  ['Người dùng', '/admin/users.html', 'users', 'Người dùng'],
+  ['Kiểm duyệt', '/admin/moderation.html', 'shield-check', 'Kiểm duyệt'],
+  ['Nhật ký kiểm toán', '/admin/audit-logs.html', 'scroll-text', 'Nhật ký'],
+  ['Sao lưu, khôi phục', '/admin/backups.html', 'database-backup', 'Sao lưu'],
+  ['Cấu hình', '/admin/configs.html', 'settings', 'Cấu hình'],
+];
+
 // Menu của trang công khai (SRS Bảng 2.1). Đã đăng nhập thì trang chủ không còn phần giới thiệu để nhảy tới
 const guestMenuItems = [
   ['Trang chủ', '/index.html'],
@@ -172,11 +181,14 @@ export function renderLayout({ user, membership } = {}) {
     return;
   }
 
+  const isAdmin = user?.roles?.includes('SYSTEM_ADMIN') ?? false;
+
   // Header
   const header = document.createElement('header');
   header.className = 'app-header';
 
-  const logo = createLink('Cây gia phả', '/dashboard.html', 'network', 'app-logo');
+  const homePath = isAdmin ? adminMenuItems[0][1] : '/dashboard.html';
+  const logo = createLink('Cây gia phả', homePath, 'network', 'app-logo');
 
   const actions = document.createElement('div');
   actions.className = 'header-actions';
@@ -205,13 +217,13 @@ export function renderLayout({ user, membership } = {}) {
 
   const title = document.createElement('p');
   title.className = 'sidebar-title';
-  title.textContent = membership?.familyName || 'Dòng họ';
+  title.textContent = isAdmin ? 'Quản trị hệ thống' : membership?.familyName || 'Dòng họ';
 
   const nav = document.createElement('nav');
   nav.className = 'sidebar-nav';
-  nav.setAttribute('aria-label', 'Menu dòng họ');
+  nav.setAttribute('aria-label', isAdmin ? 'Menu quản trị' : 'Menu dòng họ');
 
-  const items = [...menuItems];
+  const items = isAdmin ? [...adminMenuItems] : [...menuItems];
 
   // Chỉ trưởng họ hoặc trưởng chi thấy menu quản lý
   if (membership?.familyHead || membership?.role === 'BRANCH_ADMIN') {
@@ -253,10 +265,13 @@ export function renderLayout({ user, membership } = {}) {
   mobileNav.className = 'mobile-nav';
   mobileNav.setAttribute('aria-label', 'Điều hướng điện thoại');
 
-  for (const index of [0, 1, 2, 8]) {
-    const [label, href, icon] = menuItems[index];
+  const mobileItems = isAdmin
+    ? adminMenuItems.map(([, href, icon, shortLabel]) => [shortLabel, href, icon])
+    : [0, 1, 2, 8].map((index) => menuItems[index]);
 
-    const link = createLink(index === 2 ? 'Xưng hô' : label, href, icon, 'sidebar-link');
+  for (const [label, href, icon] of mobileItems) {
+    const shortLabel = label === 'Tra cứu xưng hô' ? 'Xưng hô' : label;
+    const link = createLink(shortLabel, href, icon, 'sidebar-link');
 
     if (location.pathname === href) {
       link.classList.add('active');
@@ -278,7 +293,8 @@ export function renderLayout({ user, membership } = {}) {
     }
   });
 
-  mobileNav.append(more);
+  // Menu quản trị đã đủ năm mục trên thanh đáy
+  if (!isAdmin) mobileNav.append(more);
   layout.after(mobileNav);
   document.body.classList.add('has-mobile-nav');
 

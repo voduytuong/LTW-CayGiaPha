@@ -14,6 +14,7 @@ import com.giapha.modules.auth.entity.RefreshToken;
 import com.giapha.modules.auth.entity.RoleName;
 import com.giapha.modules.auth.entity.User;
 import com.giapha.modules.auth.repository.RefreshTokenRepository;
+import com.giapha.modules.auth.repository.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;
@@ -38,7 +39,8 @@ class TokenServiceTest {
     private final ConfigQuery config = mock(ConfigQuery.class);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final JwtService jwtService = new JwtService(new JwtProperties("khoa-chi-dung-trong-kiem-thu".repeat(2)), clock);
-    private final TokenService service = new TokenService(repository, jwtService, config, clock);
+    private final TokenService service = new TokenService(repository, mock(UserRepository.class), jwtService,
+            config, clock);
     private final AtomicReference<RefreshToken> saved = new AtomicReference<>();
     private final User user = new User("an@example.com", "$2a$10$bam", "Nguyễn Văn An", null, LocalDate.of(1995, 8, 20));
 

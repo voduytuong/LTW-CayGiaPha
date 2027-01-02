@@ -1,6 +1,5 @@
 package com.giapha.modules.genealogy.service;
 
-import java.util.Optional;
 import com.giapha.common.audit.AuditAction;
 import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
@@ -15,13 +14,17 @@ import com.giapha.modules.genealogy.entity.Branch;
 import com.giapha.modules.genealogy.repository.BranchRepository;
 import com.giapha.modules.genealogy.repository.FamilyRepository;
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -145,6 +148,13 @@ public class BranchService implements BranchQuery {
             }
         }
         return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getNames(Collection<UUID> branchIds) {
+        return branchRepository.findByIdInAndDeletedAtIsNull(Set.copyOf(branchIds)).stream()
+                .collect(Collectors.toMap(Branch::getId, Branch::getName));
     }
 
     private BranchResponse toResponse(Branch b) {

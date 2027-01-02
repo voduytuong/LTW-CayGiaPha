@@ -160,12 +160,26 @@ class PermissionMatrixIntegrationTest {
 
     @Test
     void systemAdminReadsAndChangesEveryFamily() throws Exception {
-        String admin = token(insertUser(), "SYSTEM_ADMIN");
+        String admin = token(insertAdmin(), "SYSTEM_ADMIN");
 
         for (UUID family : List.of(familyA, familyB)) {
             read(family, admin).andExpect(status().isOk());
             rename(family, admin).andExpect(status().isOk());
         }
+    }
+
+    /** Vai trò đọc từ cơ sở dữ liệu ở mỗi yêu cầu, không theo token đã cấp: cấp hay thu quyền đều có hiệu lực ngay. */
+    @Test
+    void systemRoleFollowsTheDatabaseNotTheToken() throws Exception {
+        UUID admin = insertAdmin();
+        String issuedBeforeGrant = token(admin, "MEMBER");
+        String issuedBeforeRevoke = token(admin, "SYSTEM_ADMIN");
+        read(familyA, issuedBeforeGrant).andExpect(status().isOk());
+
+        jdbc.update("UPDATE user_role SET deleted_at = UTC_TIMESTAMP() WHERE user_id = ?", admin.toString());
+
+        read(familyA, issuedBeforeRevoke).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("PERM_002"));
     }
 
     // ---------- Hàm hỗ trợ ----------
@@ -215,6 +229,14 @@ class PermissionMatrixIntegrationTest {
                         + " updated_at) VALUES (?, ?, 'x', 'Người thử', 'nguoi thu', '1990-01-01', UTC_TIMESTAMP(),"
                         + " UTC_TIMESTAMP())",
                 id.toString(), id + "@permission-test.example.com");
+        return id;
+    }
+
+    private UUID insertAdmin() {
+        UUID id = insertUser();
+        jdbc.update("INSERT INTO user_role (id, user_id, role_id, created_at, updated_at)"
+                + " SELECT UUID(), ?, id, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM role WHERE code = 'SYSTEM_ADMIN'",
+                id.toString());
         return id;
     }
 

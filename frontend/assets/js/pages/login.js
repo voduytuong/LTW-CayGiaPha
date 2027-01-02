@@ -2,25 +2,26 @@ import { isLoggedIn, login } from '../core/auth.js';
 import { openFirstPage } from '../core/guard.js';
 import { renderPublicLayout } from '../core/layout.js';
 import { showToast } from '../core/ui.js';
-import { findBasicErrors, setUpAuthForm } from './auth-form.js';
+import { findBasicErrors, setUpAuthForm, takeLoginNotice } from './auth-form.js';
 
 const LOCKED = 'Tài khoản đã bị khóa. Hãy liên hệ Trưởng họ hoặc Quản trị viên.';
 const REASONS = {
   expired: 'Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.',
   locked: LOCKED,
 };
-const DEFAULT_WAIT_SECONDS = 60;
 
 renderPublicLayout();
 
 const form = document.querySelector('#login-form');
-const { button, showAlert, showErrors, setBusy } = setUpAuthForm(form);
+const { button, showAlert, showErrors, setBusy, waitBeforeRetry } = setUpAuthForm(form);
 
 if (isLoggedIn()) {
   openFirstPage();
 } else {
   showAlert(REASONS[new URLSearchParams(location.search).get('reason')] ?? '');
-  welcomeNewAccount();
+  welcome();
+  // Nút bị khóa sẵn trong HTML: bấm trước khi tệp này tải xong thì trình duyệt tự gửi biểu mẫu tới Nginx.
+  button.disabled = false;
 }
 
 form.addEventListener('submit', async (event) => {
@@ -53,37 +54,20 @@ function showLoginError(error) {
       showAlert(LOCKED);
       break;
     case 'RATE_001':
-      waitBeforeRetry(error.retryAfterSeconds ?? DEFAULT_WAIT_SECONDS);
+      waitBeforeRetry(error.retryAfterSeconds);
       break;
     default:
       showAlert(error.message);
   }
 }
 
-/** Khóa nút và đếm ngược. Tính theo giờ kết thúc vì thẻ chạy nền bị trình duyệt làm chậm bộ đếm. */
-function waitBeforeRetry(seconds) {
-  const end = Date.now() + seconds * 1000;
-  showAlert(`Bạn thử quá nhiều lần. Thử lại sau ${seconds} giây.`);
-  const tick = () => {
-    const left = Math.ceil((end - Date.now()) / 1000);
-    setBusy(left > 0 ? `Đăng nhập (${left})` : '');
-    if (left > 0) {
-      setTimeout(tick, 1000);
-    } else {
-      showAlert('');
-    }
-  };
-  tick();
-}
-
-/** Vừa đăng ký xong: điền sẵn email. Email đi qua sessionStorage, không nằm trên địa chỉ trang. */
-function welcomeNewAccount() {
-  const email = sessionStorage.getItem('giapha.newEmail');
-  if (!email) {
+/** Vừa đăng ký, đổi hoặc đặt lại mật khẩu xong: điền sẵn email và báo kết quả. */
+function welcome() {
+  const arrival = takeLoginNotice();
+  if (!arrival) {
     return;
   }
-  sessionStorage.removeItem('giapha.newEmail');
-  form.email.value = email;
+  form.email.value = arrival.email;
   form.password.focus();
-  showToast('Đã tạo tài khoản. Mời bạn đăng nhập.');
+  showToast(arrival.notice);
 }

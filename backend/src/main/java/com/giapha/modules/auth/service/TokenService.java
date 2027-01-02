@@ -10,6 +10,7 @@ import com.giapha.modules.auth.entity.RefreshToken;
 import com.giapha.modules.auth.entity.RoleName;
 import com.giapha.modules.auth.entity.User;
 import com.giapha.modules.auth.repository.RefreshTokenRepository;
+import com.giapha.modules.auth.repository.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -32,14 +33,16 @@ public class TokenService {
     private static final int REFRESH_TOKEN_BYTES = 32;
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final UserRepository userRepository;
     private final JwtService jwtService;
     private final ConfigQuery configQuery;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public TokenService(RefreshTokenRepository refreshTokenRepository, JwtService jwtService,
-                        ConfigQuery configQuery, Clock clock) {
+    public TokenService(RefreshTokenRepository refreshTokenRepository, UserRepository userRepository,
+                        JwtService jwtService, ConfigQuery configQuery, Clock clock) {
         this.refreshTokenRepository = refreshTokenRepository;
+        this.userRepository = userRepository;
         this.jwtService = jwtService;
         this.configQuery = configQuery;
         this.clock = clock;
@@ -71,6 +74,7 @@ public class TokenService {
         Instant now = clock.instant();
         return refreshTokenRepository.findByTokenHash(sha256(refreshToken))
                 .filter(session -> session.isUsable(now))
+                .filter(session -> userRepository.holdActiveById(session.getUserId()).isPresent())
                 .filter(session -> refreshTokenRepository.revokeIfActive(session.getId(), now) == 1)
                 .map(RefreshToken::getUserId)
                 .orElseThrow(() -> new ApiException(ErrorCode.AUTH_002));
@@ -80,6 +84,15 @@ public class TokenService {
     @Transactional
     public void revoke(UUID sessionId) {
         refreshTokenRepository.revokeIfActive(sessionId, clock.instant());
+    }
+
+    /**
+     * Kết thúc mọi phiên của tài khoản, dùng khi khóa tài khoản hoặc đổi mật khẩu. Nơi gọi phải sửa dòng tài khoản
+     * trước, để phiên đang được làm mới cùng lúc cũng bị thu hồi.
+     */
+    @Transactional
+    public void revokeAll(UUID userId) {
+        refreshTokenRepository.revokeAllOfUser(userId, clock.instant());
     }
 
     private String newRefreshToken() {

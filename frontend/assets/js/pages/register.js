@@ -3,8 +3,10 @@ import { isLoggedIn } from '../core/auth.js';
 import { openFirstPage } from '../core/guard.js';
 import { renderPublicLayout } from '../core/layout.js';
 import {
+  addDateSlashes,
   findBasicErrors,
   isOldEnough,
+  openLoginPage,
   parseDate,
   passwordError,
   setUpAuthForm,
@@ -49,8 +51,7 @@ form.addEventListener('submit', async (event) => {
       dateOfBirth: parseDate(form.dateOfBirth.value),
       phone: form.phone.value,
     });
-    sessionStorage.setItem('giapha.newEmail', user.email);
-    location.replace(withReturnPath('/login.html'));
+    openLoginPage(user.email, 'Đã tạo tài khoản. Mời bạn đăng nhập.');
   } catch (error) {
     setBusy('');
     terms.disabled = false;
@@ -101,14 +102,4 @@ function link(text, href) {
   element.textContent = text;
   element.href = href;
   return element;
-}
-
-/** Tự thêm dấu / khi gõ, vì bàn phím số trên điện thoại không có dấu này. */
-function addDateSlashes(event) {
-  const input = event.target;
-  if (event.inputType !== 'insertText' || input.selectionEnd !== input.value.length) {
-    return;
-  }
-  const text = input.value.replace(/\/{2,}/g, '/');
-  input.value = /^\d{2}$|^\d{1,2}\/\d{2}$/.test(text) ? `${text}/` : text;
 }
