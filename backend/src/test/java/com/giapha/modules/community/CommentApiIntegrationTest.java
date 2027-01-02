@@ -1,6 +1,7 @@
 package com.giapha.modules.community;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -56,7 +57,7 @@ class CommentApiIntegrationTest {
                         .content(objectMapper.writeValueAsString(Map.of("content", "Ảnh đẹp quá!"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.parentCommentId").doesNotExist())
+                .andExpect(jsonPath("$.data.parentCommentId").value(nullValue()))
                 .andExpect(jsonPath("$.data.authorName").value("Nguyễn Thành Viên"))
                 .andReturn();
         String rootCommentId = extractId(rootRes);

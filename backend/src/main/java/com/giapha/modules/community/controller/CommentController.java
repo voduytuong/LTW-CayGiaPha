@@ -2,6 +2,7 @@ package com.giapha.modules.community.controller;
 
 import com.giapha.common.web.ApiResponse;
 import com.giapha.common.web.PageRequests;
+import com.giapha.common.web.PageResponse;
 import com.giapha.modules.community.dto.CommentRequest;
 import com.giapha.modules.community.dto.CommentResponse;
 import com.giapha.modules.community.service.CommentService;
@@ -36,12 +37,12 @@ public class CommentController {
     }
 
     @GetMapping("/posts/{id}/comments")
-    public ApiResponse<?> listComments(
+    public PageResponse<CommentResponse> listComments(
             @PathVariable UUID id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         PageRequests.of(page, size, "createdAt,asc", SORT_COLUMNS);
-        return ApiResponse.page(commentService.list(id, page, size));
+        return PageResponse.of(commentService.list(id, page, size));
     }
 
     @PostMapping("/posts/{id}/comments")
