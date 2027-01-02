@@ -3338,6 +3338,8 @@ components:
           type: string
         graduationYear:
           type: integer
+          minimum: 1
+          maximum: 32767
       description: Thành viên xem người khác đã đủ 16 tuổi, còn sống. ID kỹ thuật để mở hồ sơ.
     PublicProfile:
       anyOf:
@@ -3411,6 +3413,8 @@ components:
           maxLength: 100
         graduationYear:
           type: integer
+          minimum: 1
+          maximum: 32767
       required:
       - school
     EducationProfileResponse:
