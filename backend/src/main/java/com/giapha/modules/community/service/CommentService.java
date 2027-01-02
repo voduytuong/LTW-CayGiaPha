@@ -118,8 +118,8 @@ public class CommentService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
         guard.requireMember(comment.getFamilyId());
 
+        Post post = postRepository.findActiveForUpdate(comment.getPostId()).orElse(null);
         if (!comment.getAuthorId().equals(caller.userId())) {
-            Post post = postRepository.findByIdAndDeletedAtIsNull(comment.getPostId()).orElse(null);
             UUID scopeBranchId = post != null ? post.getBranchId() : null;
             guard.requireManager(comment.getFamilyId(), scopeBranchId);
         }

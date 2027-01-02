@@ -486,7 +486,9 @@ function createCommentsSection(post, toggleBtn) {
     }
 
     const canDelete =
-      comment.authorId === state.user?.id || state.canPostNews || state.canDeleteAnyPost;
+      comment.authorId === state.user?.id ||
+      state.canDeleteAnyPost ||
+      (state.canPostNews && Boolean(post.branchId) && post.branchId === state.membership?.branchId);
     if (canDelete) {
       const delBtn = document.createElement('button');
       delBtn.type = 'button';

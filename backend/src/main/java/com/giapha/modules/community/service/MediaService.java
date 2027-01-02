@@ -161,6 +161,7 @@ public class MediaService implements MediaQuery, MediaCommand {
             return;
         }
 
+        AuthenticatedUser caller = CurrentUser.find().orElse(null);
         Map<UUID, Media> found = new HashMap<>();
         for (Media media : mediaRepository.findActiveForUpdate(uniqueIds)) {
             found.put(media.getId(), media);
@@ -171,6 +172,12 @@ public class MediaService implements MediaQuery, MediaCommand {
                 throw new ApiException(ErrorCode.NOT_FOUND_001);
             }
             if (!familyId.equals(media.getFamilyId())) {
+                throw new ApiException(ErrorCode.PERM_001);
+            }
+            if (caller != null && !caller.isSystemAdmin()
+                    && media.getOwnerId() == null
+                    && media.getCreatedBy() != null
+                    && !caller.userId().equals(media.getCreatedBy())) {
                 throw new ApiException(ErrorCode.PERM_001);
             }
             if (!normalizedOwnerType.equals(media.getOwnerType())) {
