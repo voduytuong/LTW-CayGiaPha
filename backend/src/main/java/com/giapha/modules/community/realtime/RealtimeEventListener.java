@@ -1,5 +1,8 @@
 package com.giapha.modules.community.realtime;
 
+import com.giapha.common.exception.ApiException;
+import com.giapha.modules.auth.api.UserQuery;
+import com.giapha.modules.auth.entity.UserStatus;
 import com.giapha.modules.community.repository.NotificationRepository;
 import java.util.Map;
 import java.util.UUID;
@@ -11,7 +14,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * Chỉ đẩy sự kiện SSE sau khi giao dịch CSDL đã xác nhận ({@link TransactionPhase#AFTER_COMMIT}).
- * Nếu giao dịch nghiệp vụ bị hoàn tác thì không có thông báo nào được gửi ra trình duyệt.
+ * Nếu tài khoản người nhận đã bị khóa thì đóng ngay kết nối SSE đang mở và không đẩy dữ liệu (NFR-23).
  */
 @Component
 public class RealtimeEventListener {
@@ -20,16 +23,19 @@ public class RealtimeEventListener {
 
     private final SseEmitterRegistry registry;
     private final NotificationRepository notificationRepository;
+    private final UserQuery userQuery;
 
-    public RealtimeEventListener(SseEmitterRegistry registry, NotificationRepository notificationRepository) {
+    public RealtimeEventListener(SseEmitterRegistry registry, NotificationRepository notificationRepository,
+                                 UserQuery userQuery) {
         this.registry = registry;
         this.notificationRepository = notificationRepository;
+        this.userQuery = userQuery;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onNotificationCreated(RealtimeEvent.NotificationCreated event) {
         UUID userId = event.recipientUserId();
-        if (registry.activeConnectionCount(userId) == 0) {
+        if (!canDeliverTo(userId)) {
             return;
         }
         try {
@@ -43,7 +49,7 @@ public class RealtimeEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onUnreadCountChanged(RealtimeEvent.UnreadCountChanged event) {
         UUID userId = event.recipientUserId();
-        if (registry.activeConnectionCount(userId) == 0) {
+        if (!canDeliverTo(userId)) {
             return;
         }
         try {
@@ -56,7 +62,7 @@ public class RealtimeEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onMembershipChanged(RealtimeEvent.MembershipChanged event) {
         UUID userId = event.recipientUserId();
-        if (registry.activeConnectionCount(userId) == 0) {
+        if (!canDeliverTo(userId)) {
             return;
         }
         registry.sendToUser(userId, "membership-changed", null, event.payload());
@@ -65,7 +71,7 @@ public class RealtimeEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onPendingCountChanged(RealtimeEvent.PendingCountChanged event) {
         UUID userId = event.recipientUserId();
-        if (registry.activeConnectionCount(userId) == 0) {
+        if (!canDeliverTo(userId)) {
             return;
         }
         registry.sendToUser(
@@ -73,6 +79,22 @@ public class RealtimeEventListener {
                 "pending-count",
                 null,
                 Map.of("joinRequestCount", event.joinRequestCount(), "deathReportCount", event.deathReportCount()));
+    }
+
+    private boolean canDeliverTo(UUID userId) {
+        if (registry.activeConnectionCount(userId) == 0) {
+            return false;
+        }
+        try {
+            if (userQuery.getStatus(userId) != UserStatus.ACTIVE) {
+                registry.disconnectUser(userId);
+                return false;
+            }
+            return true;
+        } catch (ApiException ex) {
+            registry.disconnectUser(userId);
+            return false;
+        }
     }
 
     private void pushUnreadCount(UUID userId) {

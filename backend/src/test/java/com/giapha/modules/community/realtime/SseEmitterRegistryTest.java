@@ -52,4 +52,18 @@ class SseEmitterRegistryTest {
         registry.remove(userB, emitterB);
         assertThat(registry.activeConnectionCount()).isZero();
     }
+
+    @Test
+    void register_capsConnectionsPerUser() {
+        SseEmitterRegistry registry = new SseEmitterRegistry();
+        UUID userId = UUID.randomUUID();
+
+        for (int i = 0; i < SseEmitterRegistry.MAX_CONNECTIONS_PER_USER + 5; i++) {
+            registry.register(userId, 60_000L);
+        }
+
+        assertThat(registry.activeConnectionCount(userId)).isEqualTo(SseEmitterRegistry.MAX_CONNECTIONS_PER_USER);
+        registry.disconnectUser(userId);
+        assertThat(registry.activeConnectionCount()).isZero();
+    }
 }
