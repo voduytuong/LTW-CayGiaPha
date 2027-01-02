@@ -2,6 +2,7 @@ package com.giapha.modules.genealogy.entity;
 
 import com.giapha.common.audit.BaseEntity;
 import com.giapha.common.util.TextNormalizer;
+import com.giapha.modules.genealogy.dto.MarkDeathRequest.Anniversary;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -91,4 +92,25 @@ public class Person extends BaseEntity {
     public boolean isHoldAnniversary() { return holdAnniversary; }
     public UUID getAvatarMediaId() { return avatarMediaId; }
     public String getNote() { return note; }
+
+    public void markDeceased(LocalDate date, LocalTime time, String place, Anniversary anniversary) {
+        this.deceased = true;
+        this.deathDate = date;
+        this.deathTime = time;
+        this.burialPlace = place;
+        this.deathLunarDay = anniversary == null ? null : anniversary.deathLunarDay().byteValue();
+        this.deathLunarMonth = anniversary == null ? null : anniversary.deathLunarMonth().byteValue();
+        this.deathLunarLeap = anniversary != null && anniversary.deathLunarLeap();
+    }
+
+    public void clearDeathMark() {
+        this.deceased = false;
+        this.deathDate = null;
+        this.deathTime = null;
+        this.burialPlace = null;
+        this.deathLunarDay = null;
+        this.deathLunarMonth = null;
+        this.deathLunarLeap = false;
+        this.holdAnniversary = false;
+    }
 }
