@@ -6,6 +6,7 @@
 
 import { api } from '../core/api.js';
 import { initMemberLayout, updateUnreadCount } from '../core/layout.js';
+import { onRealtimeEvent } from '../core/realtime.js';
 import { showToast } from '../core/ui.js';
 
 const PAGE_SIZE = 20;
@@ -347,6 +348,15 @@ function bindEvents() {
       });
       loadNotifications();
     });
+  });
+  onRealtimeEvent('notification', () => {
+    if (state.page === 0) {
+      loadNotifications();
+    }
+  });
+
+  onRealtimeEvent('unread-count', ({ unreadCount }) => {
+    updateUnreadIndicators(unreadCount);
   });
 }
 

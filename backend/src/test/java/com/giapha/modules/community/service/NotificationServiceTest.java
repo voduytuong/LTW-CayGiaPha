@@ -29,6 +29,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -44,7 +45,8 @@ class NotificationServiceTest {
 
     private final NotificationRepository repository = mock(NotificationRepository.class);
     private final Clock clock = Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
-    private final NotificationService service = new NotificationService(repository, clock);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
+    private final NotificationService service = new NotificationService(repository, clock, eventPublisher);
 
     private final UUID userId = UUID.randomUUID();
     private final UUID familyId = UUID.randomUUID();
