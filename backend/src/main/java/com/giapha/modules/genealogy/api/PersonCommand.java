@@ -15,6 +15,10 @@ public interface PersonCommand {
     /** Thay thông tin thông thường, không thay tình trạng mất hay tài khoản. */
     void updatePerson(UUID familyId, UUID personId, Profile profile);
 
+    void linkAccount(UUID familyId, UUID personId, UUID userId, String reason);
+
+    void unlinkAccount(UUID familyId, UUID personId, UUID userId);
+
     /** Dùng ngày dương đã quy đổi hoặc năm sinh. branchId null là chủ động không gán chi. */
     record Profile(String fullName, String gender, LocalDate birthDate, Integer birthYear,
                    String birthplace, String currentProvince, String currentAddress,

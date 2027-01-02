@@ -68,6 +68,14 @@ public class Person extends BaseEntity {
         this.note = note;
     }
 
+    public void linkAccount(UUID userId) {
+        this.userId = userId;
+    }
+
+    public void unlinkAccount() {
+        this.userId = null;
+    }
+
     public UUID getFamilyId() { return familyId; }
     public UUID getBranchId() { return branchId; }
     public UUID getUserId() { return userId; }
