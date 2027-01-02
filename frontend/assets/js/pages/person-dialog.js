@@ -32,6 +32,7 @@ export function mountDialog() {
           <label>Tỉnh/thành đang ở<input name="currentProvince" maxlength="100"></label>
           <label class="wide">Địa chỉ hiện tại<input name="currentAddress" maxlength="255"></label>
           <label class="wide">Ảnh đại diện<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="wide" data-remove-avatar hidden><input type="checkbox" name="removeAvatar"> Bỏ ảnh đại diện hiện tại</label>
           <label class="wide">Ghi chú<textarea name="note" maxlength="2000" rows="2"></textarea></label>
         </div>
         <p role="alert" class="form-error" hidden></p>

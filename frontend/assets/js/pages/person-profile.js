@@ -4,6 +4,8 @@ import { genderNames, initials, element, reportError } from './person-common.js'
 const $ = (id) => document.getElementById(id);
 const edit = document.querySelector('[data-edit="personal"]');
 const remove = $('remove');
+const profileEdits = document.querySelectorAll('[data-edit-profile]');
+const relationshipActions = $('relationship-actions');
 let photoUrl;
 function releasePhoto() {
   if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -107,6 +109,7 @@ export function render(p, ctx, media) {
     ['Bằng cấp', p.degree],
     ['Năm tốt nghiệp', p.graduationYear],
   ]);
+  const managed = !!p.id && typeof p.isDeceased === 'boolean' && ctx.manages(p.branchId);
   const list = $('relatives');
   list.replaceChildren();
   for (const rel of p.relationships || []) {
@@ -121,13 +124,46 @@ export function render(p, ctx, media) {
           { MARRIED: 'Kết hôn', WIDOWED: 'Góa', DIVORCED: 'Ly hôn' }[rel.marriageStatus],
         ),
       );
+    if (managed) {
+      if (rel.marriageId) {
+        if (rel.marriageStatus === 'MARRIED') {
+          const divorce = element('button', 'Ghi ly hôn', 'link');
+          divorce.type = 'button';
+          divorce.dataset.divorce = rel.marriageId;
+          li.append(divorce);
+        }
+        const unlink = element('button', 'Gỡ liên kết', 'link');
+        unlink.type = 'button';
+        unlink.dataset.unlinkMarriage = rel.marriageId;
+        li.append(unlink);
+      } else if (rel.relationship?.startsWith('Cha') || rel.relationship?.startsWith('Mẹ')) {
+        const unlink = element('button', 'Gỡ liên kết', 'link');
+        unlink.type = 'button';
+        unlink.dataset.unlinkParent = rel.personId;
+        unlink.dataset.parentSide = 'child';
+        li.append(unlink);
+      } else if (rel.relationship?.startsWith('Con')) {
+        const unlink = element('button', 'Gỡ liên kết', 'link');
+        unlink.type = 'button';
+        unlink.dataset.unlinkParent = rel.personId;
+        unlink.dataset.parentSide = 'parent';
+        li.append(unlink);
+      }
+    }
     list.append(li);
   }
   if (!list.children.length) list.append(element('li', 'Chưa có quan hệ hiển thị.'));
-  const managed = !!p.id && typeof p.isDeceased === 'boolean' && ctx.manages(p.branchId);
-  edit.hidden = !(ctx.owns(p) || (managed && !p.email));
+  const canEdit = ctx.owns(p) || (managed && !p.email);
+  edit.hidden = !canEdit;
+  profileEdits.forEach((button) => {
+    button.hidden = !canEdit;
+  });
   remove.hidden = !managed;
   remove.disabled = !!p.relationships?.length;
   $('blocked').hidden = !managed || !remove.disabled;
+  relationshipActions.hidden = !managed;
+  document.querySelector('[data-add-marriage]').hidden = p.isDeceased === true;
+  $('mark-death').hidden = !managed || p.isDeceased !== false;
+  $('clear-death').hidden = !managed || p.isDeceased !== true;
   $('profile').hidden = false;
 }

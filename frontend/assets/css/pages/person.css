@@ -364,3 +364,10 @@
 .person #personal dd {
   white-space: pre-wrap;
 }
+.person dialog h2 {
+  margin-bottom: 16px;
+}
+.person dialog [role='alert'] {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}

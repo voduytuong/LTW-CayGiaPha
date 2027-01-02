@@ -47,7 +47,9 @@ function bodyFor(f, profile) {
       year: f.year.valueAsNumber,
       leap: f.leap.checked,
     };
-  if (profile?.avatarMediaId) payload.avatarMediaId = profile.avatarMediaId;
+  if (profile?.avatarMediaId) {
+    payload.avatarMediaId = f.removeAvatar.checked ? null : profile.avatarMediaId;
+  }
   return payload;
 }
 
@@ -71,6 +73,7 @@ export function editor(ctx, onSaved) {
   form.addEventListener('input', (event) => {
     event.target.setCustomValidity('');
     if (event.target === f.avatar) upload = null;
+    if (event.target === f.avatar && f.avatar.files.length) f.removeAvatar.checked = false;
   });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -131,6 +134,9 @@ export function editor(ctx, onSaved) {
     dialog.querySelector('h2').textContent = person ? 'Sửa hồ sơ' : 'Thêm thành viên';
     f.life.value = person?.isDeceased ? 'deceased' : 'alive';
     f.life.disabled = !!person;
+    const removeAvatar = form.querySelector('[data-remove-avatar]');
+    removeAvatar.hidden = !person?.avatarMediaId;
+    f.removeAvatar.checked = false;
     f.calendar.value = person && !person.birthDate && person.birthYear ? 'year' : 'solar';
     for (const k of [
       'fullName',
