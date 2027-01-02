@@ -7,6 +7,7 @@ import com.giapha.modules.genealogy.dto.PersonRequest;
 import com.giapha.modules.genealogy.dto.PersonUpdateRequest;
 import com.giapha.modules.genealogy.dto.PersonResponse;
 import com.giapha.modules.genealogy.service.PersonService;
+import com.giapha.modules.genealogy.service.DeathService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -16,9 +17,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1")
 public class PersonController {
     private final PersonService service;
+    private final DeathService deaths;
 
-    public PersonController(PersonService service) {
+    public PersonController(PersonService service, DeathService deaths) {
         this.service = service;
+        this.deaths = deaths;
     }
 
     @GetMapping("/families/{id}/persons")
@@ -44,6 +47,10 @@ public class PersonController {
 
     @PutMapping("/persons/{id}")
     public ApiResponse<PersonResponse> updatePerson(@PathVariable UUID id, @Valid @RequestBody PersonUpdateRequest request) {
+        if (request.isClearDeathRequest()) {
+            deaths.clearMistakenDeath(id);
+            return ApiResponse.ok(service.read(id));
+        }
         return ApiResponse.ok(service.update(id, request));
     }
 
