@@ -6,6 +6,8 @@ import com.giapha.common.exception.ApiException;
 import com.giapha.common.exception.ErrorCode;
 import com.giapha.common.security.CurrentUser;
 import com.giapha.common.security.PermissionGuard;
+import com.giapha.modules.auth.api.MembershipQuery;
+import com.giapha.modules.auth.api.UserCommand;
 import com.giapha.modules.community.api.MediaQuery;
 import com.giapha.modules.genealogy.api.BranchQuery;
 import com.giapha.modules.genealogy.api.PersonCommand;
@@ -49,12 +51,14 @@ public class PersonService implements PersonCommand {
     private final PersonDates dates;
     private final Clock clock;
     private final MediaQuery media;
+    private final MembershipQuery memberships;
+    private final UserCommand users;
 
     public PersonService(Validator validator, PersonRepository people, FamilyRepository families, PersonRelations relations,
                          BranchQuery branches, BranchRepository branchRepository,
                          PermissionGuard guard, AuditLogger audit,
                          PersonPrivacyPolicy privacy, PersonAccess access, PersonDates dates, Clock clock,
-                         MediaQuery media) {
+                         MediaQuery media, MembershipQuery memberships, UserCommand users) {
         this.people = people;
         this.validator = validator;
         this.families = families;
@@ -68,6 +72,8 @@ public class PersonService implements PersonCommand {
         this.dates = dates;
         this.media = media;
         this.clock = clock.withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
+        this.memberships = memberships;
+        this.users = users;
     }
 
     public Page<PersonResponse> list(UUID family, PersonFilter filter) {
@@ -120,6 +126,52 @@ public class PersonService implements PersonCommand {
         Person p = lockAndFind(personId);
         if (!p.getFamilyId().equals(familyId)) throw new ApiException(ErrorCode.PERM_001);
         updateFields(p, checked(profile, null));
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void linkAccount(UUID familyId, UUID personId, UUID userId, String reason) {
+        Person p = lockAndFind(personId);
+        if (!p.getFamilyId().equals(familyId)) throw new ApiException(ErrorCode.PERM_001);
+        guard.requireManager(familyId, p.getBranchId());
+        var membership = memberships.getMembership(userId);
+        if (membership == null || !familyId.equals(membership.familyId())) {
+            throw new ApiException(ErrorCode.PERM_001);
+        }
+        if (PersonAccess.isChild(p.getBirthDate(), p.getBirthYear(), today())) {
+            throw ApiException.invalidField("personId", "Hồ sơ phải đủ 16 tuổi mới được gắn tài khoản");
+        }
+        if (people.findByUserIdAndDeletedAtIsNull(userId).filter(linked -> !linked.getId().equals(personId)).isPresent()) {
+            throw new ApiException(ErrorCode.CONFLICT_001, "Tài khoản đã được gắn với hồ sơ khác.");
+        }
+        if (userId.equals(p.getUserId())) {
+            throw new ApiException(ErrorCode.CONFLICT_001, "Tài khoản đã được gắn với hồ sơ này.");
+        }
+        if (p.getUserId() != null) {
+            if (reason == null || reason.isBlank() || reason.strip().length() > 255) {
+                throw ApiException.invalidField("reason", "Cần nhập lý do thay tài khoản, tối đa 255 ký tự.");
+            }
+            users.lock(p.getUserId(), reason.strip());
+        }
+        p.linkAccount(userId);
+        people.saveAndFlush(p);
+        audit.log(AuditAction.PERSON_UPDATED, "PERSON", p.getId(), familyId,
+                java.util.Map.of("accountChanged", true));
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void unlinkAccount(UUID familyId, UUID personId, UUID userId) {
+        Person p = lockAndFind(personId);
+        if (!p.getFamilyId().equals(familyId)) throw new ApiException(ErrorCode.PERM_001);
+        guard.requireManager(familyId, p.getBranchId());
+        if (!userId.equals(p.getUserId())) {
+            throw new ApiException(ErrorCode.CONFLICT_001, "Tài khoản không còn được gắn với hồ sơ này.");
+        }
+        p.unlinkAccount();
+        people.saveAndFlush(p);
+        audit.log(AuditAction.PERSON_UPDATED, "PERSON", p.getId(), familyId,
+                java.util.Map.of("accountUnlinked", true));
     }
 
     private PersonRequest checked(Profile profile, Boolean deceased) {

@@ -6,10 +6,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -44,6 +46,173 @@ public class PersonRelations {
                     and ((a.id = ? and (b.birth_date <= ? or coalesce(year(b.birth_date), b.birth_year) < ?))
                       or (b.id = ? and (a.birth_date >= ? or coalesce(year(a.birth_date), a.birth_year) > ?))))
                 """, Boolean.class, family.toString(), family.toString(), id, date, birthYear, id, date, birthYear));
+    }
+
+    public boolean hasPair(UUID family, UUID parentId, UUID childId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists(
+                  select 1 from parent_child r
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where r.parent_id=? and r.child_id=? and r.deleted_at is null
+                    and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                )
+                """, Boolean.class, parentId.toString(), childId.toString(),
+                family.toString(), family.toString()));
+    }
+
+    public boolean hasBiologicalRole(UUID family, UUID childId, String role) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists(
+                  select 1 from parent_child r
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where r.child_id=? and r.kind='BIOLOGICAL' and r.parent_role=?
+                    and r.deleted_at is null and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                )
+                """, Boolean.class, childId.toString(), role, family.toString(), family.toString()));
+    }
+
+    /** Finds whether the proposed parent is already below the proposed child. */
+    public boolean createsCycle(UUID family, UUID parentId, UUID childId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                with recursive descendants(id, depth, path) as (
+                  select r.child_id, 1, cast(concat(',', r.parent_id, ',', r.child_id, ',') as char(4000))
+                  from parent_child r
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where r.parent_id=? and r.deleted_at is null
+                    and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                  union all
+                  select r.child_id, d.depth + 1, concat(d.path, r.child_id, ',')
+                  from descendants d
+                  join parent_child r on r.parent_id=d.id and r.deleted_at is null
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where d.depth < 30 and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                    and locate(concat(',', r.child_id, ','), d.path)=0
+                )
+                select exists(select 1 from descendants where id=?)
+                """, Boolean.class, childId.toString(), family.toString(), family.toString(),
+                family.toString(), family.toString(), parentId.toString()));
+    }
+
+    public boolean hasCurrentMarriage(UUID family, UUID personId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists(
+                  select 1 from marriage m
+                  join person a on a.id=m.person1_id
+                  join person b on b.id=m.person2_id
+                  where m.status='MARRIED' and m.deleted_at is null
+                    and a.deleted_at is null and b.deleted_at is null
+                    and a.family_id=? and b.family_id=?
+                    and (m.person1_id=? or m.person2_id=?)
+                )
+                """, Boolean.class, family.toString(), family.toString(), personId.toString(), personId.toString()));
+    }
+
+    public UUID preferredParentBranch(UUID family, UUID childId) {
+        return jdbc.query("""
+                select p.branch_id
+                from parent_child r
+                join person p on p.id=r.parent_id
+                join person c on c.id=r.child_id
+                where r.child_id=? and r.deleted_at is null
+                  and p.deleted_at is null and c.deleted_at is null
+                  and p.family_id=? and c.family_id=? and p.branch_id is not null
+                order by field(r.kind,'BIOLOGICAL','ADOPTED','STEP'),
+                         field(r.parent_role,'FATHER','MOTHER'), r.id
+                limit 1
+                """, rs -> rs.next() ? UUID.fromString(rs.getString(1)) : null,
+                childId.toString(), family.toString(), family.toString());
+    }
+
+    public boolean areCloseRelatives(UUID family, UUID firstId, UUID secondId) {
+        return isAncestor(family, firstId, secondId) || isAncestor(family, secondId, firstId)
+                || shareBiologicalParent(family, firstId, secondId);
+    }
+
+    private boolean isAncestor(UUID family, UUID ancestorId, UUID descendantId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                with recursive ancestors(id, depth) as (
+                  select r.parent_id, 1
+                  from parent_child r
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where r.child_id=? and r.deleted_at is null
+                    and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                  union all
+                  select r.parent_id, a.depth + 1
+                  from ancestors a
+                  join parent_child r on r.child_id=a.id and r.deleted_at is null
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where a.depth < 30 and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                )
+                select exists(select 1 from ancestors where id=?)
+                """, Boolean.class, descendantId.toString(), family.toString(), family.toString(),
+                family.toString(), family.toString(), ancestorId.toString()));
+    }
+
+    private boolean shareBiologicalParent(UUID family, UUID firstId, UUID secondId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists(
+                  select 1 from parent_child a
+                  join parent_child b on b.parent_id=a.parent_id
+                  join person parent on parent.id=a.parent_id
+                  join person first_child on first_child.id=a.child_id
+                  join person second_child on second_child.id=b.child_id
+                  where a.child_id=? and b.child_id=? and a.kind='BIOLOGICAL' and b.kind='BIOLOGICAL'
+                    and a.deleted_at is null and b.deleted_at is null
+                    and parent.deleted_at is null and first_child.deleted_at is null
+                    and second_child.deleted_at is null
+                    and parent.family_id=? and first_child.family_id=? and second_child.family_id=?
+                )
+                """, Boolean.class, firstId.toString(), secondId.toString(),
+                family.toString(), family.toString(), family.toString()));
+    }
+
+    public void assignBranchIfMissing(UUID personId, UUID branchId, UUID actorId) {
+        if (branchId == null) return;
+        jdbc.update("""
+                update person
+                set branch_id=?, updated_at=utc_timestamp(), updated_by=?
+                where id=? and deleted_at is null and branch_id is null
+                """, branchId.toString(), actorId.toString(), personId.toString());
+    }
+
+    public Set<UUID> descendantsOf(UUID family, UUID personId) {
+        return jdbc.query("""
+                with recursive descendants(id, depth, path) as (
+                  select r.child_id, 1, cast(concat(',', r.parent_id, ',', r.child_id, ',') as char(4000))
+                  from parent_child r
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where r.parent_id=? and r.deleted_at is null
+                    and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                  union all
+                  select r.child_id, d.depth + 1, concat(d.path, r.child_id, ',')
+                  from descendants d
+                  join parent_child r on r.parent_id=d.id and r.deleted_at is null
+                  join person p on p.id=r.parent_id
+                  join person c on c.id=r.child_id
+                  where d.depth < 30 and p.deleted_at is null and c.deleted_at is null
+                    and p.family_id=? and c.family_id=?
+                    and locate(concat(',', r.child_id, ','), d.path)=0
+                )
+                select distinct d.id
+                from descendants d join person p on p.id=d.id
+                where p.family_id=? and p.deleted_at is null
+                """, (rs, rowNum) -> UUID.fromString(rs.getString(1)),
+                personId.toString(), family.toString(), family.toString(), family.toString(),
+                family.toString(), family.toString()).stream().collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     public Graph load(UUID familyId) {
@@ -111,7 +280,7 @@ public class PersonRelations {
             Set<UUID> seen = new HashSet<>();
             UUID node = id;
             int depth = 1;
-            while (seen.add(node)) {
+            while (depth < 30 && seen.add(node)) {
                 UUID parent = parents.get(node);
                 if (parent == null) parent = parents.get(spouses.get(node));
                 if (parent == null) break;
