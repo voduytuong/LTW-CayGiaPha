@@ -1299,6 +1299,10 @@ components:
         branchId: { type: string, format: uuid, nullable: true }
         branchName: { type: string, nullable: true }
         role: { $ref: '#/components/schemas/MemberRole' }
+        requestId:
+          type: string
+          format: uuid
+          description: Mã bản ghi thành viên, dùng để hủy yêu cầu đang chờ.
         familyHead:
           type: boolean
           description: Là Trưởng họ, tức `BRANCH_ADMIN` không gán chi

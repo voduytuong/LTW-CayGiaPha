@@ -62,6 +62,6 @@ public class MyMembershipService {
         boolean familyHead = latest.getRole() == MemberRole.BRANCH_ADMIN && branchId == null;
         return new MembershipResponse(latest.getStatus(), latest.getFamilyId(), familyNames.get(latest.getFamilyId()),
                 branchId, branchId == null ? null : branchNames.get(branchId), latest.getRole().name(), familyHead,
-                latest.getRejectReason());
+                latest.getRejectReason(), latest.getId());
     }
 }

@@ -1,5 +1,6 @@
 package com.giapha.modules.genealogy.service;
 
+import java.util.Optional;
 import com.giapha.common.audit.AuditAction;
 import com.giapha.common.audit.AuditLogger;
 import com.giapha.common.exception.ApiException;
@@ -153,5 +154,12 @@ public class FamilyService implements FamilyQuery {
     private Family find(UUID familyId) {
         return familyRepository.findByIdAndDeletedAtIsNull(familyId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND_001));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<FamilyView> findFamily(UUID id) {
+        return familyRepository.findByIdAndDeletedAtIsNull(id)
+                .map(f -> new FamilyView(f.getId(), f.getName(), f.getDescription()));
     }
 }

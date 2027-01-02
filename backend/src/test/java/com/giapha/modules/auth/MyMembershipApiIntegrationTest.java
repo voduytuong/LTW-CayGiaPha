@@ -55,8 +55,9 @@ class MyMembershipApiIntegrationTest {
         myMembership().andExpect(status().isOk()).andExpect(content().json("""
                 {"success": true, "data": {"status": "APPROVED", "familyId": "%s",
                  "familyName": "Họ Nguyễn làng Đông", "branchId": "%s", "branchName": "Chi hai",
-                 "role": "BRANCH_ADMIN", "familyHead": false, "rejectReason": null}}
-                """.formatted(familyId, branchId), true));
+                 "role": "BRANCH_ADMIN", "familyHead": false, "rejectReason": null, "requestId": "%s"}}
+                """.formatted(familyId, branchId, jdbc.queryForObject(
+                "SELECT id FROM member_verification WHERE user_id = ?", String.class, userId.toString())), true));
     }
 
     @Test

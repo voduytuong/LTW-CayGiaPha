@@ -35,6 +35,9 @@ public class MemberVerification extends BaseEntity {
     @Column(name = "reject_reason")
     private String rejectReason;
 
+    @Column(name = "message", updatable = false)
+    private String message;
+
     @Column(name = "reviewed_by")
     private UUID reviewedBy;
 
@@ -42,6 +45,25 @@ public class MemberVerification extends BaseEntity {
     private Instant reviewedAt;
 
     protected MemberVerification() {
+    }
+
+    public static MemberVerification joinRequest(UUID userId, UUID familyId, UUID branchId, String message) {
+        MemberVerification m = new MemberVerification();
+        m.userId = userId;
+        m.familyId = familyId;
+        m.branchId = branchId;
+        m.message = message;
+        m.role = MemberRole.MEMBER;
+        m.status = "PENDING";
+        return m;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getMessage() {
+        return message;
     }
 
     public static MemberVerification familyHead(UUID userId, UUID familyId) {
@@ -80,10 +102,6 @@ public class MemberVerification extends BaseEntity {
     /** Kết thúc vì chuyển sang dòng họ khác: yêu cầu đang chờ thì hủy, đã được duyệt thì rời dòng họ. */
     public void leave() {
         this.status = APPROVED.equals(status) ? "REMOVED" : "CANCELLED";
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public UUID getFamilyId() {
